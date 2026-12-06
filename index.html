@@ -6,12 +6,12 @@
     <title>Trazo Arcade</title>
     <meta
       name="description"
-      content="Colección ligera de 6 mini-juegos en un único archivo HTML: Frontera, Brecha, Brasa, Pulso, Órbita y Mosaico."
+      content="Colección ligera de 7 mini-juegos en un único archivo HTML: Frontera, Brecha, Brasa, Pulso, Órbita, Mosaico y Refugio."
     />
     <meta property="og:title" content="Trazo Arcade" />
     <meta
       property="og:description"
-      content="Colección ligera de 6 mini-juegos en un único archivo HTML: Frontera, Brecha, Brasa, Pulso, Órbita y Mosaico."
+      content="Colección ligera de 7 mini-juegos en un único archivo HTML: Frontera, Brecha, Brasa, Pulso, Órbita, Mosaico y Refugio."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -2718,6 +2718,194 @@
         }
       }
 
+      /* =====================================================================
+         4G. JUEGO 7: REFUGIO (Idle arcade de supervivencia invernal cenital)
+         ===================================================================== */
+      .refugio-root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #dce7f3;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .refugio-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+
+      .refugio-canvas:active {
+        cursor: grabbing;
+      }
+
+      .refugio-hud {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      .refugio-hud-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        pointer-events: auto;
+        flex-shrink: 0;
+      }
+
+      .refugio-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 14px;
+        padding: 7px 14px;
+        border-radius: var(--radius-lg);
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.22);
+        font-size: 0.82rem;
+        color: var(--ink-secondary);
+        pointer-events: none;
+      }
+
+      .refugio-metric {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .refugio-metric strong {
+        color: var(--ink-primary);
+        font-size: 0.94rem;
+        font-weight: 800;
+      }
+
+      .refugio-metric.is-coins strong {
+        color: #b45309;
+      }
+
+      .refugio-metric.is-goal strong {
+        color: #059669;
+      }
+
+      .refugio-heat-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+
+      .refugio-heat-track {
+        width: 84px;
+        height: 9px;
+        border-radius: 999px;
+        background: #dbe4ef;
+        overflow: hidden;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+      }
+
+      .refugio-heat-fill {
+        height: 100%;
+        width: 80%;
+        background: #f97316;
+        border-radius: 999px;
+        transition: width 0.14s linear, background-color 0.2s ease;
+      }
+
+      .refugio-heat-fill.is-warn {
+        background: #d97706;
+      }
+
+      .refugio-heat-fill.is-danger {
+        background: #dc2626;
+      }
+
+      .refugio-heat-val {
+        font-weight: 800;
+        color: #c2410c;
+        min-width: 34px;
+      }
+
+      .refugio-heat-val.is-danger {
+        color: #dc2626;
+      }
+
+      .refugio-hint {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 12px;
+        border-radius: var(--radius-md);
+        background: rgba(15, 23, 42, 0.72);
+        color: #f8fafc;
+        font-size: 0.76rem;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      .refugio-legend {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 12px 0;
+        text-align: left;
+        font-size: 0.8rem;
+        color: var(--ink-secondary);
+      }
+
+      .refugio-legend-item {
+        padding: 8px 10px;
+        background: var(--bg-surface-muted);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+      }
+
+      .refugio-legend-item strong {
+        display: block;
+        color: var(--ink-primary);
+        font-size: 0.82rem;
+      }
+
+      @media (max-width: 680px) {
+        .refugio-hud {
+          top: 8px;
+          left: 8px;
+          right: 8px;
+          gap: 6px;
+        }
+        .refugio-bar {
+          padding: 6px 10px;
+          gap: 5px 10px;
+          font-size: 0.74rem;
+        }
+        .refugio-metric strong {
+          font-size: 0.84rem;
+        }
+        .refugio-heat-track {
+          width: 56px;
+          height: 8px;
+        }
+        .refugio-hint {
+          font-size: 0.7rem;
+          bottom: 10px;
+        }
+      }
+
       /* Respeto a usuarios con preferencia de movimiento reducido */
       @media (prefers-reduced-motion: reduce) {
         .screen,
@@ -3002,6 +3190,19 @@
                   break;
                 case 'tilePlace':
                   tone(intensity > 0 ? 390 : 280, intensity > 0 ? 490 : 240, 0.08, 'triangle', 0.06);
+                  break;
+                case 'pickup': {
+                  const f = 420 + Math.min(14, Math.max(0, intensity)) * 22;
+                  tone(f, f * 1.18, 0.055, 'sine', 0.042);
+                  break;
+                }
+                case 'dropItem': {
+                  const f = 360 + Math.min(12, Math.max(0, intensity)) * 28;
+                  tone(f, f * 1.25, 0.075, 'triangle', 0.052);
+                  break;
+                }
+                case 'coinTick':
+                  tone(740, 880, 0.032, 'sine', 0.025);
                   break;
                 default:
                   break;
@@ -4900,19 +5101,125 @@
           const BULLET_SPEED = 740;
           const SQUAD_KEY_SPEED = 360;
 
-          // 10 niveles con dificultad progresiva, elecciones tácticas y jefe final
-          const LEVELS = [
-            { num: 1, name: 'Primer avance', bossName: 'Centinela I', speed: 128, length: 3400, enemyHp: 1.6, gateBase: 4.5, bossHp: 68, reward: 26, escort: 0 },
-            { num: 2, name: 'Doble paso', bossName: 'Coloso II', speed: 134, length: 3700, enemyHp: 2.2, gateBase: 5.5, bossHp: 115, reward: 34, escort: 0 },
-            { num: 3, name: 'Cruce blindado', bossName: 'Molino III', speed: 138, length: 4000, enemyHp: 2.9, gateBase: 6.8, bossHp: 175, reward: 44, escort: 0 },
-            { num: 4, name: 'Corredor rojo', bossName: 'Quebrador IV', speed: 144, length: 4300, enemyHp: 3.7, gateBase: 8.2, bossHp: 255, reward: 56, escort: 0 },
-            { num: 5, name: 'Puente sitiado', bossName: 'Bastión V', speed: 148, length: 4550, enemyHp: 4.7, gateBase: 9.8, bossHp: 360, reward: 70, escort: 3 },
-            { num: 6, name: 'Fuego cruzado', bossName: 'Verdugo VI', speed: 152, length: 4800, enemyHp: 5.9, gateBase: 11.5, bossHp: 490, reward: 86, escort: 4 },
-            { num: 7, name: 'Marea densa', bossName: 'Acorazado VII', speed: 156, length: 5050, enemyHp: 7.4, gateBase: 13.5, bossHp: 660, reward: 105, escort: 4 },
-            { num: 8, name: 'Compuerta sur', bossName: 'Leviatán VIII', speed: 160, length: 5300, enemyHp: 9.2, gateBase: 16.0, bossHp: 880, reward: 128, escort: 5 },
-            { num: 9, name: 'Última línea', bossName: 'Soberano IX', speed: 164, length: 5600, enemyHp: 11.4, gateBase: 18.8, bossHp: 1160, reward: 155, escort: 6 },
-            { num: 10, name: 'Ciudadela final', bossName: 'Emperador X', speed: 168, length: 5950, enemyHp: 14.0, gateBase: 22.0, bossHp: 1540, reward: 220, escort: 7 }
+          // Generador procedural infinito: cada nivel es más largo y distinto en cada partida
+          const MAX_LEVEL = 9999;
+          const MAX_UPG_DMG = 30;
+          const MAX_UPG_RATE = 22;
+          const MAX_UPG_SQUAD = 30;
+
+          const BASE_LEVELS = [
+            { name: 'Primer avance', bossName: 'Centinela I', speed: 128, enemyHp: 1.6, gateBase: 4.5, bossHp: 68, reward: 26, escort: 0 },
+            { name: 'Doble paso', bossName: 'Coloso II', speed: 134, enemyHp: 2.2, gateBase: 5.5, bossHp: 115, reward: 34, escort: 0 },
+            { name: 'Cruce blindado', bossName: 'Molino III', speed: 138, enemyHp: 2.9, gateBase: 6.8, bossHp: 175, reward: 44, escort: 0 },
+            { name: 'Corredor rojo', bossName: 'Quebrador IV', speed: 144, enemyHp: 3.7, gateBase: 8.2, bossHp: 255, reward: 56, escort: 0 },
+            { name: 'Puente sitiado', bossName: 'Bastión V', speed: 148, enemyHp: 4.7, gateBase: 9.8, bossHp: 360, reward: 70, escort: 3 },
+            { name: 'Fuego cruzado', bossName: 'Verdugo VI', speed: 152, enemyHp: 5.9, gateBase: 11.5, bossHp: 490, reward: 86, escort: 4 },
+            { name: 'Marea densa', bossName: 'Acorazado VII', speed: 156, enemyHp: 7.4, gateBase: 13.5, bossHp: 660, reward: 105, escort: 4 },
+            { name: 'Compuerta sur', bossName: 'Leviatán VIII', speed: 160, enemyHp: 9.2, gateBase: 16.0, bossHp: 880, reward: 128, escort: 5 },
+            { name: 'Última línea', bossName: 'Soberano IX', speed: 164, enemyHp: 11.4, gateBase: 18.8, bossHp: 1160, reward: 155, escort: 6 },
+            { name: 'Ciudadela final', bossName: 'Emperador X', speed: 168, enemyHp: 14.0, gateBase: 22.0, bossHp: 1540, reward: 220, escort: 7 }
           ];
+
+          const SECTOR_NOUNS = [
+            'Pasarela', 'Baluarte', 'Muralla', 'Viaducto', 'Fortaleza', 'Trinchera',
+            'Calzada', 'Bastión', 'Garganta', 'Ciudadela', 'Compuerta', 'Frontera'
+          ];
+          const SECTOR_ADJS = [
+            'férrea', 'austral', 'roja', 'sitiada', 'blindada', 'alta',
+            'oculta', 'helada', 'eterna', 'brava', 'norte', 'imperial'
+          ];
+          const BOSS_TITLES = [
+            'Titán', 'Centinela', 'Coloso', 'Acorazado', 'Leviatán', 'Verdugo',
+            'Soberano', 'Quebrador', 'Guardián', 'Emperador', 'Ariete', 'Gólem'
+          ];
+
+          function toRoman(n) {
+            if (n > 399) return `#${n}`;
+            const vals = [
+              [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+              [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+            ];
+            let rem = n;
+            let out = '';
+            for (let i = 0; i < vals.length; i++) {
+              while (rem >= vals[i][0]) {
+                out += vals[i][1];
+                rem -= vals[i][0];
+              }
+            }
+            return out;
+          }
+
+          function calcLevelLength(L) {
+            if (L <= 10) return 3300 + (L - 1) * 340;
+            let len = 6360;
+            const extra = Math.min(L - 10, 90);
+            for (let i = 1; i <= extra; i++) {
+              len += Math.round(350 * Math.pow(0.978, i - 1));
+            }
+            if (L > 100) len += Math.min(4000, (L - 100) * 40);
+            return Math.min(22000, len);
+          }
+
+          function getLevelConfig(levelNum) {
+            const L = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(levelNum) || 1)));
+            const length = calcLevelLength(L);
+            if (L <= BASE_LEVELS.length) {
+              const b = BASE_LEVELS[L - 1];
+              return {
+                num: L,
+                name: b.name,
+                bossName: b.bossName,
+                speed: b.speed,
+                length,
+                estSec: Math.round(length / b.speed),
+                enemyHp: b.enemyHp,
+                gateBase: b.gateBase,
+                bossHp: b.bossHp,
+                reward: b.reward,
+                escort: b.escort
+              };
+            }
+            const over = L - 10;
+            const overA = Math.min(over, 25);
+            const overB = Math.max(0, Math.min(over - 25, 120));
+            const speed = Math.min(212, Math.round(168 + Math.sqrt(over) * 7.2));
+            const enemyHp = Math.min(1e7, Number((14 * Math.pow(1.14, overA) * Math.pow(1.07, overB)).toFixed(1)));
+            const gateBase = Math.min(1e6, Number((22 * Math.pow(1.11, overA) * Math.pow(1.055, overB)).toFixed(1)));
+            const bossHp = Math.min(1e9, Math.round(1540 * Math.pow(1.16, overA) * Math.pow(1.08, overB)));
+            const reward = Math.round(220 + over * 42 + Math.pow(over, 1.35) * 14);
+            const escort = Math.min(10, 7 + Math.floor(over / 5));
+            const noun = SECTOR_NOUNS[(L * 5 + 3) % SECTOR_NOUNS.length];
+            const adj = SECTOR_ADJS[(L * 7 + 1) % SECTOR_ADJS.length];
+            const bossTitle = BOSS_TITLES[(L * 5 + 2) % BOSS_TITLES.length];
+            return {
+              num: L,
+              name: `${noun} ${adj}`,
+              bossName: `${bossTitle} ${toRoman(L)}`,
+              speed,
+              length,
+              estSec: Math.round(length / speed),
+              enemyHp,
+              gateBase,
+              bossHp,
+              reward,
+              escort
+            };
+          }
+
+          function makePrng(seed) {
+            let a = (seed >>> 0) || 1;
+            return () => {
+              a = (a + 0x6d2b79f5) | 0;
+              let t = Math.imul(a ^ (a >>> 15), 1 | a);
+              t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+              return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+          }
+
+          function generateRunSeed() {
+            return ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
+          }
 
           // Posiciones precalculadas en espiral compacta (filotaxis) para la escuadra
           const FORMATION = [];
@@ -4939,13 +5246,19 @@
               const raw = Storage.get(SAVE_KEY, '');
               if (!raw) return def;
               const parsed = JSON.parse(raw);
+              const best = Math.max(0, Math.min(MAX_LEVEL, Math.floor(Number(parsed.bestLevelCleared) || 0)));
+              let unlocked = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(parsed.unlockedLevel) || 1)));
+              // Si el jugador ya había completado el antiguo nivel 10, desbloquea automáticamente el 11
+              if (best >= unlocked && unlocked < MAX_LEVEL) {
+                unlocked = best + 1;
+              }
               return {
                 coins: Math.max(0, Math.floor(Number(parsed.coins) || 0)),
-                unlockedLevel: Math.max(1, Math.min(LEVELS.length, Math.floor(Number(parsed.unlockedLevel) || 1))),
-                bestLevelCleared: Math.max(0, Math.min(LEVELS.length, Math.floor(Number(parsed.bestLevelCleared) || 0))),
-                upgDamage: Math.max(0, Math.min(15, Math.floor(Number(parsed.upgDamage) || 0))),
-                upgRate: Math.max(0, Math.min(12, Math.floor(Number(parsed.upgRate) || 0))),
-                upgSquad: Math.max(0, Math.min(15, Math.floor(Number(parsed.upgSquad) || 0)))
+                unlockedLevel: unlocked,
+                bestLevelCleared: best,
+                upgDamage: Math.max(0, Math.min(MAX_UPG_DMG, Math.floor(Number(parsed.upgDamage) || 0))),
+                upgRate: Math.max(0, Math.min(MAX_UPG_RATE, Math.floor(Number(parsed.upgRate) || 0))),
+                upgSquad: Math.max(0, Math.min(MAX_UPG_SQUAD, Math.floor(Number(parsed.upgSquad) || 0)))
               };
             } catch {
               return def;
@@ -4957,16 +5270,18 @@
           }
 
           function upgradeCost(kind, lvl) {
-            if (kind === 'damage') return Math.round(16 * Math.pow(1.48, lvl));
-            if (kind === 'rate') return Math.round(18 * Math.pow(1.52, lvl));
-            return Math.round(20 * Math.pow(1.46, lvl)); // squad
+            const base = kind === 'damage' ? 16 : kind === 'rate' ? 18 : 20;
+            const earlyExp = kind === 'damage' ? 1.48 : kind === 'rate' ? 1.52 : 1.46;
+            const lateExp = kind === 'rate' ? 1.32 : 1.28;
+            if (lvl <= 12) return Math.round(base * Math.pow(earlyExp, lvl));
+            return Math.round(base * Math.pow(earlyExp, 12) * Math.pow(lateExp, lvl - 12));
           }
 
           function getBaseStats(s) {
             return {
-              damage: 1 + s.upgDamage * 0.24,
+              damage: 1 + s.upgDamage * 0.28 + Math.max(0, s.upgDamage - 12) * 0.16,
               fireRate: 4.2 * (1 + s.upgRate * 0.13), // ráfagas por segundo base
-              startSquad: 5 + s.upgSquad * 2
+              startSquad: 5 + s.upgSquad * 2 + Math.max(0, s.upgSquad - 12)
             };
           }
 
@@ -4992,11 +5307,12 @@
 
           // Progreso persistente y fase: 'READY' | 'PLAYING' | 'BOSS' | 'PAUSED' | 'VICTORY' | 'DEFEAT'
           let save = loadSave();
-          let selectedLevelIdx = Math.min(save.unlockedLevel - 1, LEVELS.length - 1);
+          let selectedLevelIdx = Math.min(save.unlockedLevel - 1, MAX_LEVEL - 1);
           let phase = 'READY';
 
           // Estado de partida activa
-          let levelCfg = LEVELS[0];
+          let levelCfg = getLevelConfig(1);
+          let runSeed = 1;
           let distance = 0;
           let scrollOffset = 0;
           let squadX = ROAD_W / 2;
@@ -5153,108 +5469,269 @@
             }
           }
 
-          function buildLevelEvents(cfg) {
+          function buildLevelEvents(cfg, seed) {
             const list = [];
             const L = cfg.num;
-            // Generador determinista suave por nivel para que cada nivel tenga personalidad
-            let seed = L * 9301 + 49297;
-            const rand = () => {
-              seed = (seed * 16807) % 2147483647;
-              return (seed - 1) / 2147483646;
+            const rand = makePrng(seed);
+            const randInt = (min, max) => min + Math.floor(rand() * (max - min + 1));
+            const pickWeighted = (pool) => {
+              let total = 0;
+              for (let i = 0; i < pool.length; i++) total += pool[i].w;
+              let r = rand() * total;
+              for (let i = 0; i < pool.length; i++) {
+                r -= pool[i].w;
+                if (r <= 0) return pool[i].id;
+              }
+              return pool[pool.length - 1].id;
             };
 
-            const spacing = Math.max(305, 365 - L * 5);
-            let d = 180;
+            // Separación entre encuentros: ligeramente más densa en niveles altos, con variación orgánica
+            const baseSpacing = Math.max(265, Math.round(365 - Math.min(L, 20) * 4.5));
+            const endMargin = 420;
+            let d = 175 + randInt(0, 30);
             let step = 0;
+            let lastType = '';
+            let lastGoodLane = rand() < 0.5 ? 0 : 1;
+            let stepsSinceGrowth = 0;
+            let mul3Count = 0;
+            let nextEliteAt = L >= 4 ? Math.round(2400 + rand() * 500) : Infinity;
 
-            while (d < cfg.length - 420) {
-              const flip = rand() < 0.5 ? 0 : 1;
+            const maxMul3 = L >= 12 ? 3 : L >= 6 ? 2 : 0;
+
+            while (d < cfg.length - endMargin) {
+              const progress = Math.min(1, d / cfg.length);
+              // Alternar sesgo de carril bueno para fomentar movimiento lateral
+              const flip = rand() < 0.62 ? 1 - lastGoodLane : lastGoodLane;
               const other = 1 - flip;
 
+              const addScale = Math.min(18, Math.floor(L * 0.65) + Math.floor(progress * Math.min(8, 2 + L * 0.35)));
+              const subScale = Math.min(14, Math.floor(L * 0.52) + Math.floor(progress * 4));
+              const gruntBase = Math.min(13, Math.max(3, 3 + Math.floor(Math.min(L, 16) * 0.45) + Math.floor(progress * 5)));
+              const bruteChance = L >= 3 ? Math.min(0.85, 0.22 + (L - 3) * 0.06 + progress * 0.3) : 0;
+              const bruteBase = L >= 3 && step >= 1 && rand() < bruteChance
+                ? Math.min(4, 1 + Math.floor((L - 2) / 4) + (progress > 0.7 && rand() < 0.45 ? 1 : 0))
+                : 0;
+
+              let extraGap = 0;
+
               if (step === 0) {
-                // Primera fila amable: puerta positiva vs negativa mejorable
+                // Apertura siempre justa: al menos una puerta positiva o de cadencia garantizada
+                const openGold = L >= 2 && rand() < 0.28;
                 list.push({
                   at: d,
                   gates: [
-                    { lane: flip, kind: 'add', value: 2 + Math.min(3, Math.floor(L / 3)) },
-                    { lane: other, kind: 'sub', value: 1 + Math.min(3, Math.floor(L / 4)) }
+                    openGold
+                      ? { lane: flip, kind: 'rate', value: 15 }
+                      : { lane: flip, kind: 'add', value: randInt(2, 4) + Math.min(5, Math.floor(L / 3)) },
+                    { lane: other, kind: 'sub', value: randInt(1, 2) + Math.min(4, Math.floor(L / 4)) }
                   ]
                 });
+                lastType = 'opening';
+                lastGoodLane = flip;
+                stepsSinceGrowth = 0;
+              } else if (d >= nextEliteAt && progress < 0.86) {
+                // Mini-oleada de élite en niveles largos con recompensa táctica previa
+                const eliteBrutes = Math.min(5, 2 + Math.floor(L / 5));
+                const eliteGrunts = Math.min(12, Math.max(4, gruntBase - 1));
+                list.push({
+                  at: d,
+                  gates: [
+                    { lane: flip, kind: rand() < 0.5 ? 'mul' : 'rate', value: rand() < 0.5 ? 2 : 20 },
+                    { lane: other, kind: 'add', value: 3 + addScale }
+                  ],
+                  waves: [
+                    { lane: -1, grunts: eliteGrunts, brutes: eliteBrutes, hpMul: 1.06, yOffset: -125 }
+                  ]
+                });
+                nextEliteAt = d + Math.round(2550 + rand() * 750);
+                lastType = 'elite';
+                lastGoodLane = flip;
+                stepsSinceGrowth = 0;
+                extraGap = 55;
               } else {
-                const pattern = step % 6;
-                const gruntBase = Math.min(11, 3 + Math.floor(L * 0.7) + Math.floor(step * 0.45));
-                const bruteBase = L >= 3 && step >= 2 ? Math.min(3, Math.floor((L - 1) / 3) + (rand() < 0.4 ? 1 : 0)) : 0;
+                // Selección ponderada por acto (Apertura / Desarrollo / Clímax) sin repetir el mismo patrón
+                const isEarly = progress < 0.26;
+                const isClimax = progress >= 0.72;
+                const needGrowth = stepsSinceGrowth >= 2;
 
-                if (pattern === 1) {
-                  // DILEMA CLÁSICO: puerta en un carril + horda simultánea en el otro
-                  const goodGate = rand() < 0.45
-                    ? { lane: flip, kind: 'rate', value: 15 }
-                    : { lane: flip, kind: 'sub', value: 2 + Math.min(4, Math.floor(L / 2)) };
+                const candidates = [
+                  { id: 'dilemma', w: needGrowth ? 3.2 : (isEarly ? 3.0 : 2.3) },
+                  { id: 'twin_gates', w: needGrowth ? 3.6 : (isEarly ? 2.8 : 2.0) },
+                  { id: 'gold_rush', w: needGrowth ? 2.4 : (isEarly ? 1.4 : 1.7) },
+                  { id: 'shielded_horde', w: needGrowth ? 0.5 : (isClimax ? 2.4 : 1.9) },
+                  { id: 'wide_horde', w: needGrowth ? 0.2 : (isEarly ? 0.7 : isClimax ? 2.4 : 1.6) },
+                  { id: 'wide_gate', w: needGrowth ? 1.1 : (isEarly ? 0.9 : 1.6) },
+                  { id: 'staggered_rush', w: needGrowth || L < 2 ? 0.0 : (isClimax ? 2.2 : 1.5) },
+                  { id: 'ambush_choice', w: isEarly ? 0.6 : (isClimax ? 2.6 : 1.7) },
+                  { id: 'slalom_gates', w: L < 3 || isEarly ? 0.0 : (d + baseSpacing * 1.4 < cfg.length - endMargin ? 1.5 : 0.0) }
+                ].filter((c) => c.w > 0 && c.id !== lastType);
+
+                const chosen = pickWeighted(candidates);
+                lastType = chosen;
+
+                if (chosen === 'dilemma') {
+                  // Puerta en un carril + horda simultánea en el opuesto
+                  const roll = rand();
+                  const gate = roll < 0.34
+                    ? { lane: flip, kind: 'rate', value: L >= 6 && rand() < 0.4 ? 20 : 15 }
+                    : roll < 0.68
+                      ? { lane: flip, kind: 'add', value: randInt(2, 4) + addScale }
+                      : { lane: flip, kind: 'sub', value: randInt(1, 3) + Math.min(5, subScale) };
                   list.push({
                     at: d,
-                    gates: [goodGate],
+                    gates: [gate],
                     waves: [{ lane: other, grunts: gruntBase, brutes: bruteBase, hpMul: 1 }]
                   });
-                } else if (pattern === 2) {
-                  // Par de puertas tácticas (multiplicador / cadencia / roja)
-                  const leftSpec = rand() < 0.55
-                    ? { lane: flip, kind: 'mul', value: 2 }
-                    : { lane: flip, kind: 'rate', value: 20 };
-                  const rightSpec = L >= 2 && rand() < 0.48
+                  lastGoodLane = flip;
+                  stepsSinceGrowth = gate.kind === 'sub' ? stepsSinceGrowth + 1 : 0;
+                } else if (chosen === 'twin_gates') {
+                  // Dos puertas tácticas lado a lado (siempre con opción viable)
+                  const useMul3 = isClimax && mul3Count < maxMul3 && rand() < 0.26;
+                  const leftSpec = useMul3
+                    ? { lane: flip, kind: 'mul', value: 3 }
+                    : rand() < 0.5
+                      ? { lane: flip, kind: 'mul', value: 2 }
+                      : rand() < 0.55
+                        ? { lane: flip, kind: 'rate', value: rand() < 0.5 ? 15 : 20 }
+                        : { lane: flip, kind: 'add', value: randInt(3, 6) + addScale };
+                  if (useMul3) mul3Count++;
+                  const rightRoll = rand();
+                  const rightSpec = L >= 2 && rightRoll < 0.36
                     ? { lane: other, kind: 'div', value: 2 }
-                    : { lane: other, kind: 'add', value: 3 + Math.floor(L * 0.6) };
+                    : rightRoll < 0.68
+                      ? { lane: other, kind: 'sub', value: randInt(2, 4) + Math.min(6, subScale) }
+                      : { lane: other, kind: 'add', value: randInt(2, 5) + addScale };
                   list.push({ at: d, gates: [leftSpec, rightSpec] });
-                } else if (pattern === 3) {
-                  // Puerta delante de enemigos (las balas a la puerta no dañan la horda detrás)
-                  list.push({
-                    at: d,
-                    gates: [{ lane: flip, kind: 'sub', value: 1 + Math.min(4, Math.floor(L / 2)) }],
-                    waves: [
-                      { lane: flip, grunts: Math.max(3, Math.floor(gruntBase * 0.65)), brutes: 0, hpMul: 0.95, yOffset: -95 },
-                      { lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.7)), brutes: bruteBase > 0 ? 1 : 0, hpMul: 1 }
-                    ]
-                  });
-                } else if (pattern === 4) {
-                  // Horda ancha en ambos carriles
-                  list.push({
-                    at: d,
-                    waves: [{ lane: -1, grunts: Math.min(14, gruntBase + 2), brutes: bruteBase, hpMul: 1.04 }]
-                  });
-                } else if (pattern === 5) {
-                  // Puerta ancha de doble carril (¡dispárale para voltearla!)
-                  const wideNeg = 2 + Math.min(7, Math.floor(L * 0.85));
-                  list.push({
-                    at: d,
-                    gates: [{ lane: 0, span: 2, kind: 'sub', value: wideNeg }],
-                    waves: L >= 4 ? [{ lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.55)), brutes: 0, hpMul: 0.9, yOffset: -120 }] : []
-                  });
-                } else {
-                  // Elección fuerte antes del tramo final: puerta azul + dorada vs horda
-                  const isMul3 = L >= 6 && rand() < 0.35;
+                  lastGoodLane = flip;
+                  stepsSinceGrowth = 0;
+                } else if (chosen === 'gold_rush') {
+                  // Puerta dorada custodiada vs puerta azul segura
+                  const boostVal = L >= 8 && rand() < 0.4 ? 25 : 20;
                   list.push({
                     at: d,
                     gates: [
-                      { lane: flip, kind: isMul3 ? 'mul' : 'add', value: isMul3 ? 3 : 4 + Math.floor(L * 0.7) },
-                      { lane: other, kind: L >= 3 ? 'div' : 'sub', value: L >= 3 ? 2 : 3 }
+                      { lane: flip, kind: 'rate', value: boostVal },
+                      { lane: other, kind: 'add', value: randInt(2, 3) + Math.floor(addScale * 0.7) }
                     ],
-                    waves: [{ lane: flip, grunts: Math.max(2, Math.floor(gruntBase * 0.5)), brutes: bruteBase > 0 ? 1 : 0, hpMul: 1, yOffset: -105 }]
+                    waves: [
+                      { lane: flip, grunts: Math.max(3, Math.floor(gruntBase * 0.55)), brutes: 0, hpMul: 0.9, yOffset: -95 }
+                    ]
                   });
+                  lastGoodLane = flip;
+                  stepsSinceGrowth = 0;
+                } else if (chosen === 'shielded_horde') {
+                  // Puerta delante de enemigos (las balas a la puerta no frenan la horda trasera)
+                  const gKind = rand() < 0.7 ? 'sub' : 'add';
+                  list.push({
+                    at: d,
+                    gates: [{
+                      lane: flip,
+                      kind: gKind,
+                      value: gKind === 'sub' ? randInt(1, 3) + Math.min(5, subScale) : randInt(2, 4) + addScale
+                    }],
+                    waves: [
+                      { lane: flip, grunts: Math.max(3, Math.floor(gruntBase * 0.62)), brutes: 0, hpMul: 0.94, yOffset: -95 },
+                      { lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.7)), brutes: bruteBase > 0 ? 1 : 0, hpMul: 1 }
+                    ]
+                  });
+                  lastGoodLane = flip;
+                  stepsSinceGrowth = gKind === 'add' ? 0 : stepsSinceGrowth + 1;
+                } else if (chosen === 'wide_horde') {
+                  // Horda ancha en ambos carriles
+                  list.push({
+                    at: d,
+                    waves: [{
+                      lane: -1,
+                      grunts: Math.min(15, gruntBase + randInt(1, 3)),
+                      brutes: bruteBase,
+                      hpMul: isClimax ? 1.08 : 1.02
+                    }]
+                  });
+                  stepsSinceGrowth++;
+                } else if (chosen === 'wide_gate') {
+                  // Puerta ancha de doble carril para disparar y voltear
+                  const wideNeg = randInt(2, 4) + Math.min(9, Math.floor(L * 0.75 + progress * 3));
+                  list.push({
+                    at: d,
+                    gates: [{ lane: 0, span: 2, kind: 'sub', value: wideNeg }],
+                    waves: L >= 3 && rand() < 0.65
+                      ? [{ lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.55)), brutes: 0, hpMul: 0.9, yOffset: -120 }]
+                      : []
+                  });
+                  stepsSinceGrowth++;
+                } else if (chosen === 'staggered_rush') {
+                  // Dos oleadas escalonadas en diagonal que obligan a esquivar y concentrar fuego
+                  list.push({
+                    at: d,
+                    waves: [
+                      { lane: flip, grunts: Math.max(3, Math.floor(gruntBase * 0.72)), brutes: bruteBase > 0 ? 1 : 0, hpMul: 0.96 },
+                      { lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.72)), brutes: bruteBase > 1 ? 1 : 0, hpMul: 1.02, yOffset: -135 }
+                    ]
+                  });
+                  lastGoodLane = other;
+                  stepsSinceGrowth++;
+                  extraGap = 35;
+                } else if (chosen === 'ambush_choice') {
+                  // Premio grande protegido por brutos vs penalización/camino menor
+                  const isMul3 = mul3Count < maxMul3 && rand() < (isClimax ? 0.38 : 0.22);
+                  if (isMul3) mul3Count++;
+                  const bigGate = isMul3
+                    ? { lane: flip, kind: 'mul', value: 3 }
+                    : rand() < 0.45
+                      ? { lane: flip, kind: 'mul', value: 2 }
+                      : { lane: flip, kind: 'add', value: randInt(4, 7) + addScale };
+                  list.push({
+                    at: d,
+                    gates: [
+                      bigGate,
+                      { lane: other, kind: L >= 3 && rand() < 0.55 ? 'div' : 'sub', value: L >= 3 && rand() < 0.55 ? 2 : randInt(2, 4) + Math.min(5, subScale) }
+                    ],
+                    waves: [{
+                      lane: flip,
+                      grunts: Math.max(2, Math.floor(gruntBase * 0.52)),
+                      brutes: bruteBase > 0 ? Math.min(2, bruteBase) : 0,
+                      hpMul: 1,
+                      yOffset: -105
+                    }]
+                  });
+                  lastGoodLane = flip;
+                  stepsSinceGrowth = 0;
+                } else {
+                  // slalom_gates: dos puertas escalonadas en carriles opuestos (giro en S)
+                  const subOffset = Math.round(baseSpacing * 0.48);
+                  list.push({
+                    at: d,
+                    gates: [{ lane: flip, kind: rand() < 0.55 ? 'add' : 'rate', value: rand() < 0.55 ? randInt(2, 4) + Math.floor(addScale * 0.8) : 15 }],
+                    waves: [{ lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.55)), brutes: 0, hpMul: 0.92 }]
+                  });
+                  list.push({
+                    at: d + subOffset,
+                    gates: [{ lane: other, kind: rand() < 0.45 ? 'mul' : 'sub', value: rand() < 0.45 ? 2 : randInt(1, 3) + Math.min(4, subScale) }]
+                  });
+                  lastGoodLane = other;
+                  stepsSinceGrowth = 0;
+                  extraGap = Math.round(subOffset * 0.72);
                 }
               }
 
-              d += spacing;
+              const jitter = Math.round((rand() - 0.5) * baseSpacing * 0.16);
+              d += Math.max(230, baseSpacing + jitter) + extraGap;
               step++;
             }
 
-            // Puerta de impulso opcional justo antes del jefe
+            // Puerta de impulso aleatoria justo antes del jefe
+            const finalLane = rand() < 0.5 ? 0 : 1;
+            const finalBoost = L >= 8 && rand() < 0.4 ? 25 : 20;
+            const finalAdd = randInt(3, 5) + Math.min(18, Math.floor(L * 0.75));
             list.push({
-              at: cfg.length - 300,
+              at: cfg.length - 295,
               gates: [
-                { lane: L % 2, kind: 'rate', value: 20 },
-                { lane: 1 - (L % 2), kind: 'add', value: 3 + Math.floor(L * 0.75) }
+                { lane: finalLane, kind: rand() < 0.72 ? 'rate' : 'mul', value: rand() < 0.72 ? finalBoost : 2 },
+                { lane: 1 - finalLane, kind: 'add', value: finalAdd }
               ]
             });
 
+            list.sort((a, b) => a.at - b.at);
             return list;
           }
 
@@ -5270,8 +5747,9 @@
           }
 
           function setupLevel(idx, nextPhase) {
-            selectedLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
-            levelCfg = LEVELS[selectedLevelIdx];
+            selectedLevelIdx = Math.max(0, Math.min(MAX_LEVEL - 1, idx));
+            levelCfg = getLevelConfig(selectedLevelIdx + 1);
+            runSeed = generateRunSeed();
             const base = getBaseStats(save);
 
             distance = 0;
@@ -5288,7 +5766,8 @@
             enemies = [];
             particles.length = 0;
             floats.length = 0;
-            events = buildLevelEvents(levelCfg);
+            events = buildLevelEvents(levelCfg, runSeed);
+            levelCfg.eventCount = events.length;
             boss = null;
             bossEscortTimer = 3.2;
             bossBiteTimer = 0;
@@ -5473,7 +5952,7 @@
               runStats.coinsEarned += levelCfg.reward;
               save.coins += runStats.coinsEarned;
               if (levelCfg.num > save.bestLevelCleared) save.bestLevelCleared = levelCfg.num;
-              if (levelCfg.num < LEVELS.length && levelCfg.num + 1 > save.unlockedLevel) {
+              if (levelCfg.num < MAX_LEVEL && levelCfg.num + 1 > save.unlockedLevel) {
                 save.unlockedLevel = levelCfg.num + 1;
               }
               persistSave(save);
@@ -5781,7 +6260,7 @@
                 bossBiteTimer -= dt;
                 if (bossBiteTimer <= 0) {
                   bossBiteTimer = 0.14;
-                  const loss = Math.max(1, Math.min(squadCount, Math.ceil(levelCfg.num / 3)));
+                  const loss = Math.max(1, Math.min(squadCount, Math.min(25, Math.ceil(levelCfg.num / 3))));
                   squadCount -= loss;
                   // Cada soldado sacrificado devuelve daño de choque
                   boss.hp -= loss * base.damage * 2.1;
@@ -6192,7 +6671,7 @@
                 key: 'damage',
                 name: 'Daño',
                 lvl: save.upgDamage,
-                max: 15,
+                max: MAX_UPG_DMG,
                 meta: `Nv. ${save.upgDamage + 1} · ${base.damage.toFixed(2)}× por bala`,
                 cost: upgradeCost('damage', save.upgDamage)
               },
@@ -6200,7 +6679,7 @@
                 key: 'rate',
                 name: 'Cadencia',
                 lvl: save.upgRate,
-                max: 12,
+                max: MAX_UPG_RATE,
                 meta: `Nv. ${save.upgRate + 1} · ${base.fireRate.toFixed(1)} ráf./s`,
                 cost: upgradeCost('rate', save.upgRate)
               },
@@ -6208,7 +6687,7 @@
                 key: 'squad',
                 name: 'Soldados iniciales',
                 lvl: save.upgSquad,
-                max: 15,
+                max: MAX_UPG_SQUAD,
                 meta: `Nv. ${save.upgSquad + 1} · Empiezas con ${base.startSquad}`,
                 cost: upgradeCost('squad', save.upgSquad)
               }
@@ -6246,9 +6725,10 @@
             if (ui.readyShop) ui.readyShop.innerHTML = html;
             if (ui.endShop) ui.endShop.innerHTML = html;
             if (ui.readyLevelTitle) {
-              const cfg = LEVELS[selectedLevelIdx];
+              const cfg = getLevelConfig(selectedLevelIdx + 1);
+              const meters = Math.round(cfg.length / 10);
               ui.readyLevelTitle.textContent = `Nivel ${cfg.num} · ${cfg.name}`;
-              ui.readyLevelSub.textContent = `Jefe: ${cfg.bossName} · Recompensa: +${cfg.reward} mon.`;
+              ui.readyLevelSub.textContent = `${meters} m (~${cfg.estSec} s) · Jefe: ${cfg.bossName} · +${cfg.reward} mon.`;
               ui.btnPrevLvl.disabled = selectedLevelIdx <= 0;
               ui.btnNextLvl.disabled = selectedLevelIdx >= save.unlockedLevel - 1;
               ui.btnStart.textContent = `Jugar nivel ${cfg.num}`;
@@ -6257,7 +6737,7 @@
 
           function buyUpgrade(kind) {
             const prop = kind === 'damage' ? 'upgDamage' : kind === 'rate' ? 'upgRate' : 'upgSquad';
-            const max = kind === 'rate' ? 12 : 15;
+            const max = kind === 'damage' ? MAX_UPG_DMG : kind === 'rate' ? MAX_UPG_RATE : MAX_UPG_SQUAD;
             if (save[prop] >= max) return;
             const cost = upgradeCost(kind, save[prop]);
             if (save.coins < cost) return;
@@ -6274,7 +6754,7 @@
 
           function updateHUD() {
             if (!ui.lvlText) return;
-            ui.lvlText.textContent = `Nivel ${levelCfg.num}/${LEVELS.length}`;
+            ui.lvlText.textContent = `Nivel ${levelCfg.num}`;
             const isBoss = phase === 'BOSS';
             const pct = isBoss ? 100 : Math.min(100, Math.round((distance / levelCfg.length) * 100));
             ui.progTag.textContent = isBoss ? 'JEFE' : `${pct}%`;
@@ -6311,15 +6791,15 @@
               refreshModalsShop();
             } else if (phase === 'VICTORY' || phase === 'DEFEAT') {
               const won = phase === 'VICTORY';
-              const hasNext = won && selectedLevelIdx < LEVELS.length - 1;
+              const hasNext = won && selectedLevelIdx < MAX_LEVEL - 1;
               ui.endKicker.className = 'modal-kicker ' + (won ? 'is-record' : 'is-danger');
               ui.endKicker.textContent = won
-                ? (selectedLevelIdx === LEVELS.length - 1 ? 'Campaña completada' : `Nivel ${levelCfg.num} superado`)
+                ? (levelCfg.num % 10 === 0 ? `Hito · Nivel ${levelCfg.num} superado` : `Nivel ${levelCfg.num} superado`)
                 : `Derrota en nivel ${levelCfg.num}`;
               ui.endTitle.textContent = won ? '¡Victoria!' : 'Escuadra derrotada';
               ui.endDesc.textContent = won
-                ? `Derrotaste a ${levelCfg.bossName} con ${squadCount} soldados en pie.`
-                : 'Conservas las monedas ganadas para mejorar tu escuadra y volver más fuerte.';
+                ? `Derrotaste a ${levelCfg.bossName} con ${squadCount} soldados en pie (${Math.round(levelCfg.length / 10)} m).`
+                : 'Conservas las monedas ganadas. Cada intento genera un puente nuevo.';
 
               ui.statCoins.textContent = `+${runStats.coinsEarned}`;
               ui.statKills.textContent = String(runStats.enemiesKilled);
@@ -6355,7 +6835,7 @@
           function init(container, api) {
             apiRef = api;
             save = loadSave();
-            selectedLevelIdx = Math.min(save.unlockedLevel - 1, LEVELS.length - 1);
+            selectedLevelIdx = Math.min(save.unlockedLevel - 1, MAX_LEVEL - 1);
             document.body.classList.add('in-game');
             initClouds();
 
@@ -6378,7 +6858,7 @@
 
                 <div class="brecha-progress-card tabular">
                   <div class="brecha-progress-top">
-                    <span data-hud="lvl">Nivel 1/10</span>
+                    <span data-hud="lvl">Nivel 1</span>
                     <span class="brecha-progress-tag" data-hud="progTag">0%</span>
                   </div>
                   <div class="brecha-progress-track">
@@ -6404,10 +6884,10 @@
               <!-- Inicio / Selector de nivel y mejoras -->
               <div class="game-modal-backdrop is-open" data-modal="ready">
                 <div class="game-modal brecha-modal" role="dialog" aria-labelledby="brecha-ready-title">
-                  <div class="modal-kicker">Puertas y hordas · 10 niveles</div>
+                  <div class="modal-kicker">Puertas y hordas · Niveles aleatorios</div>
                   <h2 class="modal-title" id="brecha-ready-title">Brecha</h2>
                   <p class="modal-desc">
-                    Mueve tu escuadra de lado a lado. Tus balas también cargan las puertas para subir su valor (incluso de −1 a +1), pero cada bala en una puerta no frena a la horda.
+                    Cada partida genera un puente aleatorio, cada vez más largo según el nivel. Dispara a las puertas para subir su valor (incluso de −1 a +1) o frena a la horda.
                   </p>
 
                   <div class="level-stepper">
@@ -6557,7 +7037,7 @@
                 setupLevel(selectedLevelIdx, 'PLAYING');
               } else if (act === 'nextLevel') {
                 apiRef.audio.play('click');
-                setupLevel(Math.min(LEVELS.length - 1, selectedLevelIdx + 1), 'PLAYING');
+                setupLevel(Math.min(MAX_LEVEL - 1, selectedLevelIdx + 1), 'PLAYING');
               }
             };
             rootEl.addEventListener('click', bound.click);
@@ -6584,7 +7064,7 @@
                 if (phase === 'READY') {
                   ev.preventDefault();
                   setupLevel(selectedLevelIdx, 'PLAYING');
-                } else if (phase === 'VICTORY' && selectedLevelIdx < LEVELS.length - 1) {
+                } else if (phase === 'VICTORY' && selectedLevelIdx < MAX_LEVEL - 1) {
                   ev.preventDefault();
                   setupLevel(selectedLevelIdx + 1, 'PLAYING');
                 } else if (phase === 'DEFEAT') {
@@ -12170,6 +12650,1822 @@
         }
 
         /* ===================================================================
+           JUEGO 7: REFUGIO (Idle arcade de supervivencia invernal cenital)
+           =================================================================== */
+
+        function createRefugioGame() {
+          const BEST_KEY = 'trazo_arcade_refugio_best';
+          const TWO_PI = Math.PI * 2;
+          const WORLD_W = 1640;
+          const WORLD_H = 1200;
+          const CENTER_X = WORLD_W * 0.5;
+          const CENTER_Y = WORLD_H * 0.5;
+          const GOAL_UPGRADES = 10;
+
+          const RES_INFO = {
+            wood: { label: 'Madera', color: '#92400E', light: '#D97706', dark: '#5C2606', furnaceHeat: 6, furnaceCoins: 3, storeCoins: 4 },
+            coal: { label: 'Carbón', color: '#1E293B', light: '#64748B', dark: '#0F172A', furnaceHeat: 13, furnaceCoins: 8, storeCoins: 10 },
+            fish: { label: 'Pescado', color: '#0284C7', light: '#7DD3FC', dark: '#075985', kitchenHeat: 2, kitchenCoins: 5, storeCoins: 6 },
+            meat: { label: 'Carne', color: '#DC2626', light: '#FCA5A5', dark: '#991B1B', kitchenHeat: 4, kitchenCoins: 12, storeCoins: 14 }
+          };
+
+          const DROP_ZONES = [
+            { id: 'furnace', name: 'Horno', x: CENTER_X, y: CENTER_Y - 46, r: 72, accepts: ['wood', 'coal'], accent: '#F97316', sub: 'Madera / Carbón' },
+            { id: 'kitchen', name: 'Cocina', x: CENTER_X + 160, y: CENTER_Y + 52, r: 64, accepts: ['fish', 'meat'], accent: '#0EA5E9', sub: 'Pescado / Carne' },
+            { id: 'storage', name: 'Almacén', x: CENTER_X - 160, y: CENTER_Y + 52, r: 64, accepts: ['wood', 'coal', 'fish', 'meat'], accent: '#D97706', sub: 'Todo (+monedas)' }
+          ];
+
+          const UPGRADE_DEFS = [
+            { id: 'bag1', name: 'Mochila I', desc: '+5 carga', x: CENTER_X - 120, y: CENTER_Y - 125, cost: 14, req: null, color: '#2563EB', glyph: '▣' },
+            { id: 'bag2', name: 'Mochila II', desc: '+8 carga', x: CENTER_X - 120, y: CENTER_Y - 125, cost: 38, req: 'bag1', color: '#1D4ED8', glyph: '▣' },
+            { id: 'boots1', name: 'Botas I', desc: '+22% vel.', x: CENTER_X + 120, y: CENTER_Y - 125, cost: 18, req: null, color: '#0891B2', glyph: '»' },
+            { id: 'boots2', name: 'Botas II', desc: '+24% vel.', x: CENTER_X + 120, y: CENTER_Y - 125, cost: 48, req: 'boots1', color: '#0E7490', glyph: '»' },
+            { id: 'value1', name: 'Valor I', desc: '+40% $', x: CENTER_X, y: CENTER_Y + 132, cost: 24, req: null, color: '#D97706', glyph: '$' },
+            { id: 'value2', name: 'Valor II', desc: '+50% $', x: CENTER_X, y: CENTER_Y + 132, cost: 58, req: 'value1', color: '#B45309', glyph: '$' },
+            { id: 'mine', name: 'Abrir Mina', desc: 'Carbón', x: CENTER_X, y: CENTER_Y - 235, cost: 22, req: null, color: '#334155', glyph: '⛏' },
+            { id: 'furnace', name: 'Aislamiento', desc: '−30% frío', x: CENTER_X, y: CENTER_Y - 235, cost: 52, req: 'mine', color: '#EA580C', glyph: '▲' },
+            { id: 'hunt', name: 'Abrir Caza', desc: 'Carne', x: CENTER_X, y: CENTER_Y + 245, cost: 38, req: null, color: '#B91C1C', glyph: '♦' },
+            { id: 'npcWood', name: 'Leñador', desc: 'NPC horno', x: CENTER_X - 270, y: CENTER_Y - 40, cost: 28, req: null, color: '#059669', glyph: '★' },
+            { id: 'npcFish', name: 'Pescador', desc: 'NPC cocina', x: CENTER_X + 270, y: CENTER_Y - 40, cost: 44, req: null, color: '#0284C7', glyph: '★' },
+            { id: 'npcHunt', name: 'Explorador', desc: 'NPC élite', x: CENTER_X + 145, y: CENTER_Y + 215, cost: 64, req: 'hunt', color: '#7C3AED', glyph: '★' }
+          ];
+
+          function loadBest() {
+            try {
+              const raw = Storage.get(BEST_KEY, '');
+              if (!raw) return { bestUpgrades: 0, bestTimeSec: 0, bestCoins: 0 };
+              const p = JSON.parse(raw);
+              return {
+                bestUpgrades: Number(p && p.bestUpgrades) || 0,
+                bestTimeSec: Number(p && p.bestTimeSec) || 0,
+                bestCoins: Number(p && p.bestCoins) || 0
+              };
+            } catch {
+              return { bestUpgrades: 0, bestTimeSec: 0, bestCoins: 0 };
+            }
+          }
+
+          function saveBest(b) {
+            Storage.set(BEST_KEY, JSON.stringify(b));
+          }
+
+          function fmtTime(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m}:${r < 10 ? '0' : ''}${r}`;
+          }
+
+          function drawRRect(c, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            c.beginPath();
+            c.moveTo(x + rad, y);
+            c.arcTo(x + w, y, x + w, y + h, rad);
+            c.arcTo(x + w, y + h, x, y + h, rad);
+            c.arcTo(x, y + h, x, y, rad);
+            c.arcTo(x, y, x + w, y, rad);
+            c.closePath();
+          }
+
+          function drawResourceToken(c, kind, x, y, scale = 1) {
+            const info = RES_INFO[kind];
+            c.save();
+            c.translate(x, y);
+            c.scale(scale, scale);
+            if (kind === 'wood') {
+              // Tronco cilíndrico con corteza y corte claro
+              drawRRect(c, -11, -5, 22, 10, 4);
+              c.fillStyle = info.dark;
+              c.fill();
+              drawRRect(c, -11, -6.5, 22, 9, 4);
+              c.fillStyle = info.color;
+              c.fill();
+              c.fillStyle = '#FDE68A';
+              c.beginPath();
+              c.ellipse(8.5, -2, 2.6, 3.6, 0, 0, TWO_PI);
+              c.fill();
+              c.fillStyle = info.light;
+              c.fillRect(-7, -4.5, 11, 2);
+            } else if (kind === 'coal') {
+              // Mineral facetado oscuro con destello
+              c.fillStyle = info.dark;
+              c.beginPath();
+              c.moveTo(-9, 3); c.lineTo(-5, -7); c.lineTo(5, -6); c.lineTo(10, 2); c.lineTo(3, 6); c.lineTo(-6, 5);
+              c.closePath();
+              c.fill();
+              c.fillStyle = info.color;
+              c.beginPath();
+              c.moveTo(-7, 1); c.lineTo(-4, -6); c.lineTo(4, -5); c.lineTo(8, 0); c.lineTo(1, 3);
+              c.closePath();
+              c.fill();
+              c.fillStyle = info.light;
+              c.beginPath();
+              c.moveTo(-3, -4); c.lineTo(2, -3.5); c.lineTo(0, -0.5);
+              c.closePath();
+              c.fill();
+            } else if (kind === 'fish') {
+              // Pez plateado-azul
+              c.fillStyle = info.dark;
+              c.beginPath();
+              c.moveTo(-11, -1); c.lineTo(-15, -5); c.lineTo(-15, 4); c.closePath();
+              c.fill();
+              c.fillStyle = info.color;
+              c.beginPath();
+              c.ellipse(-1, -1, 10, 5.5, 0, 0, TWO_PI);
+              c.fill();
+              c.fillStyle = info.light;
+              c.beginPath();
+              c.ellipse(0, -2.5, 7, 2.2, 0, 0, TWO_PI);
+              c.fill();
+              c.fillStyle = '#0F172A';
+              c.beginPath();
+              c.arc(5.5, -2, 1.3, 0, TWO_PI);
+              c.fill();
+            } else {
+              // Carne con hueso
+              c.fillStyle = '#FEF3C7';
+              drawRRect(c, -12, -2.5, 24, 5, 2.5);
+              c.fill();
+              c.fillStyle = info.dark;
+              c.beginPath();
+              c.ellipse(0, 0.5, 8.5, 6, 0, 0, TWO_PI);
+              c.fill();
+              c.fillStyle = info.color;
+              c.beginPath();
+              c.ellipse(0, -1, 8.5, 5.8, 0, 0, TWO_PI);
+              c.fill();
+              c.fillStyle = info.light;
+              c.beginPath();
+              c.ellipse(-2, -2.6, 3.6, 1.8, -0.3, 0, TWO_PI);
+              c.fill();
+            }
+            c.restore();
+          }
+
+          let rootEl = null;
+          let canvas = null;
+          let ctx = null;
+          let apiRef = null;
+          let unsubMute = null;
+          let rafId = 0;
+          let lastTs = 0;
+
+          let vw = 960;
+          let vh = 640;
+          let camX = CENTER_X;
+          let camY = CENTER_Y;
+
+          let best = loadBest();
+          let phase = 'READY'; // READY | PLAYING | PAUSED | VICTORY | GAME_OVER
+          let victoryReached = false;
+          let elapsed = 0;
+          let heat = 84;
+          let coins = 0;
+          let totalCoinsEarned = 0;
+          let totalDelivered = 0;
+          let gustTimer = 38;
+          let gustActive = 0;
+
+          let unlocked = {};
+          let pads = [];
+          let nodes = [];
+          let groundItems = [];
+          let flying = []; // { kind, isCoin, sx, sy, tx, ty, t, dur, height, onDone }
+          let helpers = [];
+          let particles = [];
+          let floats = [];
+          let footprints = [];
+          let snow = [];
+          let decorDrifts = [];
+          let nextItemId = 1;
+
+          const player = {
+            x: CENTER_X,
+            y: CENTER_Y + 46,
+            vx: 0,
+            vy: 0,
+            angle: 0,
+            bob: 0,
+            stepDist: 0,
+            stack: [],
+            dropCd: 0,
+            swayX: 0,
+            swayY: 0
+          };
+
+          const keys = { up: false, down: false, left: false, right: false };
+          const joy = { active: false, id: null, ox: 0, oy: 0, cx: 0, cy: 0, dx: 0, dy: 0, maxR: 52 };
+          let lastTouchTs = 0;
+          let hudSyncTimer = 0;
+          let coinSoundCd = 0;
+
+          let ui = {};
+          const bound = {};
+
+          function getCapacity() {
+            return 7 + (unlocked.bag1 ? 5 : 0) + (unlocked.bag2 ? 8 : 0);
+          }
+
+          function getBaseSpeed() {
+            return 198 * (unlocked.boots1 ? 1.22 : 1) * (unlocked.boots2 ? 1.24 : 1);
+          }
+
+          function getValueMult() {
+            return (unlocked.value1 ? 1.4 : 1) * (unlocked.value2 ? 1.5 : 1);
+          }
+
+          function getUpgradeCount() {
+            return Object.keys(unlocked).length;
+          }
+
+          function isZoneUnlocked(zone) {
+            if (zone === 'mine') return !!unlocked.mine;
+            if (zone === 'hunt') return !!unlocked.hunt;
+            return true;
+          }
+
+          function initSnowAndDecor() {
+            snow = [];
+            for (let i = 0; i < 38; i++) {
+              snow.push({
+                x: Math.random(),
+                y: Math.random(),
+                r: 1.3 + Math.random() * 2.1,
+                sp: 0.05 + Math.random() * 0.08,
+                wx: -0.025 + Math.random() * 0.015,
+                a: 0.4 + Math.random() * 0.42
+              });
+            }
+            decorDrifts = [
+              { x: 290, y: 240, rx: 110, ry: 48 },
+              { x: 1350, y: 240, rx: 120, ry: 52 },
+              { x: 260, y: 960, rx: 115, ry: 50 },
+              { x: 1360, y: 970, rx: 125, ry: 54 },
+              { x: 520, y: 310, rx: 75, ry: 34 },
+              { x: 1120, y: 310, rx: 75, ry: 34 },
+              { x: 520, y: 910, rx: 80, ry: 36 },
+              { x: 1120, y: 910, rx: 80, ry: 36 }
+            ];
+          }
+
+          function spawnParticles(x, y, color, count, speed, sz = 3.5) {
+            if (REDUCED_MOTION) return;
+            for (let i = 0; i < count; i++) {
+              if (particles.length >= 80) particles.shift();
+              const a = Math.random() * TWO_PI;
+              const sp = speed * (0.35 + Math.random() * 0.75);
+              particles.push({
+                x, y,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp,
+                life: 0.28 + Math.random() * 0.28,
+                maxLife: 0.56,
+                color,
+                sz: sz * (0.7 + Math.random() * 0.55)
+              });
+            }
+          }
+
+          function spawnFloat(x, y, text, color, sz = 14) {
+            if (floats.length >= 18) floats.shift();
+            floats.push({ x, y, text, color, sz, life: 0.9, maxLife: 0.9 });
+          }
+
+          function addHelper(role) {
+            const cfg =
+              role === 'wood'
+                ? { name: 'Leñador', color: '#059669', dark: '#065F46', cap: 4, speed: 128, x: CENTER_X - 95, y: CENTER_Y - 20 }
+                : role === 'fish'
+                  ? { name: 'Pescador', color: '#0284C7', dark: '#075985', cap: 4, speed: 132, x: CENTER_X + 95, y: CENTER_Y + 20 }
+                  : { name: 'Explorador', color: '#7C3AED', dark: '#5B21B6', cap: 6, speed: 158, x: CENTER_X + 60, y: CENTER_Y + 110 };
+            helpers.push({
+              role,
+              name: cfg.name,
+              color: cfg.color,
+              dark: cfg.dark,
+              cap: cfg.cap,
+              speed: cfg.speed,
+              x: cfg.x,
+              y: cfg.y,
+              angle: 0,
+              bob: Math.random() * TWO_PI,
+              stack: [],
+              state: 'SEEK',
+              targetId: null,
+              dropCd: 0
+            });
+          }
+
+          function createNodes() {
+            const list = [
+              // Bosque (Oeste - madera)
+              { zone: 'forest', kind: 'wood', x: 380, y: 420, cd: 3.6 },
+              { zone: 'forest', kind: 'wood', x: 250, y: 500, cd: 3.8 },
+              { zone: 'forest', kind: 'wood', x: 350, y: 590, cd: 3.5 },
+              { zone: 'forest', kind: 'wood', x: 255, y: 695, cd: 3.8 },
+              { zone: 'forest', kind: 'wood', x: 390, y: 775, cd: 3.7 },
+              // Lago helado (Este - pescado)
+              { zone: 'lake', kind: 'fish', x: 1230, y: 470, cd: 4.2 },
+              { zone: 'lake', kind: 'fish', x: 1365, y: 540, cd: 4.4 },
+              { zone: 'lake', kind: 'fish', x: 1250, y: 645, cd: 4.2 },
+              { zone: 'lake', kind: 'fish', x: 1355, y: 725, cd: 4.5 },
+              // Mina de carbón (Norte - carbón)
+              { zone: 'mine', kind: 'coal', x: 640, y: 205, cd: 4.6 },
+              { zone: 'mine', kind: 'coal', x: 755, y: 155, cd: 4.5 },
+              { zone: 'mine', kind: 'coal', x: 885, y: 155, cd: 4.5 },
+              { zone: 'mine', kind: 'coal', x: 1000, y: 205, cd: 4.6 },
+              // Cabañas de caza (Sur - carne)
+              { zone: 'hunt', kind: 'meat', x: 660, y: 990, cd: 4.9 },
+              { zone: 'hunt', kind: 'meat', x: 770, y: 1045, cd: 4.8 },
+              { zone: 'hunt', kind: 'meat', x: 890, y: 1045, cd: 4.8 },
+              { zone: 'hunt', kind: 'meat', x: 995, y: 985, cd: 4.9 }
+            ];
+            return list.map((n, i) => ({
+              id: i,
+              zone: n.zone,
+              kind: n.kind,
+              x: n.x,
+              y: n.y,
+              maxItems: 2,
+              respawnTime: n.cd,
+              timer: 0,
+              wiggle: 0
+            }));
+          }
+
+          function spawnGroundItemFromNode(node, instant = false) {
+            if (groundItems.length >= 36) return;
+            const existing = groundItems.filter((it) => it.nodeId === node.id).length;
+            if (existing >= node.maxItems) return;
+            const ang = (existing * Math.PI) + (Math.random() * 1.1 - 0.55) + node.id * 0.7;
+            const dist = 34 + Math.random() * 16;
+            const ix = Math.max(70, Math.min(WORLD_W - 70, node.x + Math.cos(ang) * dist));
+            const iy = Math.max(70, Math.min(WORLD_H - 70, node.y + Math.sin(ang) * dist));
+            groundItems.push({
+              id: nextItemId++,
+              nodeId: node.id,
+              zone: node.zone,
+              kind: node.kind,
+              x: ix,
+              y: iy,
+              pop: instant ? 1 : 0,
+              bob: Math.random() * TWO_PI
+            });
+            if (!instant) node.wiggle = 0.25;
+          }
+
+          function resetRun() {
+            elapsed = 0;
+            heat = 86;
+            coins = 0;
+            totalCoinsEarned = 0;
+            totalDelivered = 0;
+            victoryReached = false;
+            gustTimer = 42;
+            gustActive = 0;
+
+            unlocked = {};
+            pads = UPGRADE_DEFS.map((d) => ({
+              def: d,
+              paid: 0,
+              payAccum: 0,
+              done: false,
+              pulse: 0
+            }));
+            nodes = createNodes();
+            groundItems = [];
+            flying = [];
+            helpers = [];
+            particles = [];
+            floats = [];
+            footprints = [];
+
+            player.x = CENTER_X;
+            player.y = CENTER_Y + 42;
+            player.vx = 0;
+            player.vy = 0;
+            player.angle = 0;
+            player.bob = 0;
+            player.stepDist = 0;
+            player.stack = [];
+            player.dropCd = 0;
+            player.swayX = 0;
+            player.swayY = 0;
+
+            camX = player.x;
+            camY = player.y;
+
+            joy.active = false;
+            joy.dx = 0;
+            joy.dy = 0;
+
+            // Sembrar recursos iniciales en zonas abiertas
+            for (const n of nodes) {
+              if (isZoneUnlocked(n.zone)) {
+                spawnGroundItemFromNode(n, true);
+                spawnGroundItemFromNode(n, true);
+              }
+            }
+            syncHUD(true);
+          }
+
+          function startRun() {
+            resetRun();
+            phase = 'PLAYING';
+            ui.readyOverlay.classList.remove('is-open');
+            ui.pauseOverlay.classList.remove('is-open');
+            ui.endOverlay.classList.remove('is-open');
+            ui.pauseBtn.innerHTML = ICONS.pause;
+            ui.pauseBtn.setAttribute('aria-label', 'Pausar');
+            apiRef.audio.play('click');
+          }
+
+          function togglePause(forcePause) {
+            if (phase !== 'PLAYING' && phase !== 'PAUSED') return;
+            const want = forcePause === undefined ? phase === 'PLAYING' : !!forcePause;
+            phase = want ? 'PAUSED' : 'PLAYING';
+            ui.pauseOverlay.classList.toggle('is-open', want);
+            ui.pauseBtn.innerHTML = want ? ICONS.play : ICONS.pause;
+            ui.pauseBtn.setAttribute('aria-label', want ? 'Reanudar' : 'Pausar');
+          }
+
+          function recordProgress(isWin) {
+            const upg = getUpgradeCount();
+            let changed = false;
+            if (upg > best.bestUpgrades) { best.bestUpgrades = upg; changed = true; }
+            if (totalCoinsEarned > best.bestCoins) { best.bestCoins = totalCoinsEarned; changed = true; }
+            if (isWin && (!best.bestTimeSec || elapsed < best.bestTimeSec)) {
+              best.bestTimeSec = Math.round(elapsed);
+              changed = true;
+            }
+            if (changed) saveBest(best);
+          }
+
+          function showEndModal(isWin) {
+            phase = isWin ? 'VICTORY' : 'GAME_OVER';
+            recordProgress(isWin);
+            apiRef.audio.play(isWin ? 'victory' : 'death');
+
+            ui.endTitle.textContent = isWin ? '¡Aldea próspera!' : 'El horno se apagó';
+            ui.endNote.textContent = isWin
+              ? `Completaste ${GOAL_UPGRADES} mejoras en ${fmtTime(elapsed)}. Puedes seguir jugando para desbloquear las ${UPGRADE_DEFS.length}.`
+              : 'El frío venció al asentamiento. Prioriza madera o carbón cuando el calor baje del 35%.';
+            ui.endUpgrades.textContent = `${getUpgradeCount()}/${UPGRADE_DEFS.length}`;
+            ui.endTime.textContent = fmtTime(elapsed);
+            ui.endCoins.textContent = `$${totalCoinsEarned}`;
+            ui.endDelivered.textContent = String(totalDelivered);
+            ui.continueBtn.style.display = isWin && getUpgradeCount() < UPGRADE_DEFS.length ? 'inline-flex' : 'none';
+            ui.endOverlay.classList.add('is-open');
+            syncHUD(true);
+          }
+
+          function completeUpgrade(pad) {
+            pad.done = true;
+            const id = pad.def.id;
+            unlocked[id] = true;
+            apiRef.audio.play('upgrade');
+            spawnParticles(pad.def.x, pad.def.y, '#FBBF24', 18, 165, 4.5);
+            spawnParticles(pad.def.x, pad.def.y, pad.def.color, 12, 135, 3.8);
+            spawnFloat(pad.def.x, pad.def.y - 26, `¡${pad.def.name}!`, '#0F172A', 16);
+
+            if (id === 'mine') {
+              for (const n of nodes) if (n.zone === 'mine') { spawnGroundItemFromNode(n, true); spawnGroundItemFromNode(n, true); }
+            } else if (id === 'hunt') {
+              for (const n of nodes) if (n.zone === 'hunt') { spawnGroundItemFromNode(n, true); spawnGroundItemFromNode(n, true); }
+            } else if (id === 'npcWood') {
+              addHelper('wood');
+            } else if (id === 'npcFish') {
+              addHelper('fish');
+            } else if (id === 'npcHunt') {
+              addHelper('hunt');
+            } else if (id === 'furnace') {
+              heat = Math.min(100, heat + 18);
+            }
+
+            const count = getUpgradeCount();
+            recordProgress(false);
+            syncHUD(true);
+
+            if (!victoryReached && count >= GOAL_UPGRADES) {
+              victoryReached = true;
+              showEndModal(true);
+            }
+          }
+
+          function launchDelivery(zone, kind, fromX, fromY, stackIdx, isNpc = false) {
+            const info = RES_INFO[kind];
+            const mult = getValueMult();
+            let gainCoins = 0;
+            let gainHeat = 0;
+            if (zone.id === 'furnace') {
+              gainCoins = Math.round(info.furnaceCoins * mult);
+              gainHeat = info.furnaceHeat * (unlocked.furnace ? 1.2 : 1);
+            } else if (zone.id === 'kitchen') {
+              gainCoins = Math.round(info.kitchenCoins * mult);
+              gainHeat = info.kitchenHeat;
+            } else {
+              gainCoins = Math.round(info.storeCoins * mult);
+              gainHeat = 1;
+            }
+
+            if (flying.length >= 48) {
+              // Aplicar inmediato si el límite visual está lleno
+              coins += gainCoins;
+              totalCoinsEarned += gainCoins;
+              totalDelivered++;
+              heat = Math.min(100, heat + gainHeat);
+              return;
+            }
+
+            flying.push({
+              kind,
+              isCoin: false,
+              sx: fromX,
+              sy: fromY - 12 - Math.min(stackIdx, 12) * 5,
+              tx: zone.x + (Math.random() * 18 - 9),
+              ty: zone.y - 6 + (Math.random() * 12 - 6),
+              t: 0,
+              dur: 0.28,
+              height: 44,
+              onDone() {
+                coins += gainCoins;
+                totalCoinsEarned += gainCoins;
+                totalDelivered++;
+                heat = Math.min(100, heat + gainHeat);
+                if (!isNpc) apiRef.audio.play('dropItem', stackIdx);
+                spawnParticles(zone.x, zone.y - 8, zone.accent, isNpc ? 3 : 6, 90, 3);
+                const msg = gainHeat >= 5 ? `+$${gainCoins} · +${Math.round(gainHeat)}%` : `+$${gainCoins}`;
+                spawnFloat(zone.x + (Math.random() * 20 - 10), zone.y - 26, msg, zone.id === 'furnace' ? '#C2410C' : '#B45309', isNpc ? 11 : 13);
+              }
+            });
+          }
+
+          function resizeCanvas() {
+            if (!canvas || !rootEl) return;
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            vw = rootEl.clientWidth || window.innerWidth || 960;
+            vh = rootEl.clientHeight || window.innerHeight || 640;
+            canvas.width = Math.max(1, Math.round(vw * dpr));
+            canvas.height = Math.max(1, Math.round(vh * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
+          function syncHUD(force = false) {
+            if (!ui.coinsVal) return;
+            if (!force && hudSyncTimer > 0) return;
+            hudSyncTimer = 0.12;
+            const cap = getCapacity();
+            const hInt = Math.max(0, Math.round(heat));
+            ui.heatVal.textContent = `${hInt}%`;
+            ui.heatVal.className = 'refugio-heat-val tabular' + (hInt < 25 ? ' is-danger' : '');
+            ui.heatFill.style.width = `${hInt}%`;
+            ui.heatFill.className = 'refugio-heat-fill' + (hInt < 25 ? ' is-danger' : hInt < 45 ? ' is-warn' : '');
+            ui.coinsVal.textContent = `$${coins}`;
+            ui.bagVal.textContent = `${player.stack.length}/${cap}`;
+            ui.bagVal.style.color = player.stack.length >= cap ? '#dc2626' : '#0f172a';
+            const upg = getUpgradeCount();
+            ui.goalVal.textContent = upg >= GOAL_UPGRADES ? `${upg}/${UPGRADE_DEFS.length}` : `${upg}/${GOAL_UPGRADES}`;
+            ui.npcVal.textContent = String(helpers.length);
+          }
+
+          function updateHelpers(dt) {
+            for (const h of helpers) {
+              h.dropCd = Math.max(0, h.dropCd - dt);
+              if (h.state === 'SEEK') {
+                if (h.stack.length >= h.cap) {
+                  h.state = 'DROP';
+                  continue;
+                }
+                let target = groundItems.find((it) => it.id === h.targetId);
+                if (!target) {
+                  // Elegir recurso preferido según rol
+                  let bestDist = Infinity;
+                  for (const it of groundItems) {
+                    if (!isZoneUnlocked(it.zone)) continue;
+                    const want =
+                      h.role === 'wood'
+                        ? it.kind === 'wood' || (unlocked.mine && it.kind === 'coal' && heat < 65)
+                        : h.role === 'fish'
+                          ? it.kind === 'fish'
+                          : (unlocked.mine && heat < 58 && it.kind === 'coal') || it.kind === 'meat' || it.kind === 'coal';
+                    if (!want) continue;
+                    const d = Math.hypot(it.x - h.x, it.y - h.y);
+                    if (d < bestDist) { bestDist = d; target = it; }
+                  }
+                  h.targetId = target ? target.id : null;
+                }
+                if (target) {
+                  const dx = target.x - h.x;
+                  const dy = target.y - h.y;
+                  const dist = Math.hypot(dx, dy);
+                  if (dist > 4) {
+                    const enc = 1 - (h.stack.length / h.cap) * 0.22;
+                    h.x += (dx / dist) * h.speed * enc * dt;
+                    h.y += (dy / dist) * h.speed * enc * dt;
+                    h.angle = Math.atan2(dy, dx);
+                    h.bob += dt * 10;
+                  }
+                  if (dist <= 30) {
+                    const idx = groundItems.findIndex((it) => it.id === target.id);
+                    if (idx >= 0) {
+                      groundItems.splice(idx, 1);
+                      h.stack.push(target.kind);
+                      h.targetId = null;
+                      spawnParticles(target.x, target.y, RES_INFO[target.kind].light, 3, 55, 2.4);
+                    }
+                  }
+                } else if (h.stack.length > 0) {
+                  h.state = 'DROP';
+                }
+              } else {
+                if (h.stack.length === 0) {
+                  h.state = 'SEEK';
+                  continue;
+                }
+                const topKind = h.stack[h.stack.length - 1];
+                const zone =
+                  topKind === 'wood' || topKind === 'coal'
+                    ? (heat > 92 ? DROP_ZONES[2] : DROP_ZONES[0])
+                    : DROP_ZONES[1];
+                const dx = zone.x - h.x;
+                const dy = zone.y - h.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > zone.r * 0.72) {
+                  const enc = 1 - (h.stack.length / h.cap) * 0.2;
+                  h.x += (dx / dist) * h.speed * enc * dt;
+                  h.y += (dy / dist) * h.speed * enc * dt;
+                  h.angle = Math.atan2(dy, dx);
+                  h.bob += dt * 9;
+                } else if (h.dropCd <= 0) {
+                  const k = h.stack.pop();
+                  h.dropCd = 0.18;
+                  launchDelivery(zone, k, h.x, h.y, h.stack.length, true);
+                }
+              }
+            }
+          }
+
+          function update(dt) {
+            // Nieve en pantalla (siempre suave)
+            if (!REDUCED_MOTION) {
+              const windMult = gustActive > 0 ? 2.6 : 1;
+              for (let i = 0; i < snow.length; i++) {
+                const s = snow[i];
+                s.y += s.sp * (gustActive > 0 ? 1.45 : 1) * dt;
+                s.x += s.wx * windMult * dt;
+                if (s.y > 1.02) { s.y = -0.02; s.x = Math.random(); }
+                if (s.x < -0.02) s.x = 1.02;
+                if (s.x > 1.02) s.x = -0.02;
+              }
+            }
+
+            if (phase !== 'PLAYING') return;
+
+            elapsed += dt;
+            hudSyncTimer -= dt;
+            coinSoundCd = Math.max(0, coinSoundCd - dt);
+
+            // Ráfagas frías periódicas sutiles
+            if (gustActive > 0) {
+              gustActive = Math.max(0, gustActive - dt);
+            } else {
+              gustTimer -= dt;
+              if (gustTimer <= 0) {
+                gustActive = 8.5;
+                gustTimer = 44 + Math.random() * 14;
+                apiRef.audio.play('alert');
+                spawnFloat(player.x, player.y - 46, '❄ Ráfaga fría', '#0369A1', 15);
+              }
+            }
+
+            // Descenso de calor
+            const timeRamp = Math.min(1.45, elapsed * 0.0055);
+            const gustAdd = gustActive > 0 ? 0.95 : 0;
+            const insMult = unlocked.furnace ? 0.7 : 1;
+            const drain = (1.65 + timeRamp + gustAdd) * insMult;
+            heat = Math.max(0, heat - drain * dt);
+            if (heat <= 0) {
+              showEndModal(false);
+              return;
+            }
+
+            // Movimiento del jugador (teclado + joystick virtual)
+            let mx = 0;
+            let my = 0;
+            if (keys.left) mx -= 1;
+            if (keys.right) mx += 1;
+            if (keys.up) my -= 1;
+            if (keys.down) my += 1;
+            if (mx !== 0 || my !== 0) {
+              const len = Math.hypot(mx, my);
+              mx /= len;
+              my /= len;
+            } else if (joy.active) {
+              mx = joy.dx;
+              my = joy.dy;
+            }
+
+            const cap = getCapacity();
+            const fillRatio = Math.min(1, player.stack.length / Math.max(1, cap));
+            // Con la pila llena se mueve más despacio (botas mitigan ligeramente el peso)
+            const penaltyMax = unlocked.boots1 ? 0.28 : 0.36;
+            const speed = getBaseSpeed() * (1 - fillRatio * penaltyMax);
+            player.vx = mx * speed;
+            player.vy = my * speed;
+            player.x += player.vx * dt;
+            player.y += player.vy * dt;
+
+            // Límites del mapa y zonas bloqueadas (suaves)
+            player.x = Math.max(66, Math.min(WORLD_W - 66, player.x));
+            player.y = Math.max(unlocked.mine ? 70 : 300, Math.min(unlocked.hunt ? WORLD_H - 70 : 890, player.y));
+
+            const movingMag = Math.hypot(mx, my);
+            if (movingMag > 0.06) {
+              player.angle = Math.atan2(my, mx);
+              player.bob += dt * (9 + movingMag * 5);
+              player.stepDist += speed * movingMag * dt;
+              if (player.stepDist >= 28) {
+                player.stepDist = 0;
+                if (footprints.length >= 26) footprints.shift();
+                footprints.push({ x: player.x, y: player.y + 8, life: 2.2 });
+              }
+            } else {
+              player.bob *= 0.85;
+            }
+
+            // Inercia visual de la pila a la espalda
+            const targetSwayX = -mx * 7;
+            const targetSwayY = -my * 5;
+            const swLerp = 1 - Math.exp(-10 * dt);
+            player.swayX += (targetSwayX - player.swayX) * swLerp;
+            player.swayY += (targetSwayY - player.swayY) * swLerp;
+
+            // Cámara suavizada siguiendo al jugador
+            const camLerp = 1 - Math.exp(-8.5 * dt);
+            camX += (player.x - camX) * camLerp;
+            camY += (player.y - camY) * camLerp;
+
+            // Nodos de recolección (reaparición)
+            for (const n of nodes) {
+              if (n.wiggle > 0) n.wiggle = Math.max(0, n.wiggle - dt);
+              if (!isZoneUnlocked(n.zone)) continue;
+              const cnt = groundItems.filter((it) => it.nodeId === n.id).length;
+              if (cnt < n.maxItems) {
+                n.timer += dt;
+                if (n.timer >= n.respawnTime) {
+                  n.timer = 0;
+                  spawnGroundItemFromNode(n, false);
+                }
+              } else {
+                n.timer = 0;
+              }
+            }
+
+            // Recogida de recursos en el suelo (magnetismo ligero)
+            const pickRadius = 46;
+            const attractRadius = 92;
+            for (let i = groundItems.length - 1; i >= 0; i--) {
+              const it = groundItems[i];
+              if (it.pop < 1) it.pop = Math.min(1, it.pop + dt * 5);
+              it.bob += dt * 3.2;
+
+              if (player.stack.length < cap) {
+                const dx = player.x - it.x;
+                const dy = player.y - it.y;
+                const d = Math.hypot(dx, dy);
+                if (d <= pickRadius) {
+                  groundItems.splice(i, 1);
+                  player.stack.push(it.kind);
+                  apiRef.audio.play('pickup', player.stack.length);
+                  spawnParticles(it.x, it.y, RES_INFO[it.kind].light, 4, 70, 2.8);
+                  spawnFloat(player.x, player.y - 26 - Math.min(player.stack.length, 10) * 4, `+1`, RES_INFO[it.kind].color, 12);
+                } else if (d <= attractRadius) {
+                  const pull = (1 - d / attractRadius) * 290 * dt;
+                  it.x += (dx / d) * pull;
+                  it.y += (dy / d) * pull;
+                }
+              }
+            }
+
+            // Entrega en zonas (uno a uno en arco parabólico)
+            player.dropCd = Math.max(0, player.dropCd - dt);
+            if (player.stack.length > 0 && player.dropCd <= 0) {
+              for (const z of DROP_ZONES) {
+                const d = Math.hypot(player.x - z.x, player.y - z.y);
+                if (d <= z.r + 12) {
+                  // Buscar desde arriba de la pila un recurso compatible
+                  let pickIdx = -1;
+                  for (let k = player.stack.length - 1; k >= 0; k--) {
+                    if (z.accepts.includes(player.stack[k])) {
+                      pickIdx = k;
+                      break;
+                    }
+                  }
+                  if (pickIdx >= 0) {
+                    const kind = player.stack.splice(pickIdx, 1)[0];
+                    player.dropCd = 0.1;
+                    launchDelivery(z, kind, player.x, player.y, pickIdx, false);
+                    break;
+                  }
+                }
+              }
+            }
+
+            // Casillas de inversión (gasto gradual de monedas al pisar)
+            for (const pad of pads) {
+              if (pad.done) continue;
+              if (pad.def.req && !unlocked[pad.def.req]) continue;
+              pad.pulse += dt * 3.5;
+              const d = Math.hypot(player.x - pad.def.x, player.y - pad.def.y);
+              if (d <= 44 && coins > 0) {
+                const rate = Math.max(10, Math.ceil(pad.def.cost / 1.1));
+                pad.payAccum += rate * dt;
+                while (pad.payAccum >= 1 && coins > 0 && pad.paid < pad.def.cost) {
+                  pad.payAccum -= 1;
+                  coins -= 1;
+                  pad.paid += 1;
+                  if (coinSoundCd <= 0) {
+                    apiRef.audio.play('coinTick');
+                    coinSoundCd = 0.065;
+                  }
+                  if (flying.length < 48) {
+                    flying.push({
+                      isCoin: true,
+                      sx: player.x,
+                      sy: player.y - 10,
+                      tx: pad.def.x + (Math.random() * 14 - 7),
+                      ty: pad.def.y + (Math.random() * 14 - 7),
+                      t: 0,
+                      dur: 0.2,
+                      height: 26,
+                      onDone: null
+                    });
+                  }
+                }
+                if (pad.paid >= pad.def.cost) {
+                  completeUpgrade(pad);
+                  if (phase !== 'PLAYING') return;
+                }
+              } else {
+                pad.payAccum = 0;
+              }
+            }
+
+            // Ayudantes NPC
+            updateHelpers(dt);
+
+            // Objetos volando
+            for (let i = flying.length - 1; i >= 0; i--) {
+              const f = flying[i];
+              f.t += dt / f.dur;
+              if (f.t >= 1) {
+                flying.splice(i, 1);
+                if (f.onDone) f.onDone();
+              }
+            }
+
+            // Partículas, textos y huellas
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.vx *= Math.pow(0.18, dt);
+              p.vy *= Math.pow(0.18, dt);
+              p.life -= dt;
+              if (p.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = floats.length - 1; i >= 0; i--) {
+              const fl = floats[i];
+              fl.y -= 28 * dt;
+              fl.life -= dt;
+              if (fl.life <= 0) floats.splice(i, 1);
+            }
+            for (let i = footprints.length - 1; i >= 0; i--) {
+              footprints[i].life -= dt;
+              if (footprints[i].life <= 0) footprints.splice(i, 1);
+            }
+
+            syncHUD(false);
+          }
+
+          function drawCharacter(x, y, angle, bob, coatColor, darkColor, stack, cap, swayX, swayY, label) {
+            const hop = Math.abs(Math.sin(bob)) * 3.5;
+            // Sombra
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 12, 16, 8, 0, 0, TWO_PI);
+            ctx.fill();
+
+            // Bufanda ondeando detrás
+            const bx = x - Math.cos(angle) * 14;
+            const by = y - Math.sin(angle) * 10 - hop;
+            ctx.strokeStyle = '#F97316';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x, y - 2 - hop);
+            ctx.lineTo(bx + swayX * 0.6, by + swayY * 0.6);
+            ctx.stroke();
+
+            // Cuerpo (parka)
+            ctx.fillStyle = darkColor;
+            ctx.beginPath();
+            ctx.arc(x, y + 2 - hop, 15, 0, TWO_PI);
+            ctx.fill();
+            ctx.fillStyle = coatColor;
+            ctx.beginPath();
+            ctx.arc(x, y - 1 - hop, 14, 0, TWO_PI);
+            ctx.fill();
+
+            // Capucha / cabeza
+            ctx.fillStyle = '#F8FAFC';
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(angle) * 2, y - 6 - hop, 10, 0, TWO_PI);
+            ctx.fill();
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(angle) * 4.5, y - 6 + Math.sin(angle) * 2.5 - hop, 6.2, 0, TWO_PI);
+            ctx.fill();
+
+            // Pila visual de recursos sobre la espalda
+            if (stack.length > 0) {
+              const showMax = Math.min(stack.length, 14);
+              const baseX = x - Math.cos(angle) * 6;
+              const baseY = y - 18 - hop;
+              for (let i = 0; i < showMax; i++) {
+                const frac = (i + 1) / showMax;
+                const sx = baseX + swayX * frac * 1.1;
+                const sy = baseY - i * 5.2 + swayY * frac * 0.45;
+                drawResourceToken(ctx, stack[i], sx, sy, 0.72);
+              }
+              if (cap > 0) {
+                const topY = baseY - showMax * 5.2 - 11;
+                const isFull = stack.length >= cap;
+                ctx.font = '800 11px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = isFull ? '#DC2626' : '#0F172A';
+                ctx.fillText(isFull ? `LLENO (${stack.length})` : `${stack.length}/${cap}`, baseX + swayX, topY);
+              }
+            }
+
+            if (label) {
+              ctx.font = '700 10px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#334155';
+              ctx.fillText(label, x, y + 25);
+            }
+          }
+
+          function drawWorld() {
+            const ox = Math.round(vw * 0.5 - camX);
+            const oy = Math.round(vh * 0.5 - camY);
+
+            ctx.save();
+            ctx.translate(ox, oy);
+
+            // Base de nieve ártica
+            ctx.fillStyle = '#E6EFF8';
+            ctx.fillRect(-200, -200, WORLD_W + 400, WORLD_H + 400);
+            ctx.fillStyle = '#F0F6FC';
+            drawRRect(ctx, 26, 26, WORLD_W - 52, WORLD_H - 52, 42);
+            ctx.fill();
+            ctx.strokeStyle = '#C7D6E6';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            // Dunas de nieve decorativas
+            ctx.fillStyle = '#E2ECF6';
+            for (const d of decorDrifts) {
+              ctx.beginPath();
+              ctx.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, TWO_PI);
+              ctx.fill();
+            }
+
+            // Caminos radiales de nieve pisada
+            ctx.fillStyle = '#DCE6F1';
+            drawRRect(ctx, 320, CENTER_Y - 34, 980, 68, 30);
+            ctx.fill();
+            drawRRect(ctx, CENTER_X - 36, 190, 72, 820, 30);
+            ctx.fill();
+
+            // Suelo de zonas
+            // Bosque (oeste)
+            ctx.fillStyle = '#DDEBE4';
+            ctx.beginPath();
+            ctx.ellipse(330, CENTER_Y, 175, 250, 0, 0, TWO_PI);
+            ctx.fill();
+
+            // Lago helado (este)
+            ctx.fillStyle = '#BAE6FD';
+            ctx.strokeStyle = '#7DD3FC';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.ellipse(1300, CENTER_Y, 170, 225, 0, 0, TWO_PI);
+            ctx.fill();
+            ctx.stroke();
+            // Brillos del hielo
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(1210, 510); ctx.lineTo(1285, 455);
+            ctx.moveTo(1290, 695); ctx.lineTo(1380, 625);
+            ctx.stroke();
+
+            // Mina (norte)
+            ctx.fillStyle = unlocked.mine ? '#D4DCE6' : '#DCE4EE';
+            ctx.beginPath();
+            ctx.ellipse(CENTER_X, 185, 265, 118, 0, 0, TWO_PI);
+            ctx.fill();
+
+            // Cabañas de caza (sur)
+            ctx.fillStyle = unlocked.hunt ? '#EAE2DC' : '#E3E8EE';
+            ctx.beginPath();
+            ctx.ellipse(CENTER_X, 1015, 260, 118, 0, 0, TWO_PI);
+            ctx.fill();
+
+            // Plaza central del asentamiento
+            ctx.fillStyle = '#E2E8F0';
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(CENTER_X, CENTER_Y + 6, 255, 188, 0, 0, TWO_PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // Halo cálido del horno central (crece con el calor)
+            const heatFrac = Math.max(0.12, heat / 100);
+            const warmR = 110 + heatFrac * 195;
+            const wg = ctx.createRadialGradient(CENTER_X, CENTER_Y - 46, 12, CENTER_X, CENTER_Y - 46, warmR);
+            wg.addColorStop(0, `rgba(251, 146, 60, ${(0.24 * heatFrac).toFixed(3)})`);
+            wg.addColorStop(0.6, `rgba(253, 186, 116, ${(0.1 * heatFrac).toFixed(3)})`);
+            wg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.arc(CENTER_X, CENTER_Y - 46, warmR, 0, TWO_PI);
+            ctx.fill();
+
+            // Etiquetas de zonas en el suelo
+            ctx.textAlign = 'center';
+            ctx.font = '800 13px system-ui, sans-serif';
+            ctx.fillStyle = 'rgba(20, 83, 45, 0.55)';
+            ctx.fillText('BOSQUE · MADERA', 330, 378);
+            ctx.fillStyle = 'rgba(7, 89, 133, 0.6)';
+            ctx.fillText('LAGO HELADO · PESCADO', 1300, 412);
+            ctx.fillStyle = unlocked.mine ? 'rgba(30, 41, 59, 0.65)' : 'rgba(71, 85, 105, 0.55)';
+            ctx.fillText(unlocked.mine ? 'MINA · CARBÓN' : 'MINA BLOQUEADA ($22)', CENTER_X, 96);
+            ctx.fillStyle = unlocked.hunt ? 'rgba(153, 27, 27, 0.6)' : 'rgba(71, 85, 105, 0.55)';
+            ctx.fillText(unlocked.hunt ? 'CAZA · CARNE' : 'CAZA BLOQUEADA ($38)', CENTER_X, 1112);
+
+            // Barreras visuales para zonas bloqueadas
+            ctx.save();
+            ctx.setLineDash([10, 8]);
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+            ctx.lineWidth = 3;
+            if (!unlocked.mine) {
+              ctx.beginPath(); ctx.moveTo(640, 290); ctx.lineTo(1000, 290); ctx.stroke();
+            }
+            if (!unlocked.hunt) {
+              ctx.beginPath(); ctx.moveTo(640, 902); ctx.lineTo(1000, 902); ctx.stroke();
+            }
+            ctx.restore();
+
+            // Huellas en la nieve
+            for (const fp of footprints) {
+              ctx.fillStyle = `rgba(148, 163, 184, ${(Math.min(1, fp.life / 2.2) * 0.32).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(fp.x, fp.y, 4, 0, TWO_PI);
+              ctx.fill();
+            }
+
+            // Casillas de inversión en el suelo
+            for (const pad of pads) {
+              if (pad.done) continue;
+              if (pad.def.req && !unlocked[pad.def.req]) continue;
+              const rem = Math.max(0, pad.def.cost - pad.paid);
+              const frac = pad.paid / pad.def.cost;
+              const afford = coins >= rem || (coins > 0 && pad.paid > 0);
+              const pulse = afford ? 1 + Math.sin(pad.pulse) * 0.05 : 1;
+              const r = 36 * pulse;
+
+              ctx.save();
+              ctx.fillStyle = afford ? 'rgba(255, 255, 255, 0.96)' : 'rgba(241, 245, 249, 0.88)';
+              ctx.beginPath();
+              ctx.arc(pad.def.x, pad.def.y, r, 0, TWO_PI);
+              ctx.fill();
+              ctx.strokeStyle = afford ? pad.def.color : '#94A3B8';
+              ctx.lineWidth = afford ? 3 : 2;
+              ctx.stroke();
+
+              // Anillo de progreso de pago
+              if (frac > 0) {
+                ctx.strokeStyle = '#10B981';
+                ctx.lineWidth = 5.5;
+                ctx.beginPath();
+                ctx.arc(pad.def.x, pad.def.y, r + 3, -Math.PI / 2, -Math.PI / 2 + TWO_PI * frac);
+                ctx.stroke();
+              }
+
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = afford ? pad.def.color : '#475569';
+              ctx.font = '800 10.5px system-ui, sans-serif';
+              ctx.fillText(pad.def.name, pad.def.x, pad.def.y - 10);
+              ctx.fillStyle = '#64748B';
+              ctx.font = '600 9.5px system-ui, sans-serif';
+              ctx.fillText(pad.def.desc, pad.def.x, pad.def.y + 1);
+              ctx.fillStyle = afford ? '#B45309' : '#64748B';
+              ctx.font = '800 12px system-ui, sans-serif';
+              ctx.fillText(`$${rem}`, pad.def.x, pad.def.y + 14);
+              ctx.restore();
+            }
+
+            // Zonas de entrega (círculo de recepción + edificio)
+            for (const z of DROP_ZONES) {
+              const inside = Math.hypot(player.x - z.x, player.y - z.y) <= z.r + 12;
+              ctx.save();
+              ctx.fillStyle = inside ? 'rgba(251, 146, 60, 0.14)' : 'rgba(255, 255, 255, 0.5)';
+              ctx.strokeStyle = z.accent;
+              ctx.lineWidth = inside ? 3 : 2;
+              ctx.setLineDash([8, 6]);
+              ctx.beginPath();
+              ctx.arc(z.x, z.y, z.r, 0, TWO_PI);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+
+              if (z.id === 'furnace') {
+                // Horno central
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+                ctx.beginPath();
+                ctx.ellipse(z.x, z.y + 18, 36, 16, 0, 0, TWO_PI);
+                ctx.fill();
+                ctx.fillStyle = '#334155';
+                drawRRect(ctx, z.x - 30, z.y - 24, 60, 44, 12);
+                ctx.fill();
+                ctx.fillStyle = '#475569';
+                drawRRect(ctx, z.x - 28, z.y - 28, 56, 40, 12);
+                ctx.fill();
+                // Boca del fuego
+                ctx.fillStyle = '#1E293B';
+                ctx.beginPath();
+                ctx.arc(z.x, z.y - 4, 17, 0, TWO_PI);
+                ctx.fill();
+                const fl = (0.5 + 0.5 * (heat / 100)) * (1 + Math.sin(elapsed * 11) * 0.08);
+                ctx.fillStyle = '#F97316';
+                ctx.beginPath();
+                ctx.arc(z.x, z.y - 3, 13 * fl, 0, TWO_PI);
+                ctx.fill();
+                ctx.fillStyle = '#FDE047';
+                ctx.beginPath();
+                ctx.arc(z.x, z.y - 4, 7 * fl, 0, TWO_PI);
+                ctx.fill();
+              } else if (z.id === 'kitchen') {
+                // Cocina con tejado azul y caldero
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath();
+                ctx.ellipse(z.x, z.y + 16, 32, 13, 0, 0, TWO_PI);
+                ctx.fill();
+                ctx.fillStyle = '#475569';
+                drawRRect(ctx, z.x - 26, z.y - 16, 52, 34, 8);
+                ctx.fill();
+                ctx.fillStyle = '#0284C7';
+                drawRRect(ctx, z.x - 30, z.y - 26, 60, 22, 7);
+                ctx.fill();
+                ctx.fillStyle = '#F8FAFC';
+                drawRRect(ctx, z.x - 24, z.y - 23, 48, 7, 3);
+                ctx.fill();
+                ctx.fillStyle = '#FDBA74';
+                drawRRect(ctx, z.x - 9, z.y + 2, 18, 10, 3);
+                ctx.fill();
+              } else {
+                // Almacén con tejado madera/ámbar
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath();
+                ctx.ellipse(z.x, z.y + 16, 32, 13, 0, 0, TWO_PI);
+                ctx.fill();
+                ctx.fillStyle = '#78350F';
+                drawRRect(ctx, z.x - 27, z.y - 16, 54, 34, 7);
+                ctx.fill();
+                ctx.fillStyle = '#B45309';
+                drawRRect(ctx, z.x - 31, z.y - 26, 62, 22, 7);
+                ctx.fill();
+                ctx.fillStyle = '#FDE68A';
+                drawRRect(ctx, z.x - 10, z.y + 1, 20, 12, 3);
+                ctx.fill();
+              }
+
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#0F172A';
+              ctx.font = '800 12px system-ui, sans-serif';
+              ctx.fillText(z.name, z.x, z.y + 34);
+              ctx.fillStyle = '#475569';
+              ctx.font = '600 9.5px system-ui, sans-serif';
+              ctx.fillText(z.sub, z.x, z.y + 46);
+            }
+
+            // Nodos de recolección
+            for (const n of nodes) {
+              const sc = 1 + Math.sin(n.wiggle * Math.PI * 4) * 0.08;
+              const open = isZoneUnlocked(n.zone);
+              ctx.save();
+              ctx.translate(n.x, n.y);
+              ctx.scale(sc, sc);
+              ctx.globalAlpha = open ? 1 : 0.45;
+
+              if (n.kind === 'wood') {
+                // Pino nevado cenital
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath(); ctx.ellipse(4, 14, 24, 12, 0, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#14532D';
+                ctx.beginPath(); ctx.arc(0, 0, 23, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#15803D';
+                ctx.beginPath(); ctx.arc(0, -3, 17, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#F8FAFC';
+                ctx.beginPath(); ctx.arc(-2, -6, 9, 0, TWO_PI); ctx.fill();
+              } else if (n.kind === 'fish') {
+                // Agujero de pesca en el hielo
+                ctx.fillStyle = '#E0F2FE';
+                ctx.beginPath(); ctx.ellipse(0, 0, 22, 16, 0, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#0369A1';
+                ctx.beginPath(); ctx.ellipse(0, 1, 16, 11, 0, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#0C4A6E';
+                ctx.beginPath(); ctx.ellipse(0, 2, 11, 7, 0, 0, TWO_PI); ctx.fill();
+              } else if (n.kind === 'coal') {
+                // Veta de carbón rocosa
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath(); ctx.ellipse(2, 12, 24, 12, 0, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.moveTo(-22, 6); ctx.lineTo(-14, -18); ctx.lineTo(10, -20); ctx.lineTo(23, 2); ctx.lineTo(12, 16); ctx.lineTo(-15, 14);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#1E293B';
+                ctx.beginPath(); ctx.arc(-6, -4, 7, 0, TWO_PI); ctx.arc(8, 2, 6, 0, TWO_PI); ctx.fill();
+              } else {
+                // Cabaña / puesto de caza
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.beginPath(); ctx.ellipse(0, 14, 24, 11, 0, 0, TWO_PI); ctx.fill();
+                ctx.fillStyle = '#78350F';
+                drawRRect(ctx, -20, -14, 40, 28, 6);
+                ctx.fill();
+                ctx.fillStyle = '#991B1B';
+                ctx.beginPath(); ctx.moveTo(-24, -4); ctx.lineTo(0, -24); ctx.lineTo(24, -4); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#F8FAFC';
+                ctx.beginPath(); ctx.moveTo(-12, -14); ctx.lineTo(0, -24); ctx.lineTo(12, -14); ctx.closePath(); ctx.fill();
+              }
+
+              // Arco sutil de regeneración
+              if (open && n.timer > 0) {
+                const frac = Math.min(1, n.timer / n.respawnTime);
+                ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, 27, -Math.PI / 2, -Math.PI / 2 + TWO_PI * frac);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Recursos en el suelo
+            for (const it of groundItems) {
+              const b = Math.sin(it.bob) * 2;
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+              ctx.beginPath();
+              ctx.ellipse(it.x, it.y + 7, 10 * it.pop, 4.5 * it.pop, 0, 0, TWO_PI);
+              ctx.fill();
+              drawResourceToken(ctx, it.kind, it.x, it.y + b, it.pop);
+            }
+
+            // Ordenar por Y (jugador + ayudantes) para profundidad limpia
+            const actors = helpers.map((h) => ({ isPlayer: false, y: h.y, ref: h }));
+            actors.push({ isPlayer: true, y: player.y, ref: player });
+            actors.sort((a, b) => a.y - b.y);
+            const cap = getCapacity();
+            for (const a of actors) {
+              if (a.isPlayer) {
+                drawCharacter(player.x, player.y, player.angle, player.bob, '#2563EB', '#1D4ED8', player.stack, cap, player.swayX, player.swayY, '');
+              } else {
+                const h = a.ref;
+                drawCharacter(h.x, h.y, h.angle, h.bob, h.color, h.dark, h.stack, 0, 0, 0, h.name);
+              }
+            }
+
+            // Objetos / monedas volando en arco parabólico
+            for (const f of flying) {
+              const t = Math.min(1, f.t);
+              const x = f.sx + (f.tx - f.sx) * t;
+              const y = f.sy + (f.ty - f.sy) * t - Math.sin(t * Math.PI) * f.height;
+              if (f.isCoin) {
+                ctx.fillStyle = '#F59E0B';
+                ctx.strokeStyle = '#FEF3C7';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(x, y, 4.6, 0, TWO_PI);
+                ctx.fill();
+                ctx.stroke();
+              } else {
+                drawResourceToken(ctx, f.kind, x, y, 0.85);
+              }
+            }
+
+            // Partículas
+            for (const p of particles) {
+              ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.sz, 0, TWO_PI);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Textos flotantes
+            ctx.textAlign = 'center';
+            for (const fl of floats) {
+              ctx.globalAlpha = Math.max(0, fl.life / fl.maxLife);
+              ctx.font = `800 ${fl.sz}px system-ui, sans-serif`;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+              ctx.lineWidth = 3;
+              ctx.strokeText(fl.text, fl.x, fl.y);
+              ctx.fillStyle = fl.color;
+              ctx.fillText(fl.text, fl.x, fl.y);
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+          }
+
+          function drawScreenOverlays() {
+            // Nieve cayendo (screen-space, ultra ligera)
+            if (!REDUCED_MOTION) {
+              ctx.fillStyle = '#FFFFFF';
+              for (const s of snow) {
+                ctx.globalAlpha = gustActive > 0 ? Math.min(0.95, s.a * 1.4) : s.a;
+                ctx.beginPath();
+                ctx.arc(s.x * vw, s.y * vh, s.r, 0, TWO_PI);
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+            }
+
+            // Viñeta de escarcha cuando el calor es bajo
+            if (heat < 32 && phase === 'PLAYING') {
+              const urgency = (32 - heat) / 32;
+              const pulse = 0.72 + 0.28 * Math.sin(elapsed * 6);
+              const g = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.25, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.65);
+              g.addColorStop(0, 'rgba(14, 165, 233, 0)');
+              g.addColorStop(1, `rgba(14, 116, 144, ${(urgency * 0.36 * pulse).toFixed(3)})`);
+              ctx.fillStyle = g;
+              ctx.fillRect(0, 0, vw, vh);
+            }
+
+            // Flecha guía al borde de pantalla si falta calor o mochila llena
+            if (phase === 'PLAYING') {
+              let guide = null;
+              if (heat < 35) {
+                guide = { x: DROP_ZONES[0].x, y: DROP_ZONES[0].y, color: '#EA580C', label: 'Horno' };
+              } else if (player.stack.length >= getCapacity()) {
+                const hasFuel = player.stack.some((k) => k === 'wood' || k === 'coal');
+                const z = hasFuel && heat < 78 ? DROP_ZONES[0] : player.stack.some((k) => k === 'fish' || k === 'meat') ? DROP_ZONES[1] : DROP_ZONES[2];
+                guide = { x: z.x, y: z.y, color: z.accent, label: z.name };
+              }
+              if (guide) {
+                const sx = guide.x - camX + vw * 0.5;
+                const sy = guide.y - camY + vh * 0.5;
+                if (sx < 40 || sx > vw - 40 || sy < 70 || sy > vh - 40) {
+                  const ang = Math.atan2(guide.y - camY, guide.x - camX);
+                  const pad = 42;
+                  const gx = Math.max(pad, Math.min(vw - pad, vw * 0.5 + Math.cos(ang) * (vw * 0.42)));
+                  const gy = Math.max(76, Math.min(vh - pad, vh * 0.5 + Math.sin(ang) * (vh * 0.4)));
+                  ctx.save();
+                  ctx.translate(gx, gy);
+                  ctx.rotate(ang);
+                  ctx.fillStyle = guide.color;
+                  ctx.strokeStyle = '#FFFFFF';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(13, 0); ctx.lineTo(-9, -9); ctx.lineTo(-5, 0); ctx.lineTo(-9, 9);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+            }
+
+            // Minimapa compacto abajo a la derecha
+            const mw = vw < 560 ? 96 : 124;
+            const mh = Math.round(mw * (WORLD_H / WORLD_W));
+            const mx = vw - mw - 12;
+            const my = vh - mh - 12;
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+            ctx.lineWidth = 1.5;
+            drawRRect(ctx, mx, my, mw, mh, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            const sx = mw / WORLD_W;
+            const sy = mh / WORLD_H;
+            // Zonas en minimapa
+            ctx.fillStyle = '#86EFAC';
+            ctx.beginPath(); ctx.arc(mx + 330 * sx, my + CENTER_Y * sy, 10, 0, TWO_PI); ctx.fill();
+            ctx.fillStyle = '#7DD3FC';
+            ctx.beginPath(); ctx.arc(mx + 1300 * sx, my + CENTER_Y * sy, 10, 0, TWO_PI); ctx.fill();
+            ctx.fillStyle = unlocked.mine ? '#64748B' : '#CBD5E1';
+            ctx.beginPath(); ctx.arc(mx + CENTER_X * sx, my + 185 * sy, 8, 0, TWO_PI); ctx.fill();
+            ctx.fillStyle = unlocked.hunt ? '#FCA5A5' : '#CBD5E1';
+            ctx.beginPath(); ctx.arc(mx + CENTER_X * sx, my + 1015 * sy, 8, 0, TWO_PI); ctx.fill();
+
+            // Horno
+            ctx.fillStyle = '#F97316';
+            ctx.beginPath(); ctx.arc(mx + CENTER_X * sx, my + (CENTER_Y - 46) * sy, 4.2, 0, TWO_PI); ctx.fill();
+
+            // Casillas pagables
+            ctx.fillStyle = '#F59E0B';
+            for (const pad of pads) {
+              if (pad.done || (pad.def.req && !unlocked[pad.def.req])) continue;
+              if (coins >= pad.def.cost - pad.paid) {
+                ctx.beginPath();
+                ctx.arc(mx + pad.def.x * sx, my + pad.def.y * sy, 2.8, 0, TWO_PI);
+                ctx.fill();
+              }
+            }
+            // Ayudantes
+            for (const h of helpers) {
+              ctx.fillStyle = h.color;
+              ctx.beginPath(); ctx.arc(mx + h.x * sx, my + h.y * sy, 2.7, 0, TWO_PI); ctx.fill();
+            }
+            // Jugador
+            ctx.fillStyle = '#2563EB';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(mx + player.x * sx, my + player.y * sy, 4, 0, TWO_PI); ctx.fill(); ctx.stroke();
+            ctx.restore();
+
+            // Joystick virtual flotante
+            if (joy.active && phase === 'PLAYING') {
+              ctx.save();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(joy.ox, joy.oy, joy.maxR, 0, TWO_PI);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = 'rgba(37, 99, 235, 0.85)';
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.arc(joy.cx, joy.cy, 20, 0, TWO_PI);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          function render() {
+            if (!ctx) return;
+            drawWorld();
+            drawScreenOverlays();
+          }
+
+          function loop(ts) {
+            if (!canvas) return;
+            const dt = lastTs ? Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)) : 0.016;
+            lastTs = ts;
+            update(dt);
+            render();
+            rafId = requestAnimationFrame(loop);
+          }
+
+          function updateJoystick(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            const dx = x - joy.ox;
+            const dy = y - joy.oy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > joy.maxR) {
+              joy.cx = joy.ox + (dx / dist) * joy.maxR;
+              joy.cy = joy.oy + (dy / dist) * joy.maxR;
+              joy.dx = dx / dist;
+              joy.dy = dy / dist;
+            } else {
+              joy.cx = x;
+              joy.cy = y;
+              joy.dx = dist > 6 ? dx / joy.maxR : 0;
+              joy.dy = dist > 6 ? dy / joy.maxR : 0;
+            }
+          }
+
+          function startJoystick(clientX, clientY, id) {
+            if (phase !== 'PLAYING') return;
+            const rect = canvas.getBoundingClientRect();
+            joy.active = true;
+            joy.id = id;
+            joy.ox = clientX - rect.left;
+            joy.oy = clientY - rect.top;
+            joy.cx = joy.ox;
+            joy.cy = joy.oy;
+            joy.dx = 0;
+            joy.dy = 0;
+          }
+
+          function stopJoystick() {
+            joy.active = false;
+            joy.id = null;
+            joy.dx = 0;
+            joy.dy = 0;
+          }
+
+          function syncSoundBtn() {
+            if (!ui.soundBtn) return;
+            const m = apiRef.audio.isMuted();
+            ui.soundBtn.innerHTML = m ? ICONS.soundOff : ICONS.soundOn;
+            ui.soundBtn.setAttribute('aria-label', m ? 'Activar sonido' : 'Silenciar sonido');
+          }
+
+          function init(container, api) {
+            apiRef = api;
+            best = loadBest();
+            document.body.classList.add('in-game');
+
+            rootEl = document.createElement('div');
+            rootEl.className = 'refugio-root';
+            rootEl.innerHTML = `
+              <canvas class="refugio-canvas" aria-label="Mapa de Refugio"></canvas>
+
+              <header class="refugio-hud">
+                <div class="refugio-hud-group">
+                  <button type="button" class="hud-btn" data-action="menu" aria-label="Volver al menú">
+                    ${ICONS.back}
+                    <span class="hide-mobile">Menú</span>
+                  </button>
+                </div>
+
+                <div class="refugio-bar tabular">
+                  <div class="refugio-heat-wrap" aria-label="Calor del asentamiento">
+                    <span>Calor</span>
+                    <span class="refugio-heat-track"><span class="refugio-heat-fill" data-el="heatFill"></span></span>
+                    <span class="refugio-heat-val" data-el="heatVal">86%</span>
+                  </div>
+                  <span class="refugio-metric is-coins">Monedas <strong data-el="coinsVal">$0</strong></span>
+                  <span class="refugio-metric">Carga <strong data-el="bagVal">0/7</strong></span>
+                  <span class="refugio-metric is-goal">Mejoras <strong data-el="goalVal">0/${GOAL_UPGRADES}</strong></span>
+                  <span class="refugio-metric hide-mobile">NPC <strong data-el="npcVal">0</strong></span>
+                </div>
+
+                <div class="refugio-hud-group">
+                  <button type="button" class="hud-btn icon-only" data-action="pause" aria-label="Pausar">${ICONS.pause}</button>
+                  <button type="button" class="hud-btn icon-only" data-action="sound" aria-label="Silenciar sonido"></button>
+                </div>
+              </header>
+
+              <div class="refugio-hint">WASD / Flechas o arrastra para mover · Pisa círculos para mejorar</div>
+
+              <div class="game-modal-backdrop is-open" data-el="readyOverlay" role="dialog" aria-modal="true" aria-label="Refugio">
+                <div class="game-modal" style="text-align:center;">
+                  <h2 style="margin:0 0 6px;">Refugio</h2>
+                  <p style="margin:0 0 8px;font-size:0.88rem;color:var(--ink-secondary);line-height:1.48;">
+                    Recoge recursos apilándolos a tu espalda, mantén encendido el <strong>horno central</strong> y pisa las casillas del suelo para completar <strong>${GOAL_UPGRADES} mejoras</strong>.
+                  </p>
+                  <div class="refugio-legend">
+                    <div class="refugio-legend-item"><strong>Horno (centro)</strong>Recibe madera y carbón → calor y monedas.</div>
+                    <div class="refugio-legend-item"><strong>Cocina y Almacén</strong>Pescado, carne o carga mixta → más monedas.</div>
+                    <div class="refugio-legend-item"><strong>Casillas en el suelo</strong>Písalas con monedas para mejorar o abrir zonas.</div>
+                    <div class="refugio-legend-item"><strong>Ayudantes (NPC)</strong>Recogen y entregan automáticamente por ti.</div>
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--ink-muted);" class="tabular">
+                    ${best.bestTimeSec > 0 ? `Mejor victoria: ${fmtTime(best.bestTimeSec)} · ` : ''}Récord mejoras: ${best.bestUpgrades}/${UPGRADE_DEFS.length}
+                  </div>
+                  <div class="pulso-modal-actions">
+                    <button type="button" class="btn-primary" data-action="start">Empezar partida</button>
+                    <button type="button" class="btn-secondary" data-action="menu">Menú</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-modal-backdrop" data-el="pauseOverlay" role="dialog" aria-modal="true" aria-label="Pausa">
+                <div class="game-modal" style="text-align:center;">
+                  <h2 style="margin:0 0 8px;">Pausa</h2>
+                  <p style="margin:0 0 14px;font-size:0.88rem;color:var(--ink-secondary);">El asentamiento espera tus órdenes.</p>
+                  <div class="pulso-modal-actions">
+                    <button type="button" class="btn-primary" data-action="resume">Continuar</button>
+                    <button type="button" class="btn-secondary" data-action="start">Reiniciar</button>
+                    <button type="button" class="btn-secondary" data-action="menu">Menú</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-modal-backdrop" data-el="endOverlay" role="dialog" aria-modal="true" aria-label="Resultado">
+                <div class="game-modal" style="text-align:center;">
+                  <h2 data-el="endTitle" style="margin:0 0 6px;"></h2>
+                  <p data-el="endNote" style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-secondary);"></p>
+                  <div class="pulso-stats-row tabular" style="grid-template-columns:repeat(2,1fr);">
+                    <div class="pulso-stat-box"><span class="pulso-stat-label">Mejoras</span><span class="pulso-stat-val" data-el="endUpgrades">0</span></div>
+                    <div class="pulso-stat-box"><span class="pulso-stat-label">Tiempo</span><span class="pulso-stat-val" data-el="endTime">0:00</span></div>
+                    <div class="pulso-stat-box"><span class="pulso-stat-label">Monedas totales</span><span class="pulso-stat-val" data-el="endCoins">$0</span></div>
+                    <div class="pulso-stat-box"><span class="pulso-stat-label">Entregas</span><span class="pulso-stat-val" data-el="endDelivered">0</span></div>
+                  </div>
+                  <div class="pulso-modal-actions">
+                    <button type="button" class="btn-primary" data-action="continue" data-el="continueBtn">Seguir jugando</button>
+                    <button type="button" class="btn-primary" data-action="start">Reintentar</button>
+                    <button type="button" class="btn-secondary" data-action="menu">Menú</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            container.appendChild(rootEl);
+
+            canvas = rootEl.querySelector('canvas');
+            ctx = canvas.getContext('2d', { alpha: false });
+            ui = {
+              heatFill: rootEl.querySelector('[data-el="heatFill"]'),
+              heatVal: rootEl.querySelector('[data-el="heatVal"]'),
+              coinsVal: rootEl.querySelector('[data-el="coinsVal"]'),
+              bagVal: rootEl.querySelector('[data-el="bagVal"]'),
+              goalVal: rootEl.querySelector('[data-el="goalVal"]'),
+              npcVal: rootEl.querySelector('[data-el="npcVal"]'),
+              pauseBtn: rootEl.querySelector('[data-action="pause"]'),
+              soundBtn: rootEl.querySelector('[data-action="sound"]'),
+              readyOverlay: rootEl.querySelector('[data-el="readyOverlay"]'),
+              pauseOverlay: rootEl.querySelector('[data-el="pauseOverlay"]'),
+              endOverlay: rootEl.querySelector('[data-el="endOverlay"]'),
+              endTitle: rootEl.querySelector('[data-el="endTitle"]'),
+              endNote: rootEl.querySelector('[data-el="endNote"]'),
+              endUpgrades: rootEl.querySelector('[data-el="endUpgrades"]'),
+              endTime: rootEl.querySelector('[data-el="endTime"]'),
+              endCoins: rootEl.querySelector('[data-el="endCoins"]'),
+              endDelivered: rootEl.querySelector('[data-el="endDelivered"]'),
+              continueBtn: rootEl.querySelector('[data-el="continueBtn"]')
+            };
+
+            initSnowAndDecor();
+            resizeCanvas();
+            resetRun();
+            phase = 'READY';
+            syncSoundBtn();
+            unsubMute = apiRef.audio.onMuteChange(syncSoundBtn);
+
+            bound.click = (ev) => {
+              const btn = ev.target.closest('[data-action]');
+              if (!btn) return;
+              const act = btn.dataset.action;
+              if (act === 'menu') apiRef.goToMenu();
+              else if (act === 'sound') apiRef.audio.toggleMute();
+              else if (act === 'pause') togglePause();
+              else if (act === 'resume') togglePause(false);
+              else if (act === 'start') startRun();
+              else if (act === 'continue') {
+                ui.endOverlay.classList.remove('is-open');
+                phase = 'PLAYING';
+                apiRef.audio.play('click');
+              }
+            };
+
+            bound.pDown = (ev) => {
+              if (ev.button !== undefined && ev.button !== 0) return;
+              if (performance.now() - lastTouchTs < 350 && ev.type === 'mousedown') return;
+              ev.preventDefault();
+              startJoystick(ev.clientX, ev.clientY, ev.pointerId ?? 'mouse');
+              if (ev.pointerId !== undefined && canvas.setPointerCapture) {
+                try { canvas.setPointerCapture(ev.pointerId); } catch {}
+              }
+            };
+            bound.pMove = (ev) => {
+              if (!joy.active) return;
+              if (ev.pointerId !== undefined && joy.id !== ev.pointerId) return;
+              updateJoystick(ev.clientX, ev.clientY);
+            };
+            bound.pUp = (ev) => {
+              if (!joy.active) return;
+              if (ev.pointerId !== undefined && joy.id !== ev.pointerId) return;
+              stopJoystick();
+            };
+            bound.tStart = (ev) => {
+              lastTouchTs = performance.now();
+              if (!ev.touches || !ev.touches[0]) return;
+              ev.preventDefault();
+              const t = ev.touches[0];
+              startJoystick(t.clientX, t.clientY, t.identifier ?? 0);
+            };
+            bound.tMove = (ev) => {
+              if (!joy.active || !ev.touches) return;
+              ev.preventDefault();
+              for (let i = 0; i < ev.touches.length; i++) {
+                const t = ev.touches[i];
+                if ((t.identifier ?? 0) === joy.id) {
+                  updateJoystick(t.clientX, t.clientY);
+                  break;
+                }
+              }
+            };
+            bound.tEnd = (ev) => {
+              lastTouchTs = performance.now();
+              if (!joy.active) return;
+              if (!ev.touches || ev.touches.length === 0) stopJoystick();
+            };
+
+            bound.keydown = (ev) => {
+              const k = ev.key.toLowerCase();
+              if (k === 'm') { apiRef.audio.toggleMute(); return; }
+              if (k === 'p' || k === 'escape') {
+                if (phase === 'PLAYING' || phase === 'PAUSED') togglePause();
+                return;
+              }
+              if ((k === 'enter' || k === ' ') && (phase === 'READY' || phase === 'GAME_OVER')) {
+                ev.preventDefault();
+                startRun();
+                return;
+              }
+              if (k === 'arrowup' || k === 'w') { ev.preventDefault(); keys.up = true; }
+              else if (k === 'arrowdown' || k === 's') { ev.preventDefault(); keys.down = true; }
+              else if (k === 'arrowleft' || k === 'a') { ev.preventDefault(); keys.left = true; }
+              else if (k === 'arrowright' || k === 'd') { ev.preventDefault(); keys.right = true; }
+            };
+            bound.keyup = (ev) => {
+              const k = ev.key.toLowerCase();
+              if (k === 'arrowup' || k === 'w') keys.up = false;
+              else if (k === 'arrowdown' || k === 's') keys.down = false;
+              else if (k === 'arrowleft' || k === 'a') keys.left = false;
+              else if (k === 'arrowright' || k === 'd') keys.right = false;
+            };
+            bound.blur = () => {
+              keys.up = keys.down = keys.left = keys.right = false;
+              stopJoystick();
+            };
+            bound.resize = () => resizeCanvas();
+            bound.vis = () => {
+              if (document.hidden && phase === 'PLAYING') {
+                keys.up = keys.down = keys.left = keys.right = false;
+                stopJoystick();
+                togglePause(true);
+              }
+            };
+
+            rootEl.addEventListener('click', bound.click);
+            if (window.PointerEvent) {
+              canvas.addEventListener('pointerdown', bound.pDown);
+              canvas.addEventListener('pointermove', bound.pMove);
+              canvas.addEventListener('pointerup', bound.pUp);
+              canvas.addEventListener('pointercancel', bound.pUp);
+            } else {
+              canvas.addEventListener('touchstart', bound.tStart, { passive: false });
+              canvas.addEventListener('touchmove', bound.tMove, { passive: false });
+              canvas.addEventListener('touchend', bound.tEnd, { passive: false });
+              canvas.addEventListener('touchcancel', bound.tEnd, { passive: false });
+              canvas.addEventListener('mousedown', bound.pDown);
+              window.addEventListener('mousemove', bound.pMove);
+              window.addEventListener('mouseup', bound.pUp);
+            }
+            window.addEventListener('keydown', bound.keydown);
+            window.addEventListener('keyup', bound.keyup);
+            window.addEventListener('blur', bound.blur);
+            window.addEventListener('resize', bound.resize);
+            document.addEventListener('visibilitychange', bound.vis);
+
+            lastTs = 0;
+            rafId = requestAnimationFrame(loop);
+          }
+
+          function destroy() {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+            keys.up = keys.down = keys.left = keys.right = false;
+            stopJoystick();
+            document.body.classList.remove('in-game');
+            if (unsubMute) { unsubMute(); unsubMute = null; }
+            if (rootEl) rootEl.removeEventListener('click', bound.click);
+            if (canvas) {
+              canvas.removeEventListener('pointerdown', bound.pDown);
+              canvas.removeEventListener('pointermove', bound.pMove);
+              canvas.removeEventListener('pointerup', bound.pUp);
+              canvas.removeEventListener('pointercancel', bound.pUp);
+              canvas.removeEventListener('touchstart', bound.tStart);
+              canvas.removeEventListener('touchmove', bound.tMove);
+              canvas.removeEventListener('touchend', bound.tEnd);
+              canvas.removeEventListener('touchcancel', bound.tEnd);
+              canvas.removeEventListener('mousedown', bound.pDown);
+            }
+            window.removeEventListener('mousemove', bound.pMove);
+            window.removeEventListener('mouseup', bound.pUp);
+            window.removeEventListener('keydown', bound.keydown);
+            window.removeEventListener('keyup', bound.keyup);
+            window.removeEventListener('blur', bound.blur);
+            window.removeEventListener('resize', bound.resize);
+            document.removeEventListener('visibilitychange', bound.vis);
+            if (rootEl && rootEl.parentNode) rootEl.parentNode.removeChild(rootEl);
+            rootEl = null;
+            canvas = null;
+            ctx = null;
+            ui = {};
+          }
+
+          return { init, destroy };
+        }
+
+        /* ===================================================================
            REGISTRO MODULAR DE JUEGOS
            Para añadir un juego nuevo, agrega un objeto a este array con:
            id, name, category, players, description, status, iconSvg,
@@ -12182,6 +14478,7 @@
         const pulsoInstance = createPulsoGame();
         const orbitaInstance = createOrbitaGame();
         const mosaicoInstance = createMosaicoGame();
+        const refugioInstance = createRefugioGame();
 
         const GAMES = [
           {
@@ -12239,9 +14536,9 @@
             id: 'brecha',
             name: 'Brecha',
             category: 'Acción',
-            players: '1 jugador · 10 niveles',
+            players: '1 jugador · Infinito',
             description:
-              'Lidera tu escuadra por el puente: dispara a las puertas para subir su valor o frena la horda antes del jefe final.',
+              'Lidera tu escuadra por niveles aleatorios cada vez más largos: dispara a las puertas para mejorarlas o frena la horda antes del jefe.',
             status: 'available',
             bestRecord() {
               try {
@@ -12249,7 +14546,7 @@
                 if (!raw) return 'Nivel 1';
                 const s = JSON.parse(raw);
                 const cleared = Number(s.bestLevelCleared) || 0;
-                return cleared >= 10 ? '10/10 superado' : cleared > 0 ? `Nv. ${cleared}/10` : 'Nivel 1';
+                return cleared > 0 ? `Nv. ${cleared} superado` : 'Nivel 1';
               } catch {
                 return 'Nivel 1';
               }
@@ -12530,6 +14827,115 @@
             },
             destroy() {
               mosaicoInstance.destroy();
+            }
+          },
+          {
+            id: 'refugio',
+            name: 'Refugio',
+            category: 'Idle arcade',
+            players: '1 jugador',
+            description:
+              'Recolecta madera, pesca, carbón y carne en vista cenital, apílalos a tu espalda, alimenta el horno y contrata ayudantes.',
+            status: 'available',
+            bestRecord() {
+              try {
+                const raw = Storage.get('trazo_arcade_refugio_best', '');
+                if (!raw) return 'Sin récord';
+                const b = JSON.parse(raw);
+                const t = Number(b.bestTimeSec) || 0;
+                const u = Number(b.bestUpgrades) || 0;
+                if (t > 0) {
+                  const m = Math.floor(t / 60);
+                  const r = Math.floor(t % 60);
+                  return `Victoria · ${m}:${r < 10 ? '0' : ''}${r}`;
+                }
+                if (u > 0) return `${u}/12 mej.`;
+                return 'Sin récord';
+              } catch {
+                return 'Sin récord';
+              }
+            },
+            iconSvg: `
+              <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="320" height="200" fill="#E6F0F8"/>
+                <!-- Caminos pisados en la nieve -->
+                <path d="M56 106 Q112 96 160 100 T266 102" fill="none" stroke="#D5E3F0" stroke-width="26" stroke-linecap="round"/>
+                <path d="M160 36 V164" fill="none" stroke="#D5E3F0" stroke-width="20" stroke-linecap="round"/>
+                <!-- Lago helado (derecha) -->
+                <ellipse cx="268" cy="112" rx="46" ry="38" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="3"/>
+                <ellipse cx="264" cy="108" rx="34" ry="26" fill="#E0F2FE" opacity="0.65"/>
+                <path d="M244 102 L262 94 M258 124 L282 114" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+                <ellipse cx="256" cy="112" rx="8" ry="4.5" fill="#0284C7"/>
+                <polygon points="264,112 270,108 270,116" fill="#0284C7"/>
+                <!-- Bosque de pinos (izquierda) -->
+                <g>
+                  <circle cx="44" cy="54" r="24" fill="#15803D"/>
+                  <circle cx="41" cy="50" r="16" fill="#16A34A"/>
+                  <circle cx="38" cy="46" r="8" fill="#DCFCE7"/>
+                  <circle cx="34" cy="126" r="26" fill="#14532D"/>
+                  <circle cx="31" cy="122" r="18" fill="#15803D"/>
+                  <circle cx="29" cy="118" r="9" fill="#DCFCE7"/>
+                  <circle cx="72" cy="154" r="20" fill="#15803D"/>
+                  <circle cx="70" cy="150" r="13" fill="#22C55E"/>
+                  <circle cx="68" cy="147" r="6" fill="#DCFCE7"/>
+                </g>
+                <!-- Troncos en el suelo -->
+                <g>
+                  <rect x="64" y="88" width="18" height="7" rx="3" fill="#92400E" stroke="#78350F" stroke-width="1"/>
+                  <rect x="74" y="99" width="18" height="7" rx="3" fill="#B45309" stroke="#78350F" stroke-width="1"/>
+                </g>
+                <!-- Casilla de inversión luminosa -->
+                <circle cx="116" cy="48" r="18" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="5 3"/>
+                <circle cx="116" cy="48" r="12" fill="#FDE68A" opacity="0.65"/>
+                <text x="116" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E" font-family="system-ui,sans-serif">$12</text>
+                <!-- Cocina (arriba derecha) -->
+                <rect x="210" y="28" width="44" height="32" rx="8" fill="#0EA5E9" stroke="#0369A1" stroke-width="2"/>
+                <rect x="216" y="34" width="32" height="10" rx="3" fill="#E0F2FE" opacity="0.7"/>
+                <circle cx="232" cy="51" r="4" fill="#FDE047"/>
+                <!-- Almacén (abajo) -->
+                <rect x="136" y="152" width="48" height="30" rx="8" fill="#7C3AED" stroke="#5B21B6" stroke-width="2"/>
+                <rect x="144" y="159" width="32" height="14" rx="3" fill="#DDD6FE" opacity="0.8"/>
+                <!-- Halo cálido y horno central -->
+                <circle cx="164" cy="100" r="40" fill="#FDBA74" opacity="0.28"/>
+                <circle cx="164" cy="100" r="29" fill="#FED7AA" opacity="0.45" stroke="#F97316" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <circle cx="164" cy="100" r="19" fill="#475569" stroke="#1E293B" stroke-width="2.5"/>
+                <circle cx="164" cy="100" r="12" fill="#EA580C"/>
+                <circle cx="164" cy="100" r="7" fill="#FACC15"/>
+                <circle cx="162" cy="98" r="3" fill="#FEF9C3"/>
+                <!-- Arco de tronco volando al horno -->
+                <path d="M118 98 Q138 72 156 91" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+                <rect x="132" y="75" width="14" height="6" rx="2.5" fill="#B45309" stroke="#78350F" stroke-width="1" transform="rotate(-18 139 78)"/>
+                <!-- Monedas flotantes -->
+                <circle cx="188" cy="76" r="5" fill="#FACC15" stroke="#CA8A04" stroke-width="1.2"/>
+                <circle cx="198" cy="68" r="3.5" fill="#FDE047" stroke="#CA8A04" stroke-width="1"/>
+                <!-- Personaje con pila de madera a la espalda -->
+                <ellipse cx="114" cy="118" rx="12" ry="6" fill="#0F172A" opacity="0.16"/>
+                <rect x="103" y="102" width="22" height="16" rx="8" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.8"/>
+                <circle cx="117" cy="101" r="8" fill="#FDE68A" stroke="#1E293B" stroke-width="1.6"/>
+                <path d="M110 98 Q117 91 124 98 Z" fill="#DC2626"/>
+                <!-- Pila de recursos en la espalda -->
+                <g transform="translate(94, 83)">
+                  <rect x="0" y="15" width="16" height="5" rx="2" fill="#92400E" stroke="#78350F" stroke-width="0.9"/>
+                  <rect x="-1" y="10" width="16" height="5" rx="2" fill="#B45309" stroke="#78350F" stroke-width="0.9"/>
+                  <rect x="-2" y="5" width="16" height="5" rx="2" fill="#D97706" stroke="#78350F" stroke-width="0.9"/>
+                  <rect x="-3" y="0" width="16" height="5" rx="2" fill="#B45309" stroke="#78350F" stroke-width="0.9"/>
+                </g>
+                <!-- Copos de nieve sutiles -->
+                <g fill="#FFFFFF" opacity="0.9">
+                  <circle cx="88" cy="28" r="2.2"/>
+                  <circle cx="176" cy="30" r="2.5"/>
+                  <circle cx="290" cy="48" r="2"/>
+                  <circle cx="212" cy="166" r="2.2"/>
+                  <circle cx="96" cy="176" r="1.8"/>
+                  <circle cx="292" cy="166" r="2.5"/>
+                </g>
+              </svg>
+            `,
+            init(container, api) {
+              refugioInstance.init(container, api);
+            },
+            destroy() {
+              refugioInstance.destroy();
             }
           }
         ];

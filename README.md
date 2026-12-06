@@ -4,11 +4,12 @@ Colección ligera de mini-juegos en un único archivo HTML (`index.html`), const
 
 ## Juegos incluidos
 - **Frontera** (disponible): conquista de territorio en cuadrícula 80×80 con 6 bots, capturas por *flood fill*, minimapa, partículas, sonidos sintetizados con Web Audio API y récord guardado en `localStorage`.
-- **Brecha** (disponible): puertas y hordas en 10 niveles con jefe final, puertas mejorables con balas (azules, rojas y doradas), monedas y mejoras permanentes en `localStorage`.
+- **Brecha** (disponible): puertas y hordas con generador aleatorio de niveles infinitos (cada vez más largos según el nivel), jefe final, puertas mejorables con balas (azules, rojas y doradas), monedas y mejoras permanentes en `localStorage`.
 - **Brasa** (disponible): supervivencia invernal de 30 días con 5 minijuegos (*Caza*, *Tala*, *Mina de carbón*, *Pesca en hielo* y *Expedición*), mejoras de edificios, eventos nocturnos y guardado automático en `localStorage`.
 - **Pulso** (disponible): rompecabezas de cadenas de luz con 20 niveles (modos *Cruz*, *Fila y columna* y *Mixto*), pistas óptimas, estrellas y modo infinito en `localStorage`.
 - **Órbita** (disponible): arcade gravitatorio de un toque con 3 anillos, combos, roces cercanos, escudo, inversión de giro y récord en `localStorage`.
 - **Mosaico** (disponible): duelo geométrico por turnos en tablero 12×12 con 14 piezas por jugador contra un bot (*Normal* y *Táctico*), sugerencias e historial en `localStorage`.
+- **Refugio** (disponible): *idle arcade* de supervivencia invernal en vista cenital con 4 zonas de recolección (*madera*, *pescado*, *carbón* y *carne*), pila visual en la espalda, horno, cocina, almacén, 12 mejoras en el suelo, 3 ayudantes NPC y récord en `localStorage`.
 
 ## Despliegue en GitHub y Netlify
 

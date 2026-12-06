@@ -1,6 +1,6 @@
 {
   "name": "Trazo Arcade",
-  "description": "Colección ligera de mini-juegos en un único archivo HTML, inaugurada con Frontera, un juego de conquista de territorio.",
+  "description": "Colección ligera de 7 mini-juegos en un único archivo HTML: Frontera, Brecha, Brasa, Pulso, Órbita, Mosaico y Refugio.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
