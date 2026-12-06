@@ -1,11 +1,23 @@
-<div align="center">
+# Trazo Arcade
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Colección ligera de mini-juegos en un único archivo HTML (`index.html`), construida con HTML, CSS y JavaScript puro, sin librerías externas ni recursos descargados.
 
-  <h1>Built with AI Studio</h2>
+## Juegos incluidos
+- **Frontera** (disponible): conquista de territorio en cuadrícula 80×80 con 6 bots, capturas por *flood fill*, minimapa, partículas, sonidos sintetizados con Web Audio API y récord guardado en `localStorage`.
+- **Rebote, Espiral, Pulso, Órbita y Mosaico**: tarjetas bloqueadas (*Próximamente*) listas para activar.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Despliegue en GitHub y Netlify
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+### Opción A — Subir el repositorio completo (automático)
+1. Sube este proyecto a un repositorio de GitHub.
+2. En Netlify, pulsa **Add new site → Import an existing project** y selecciona tu repositorio.
+3. Netlify leerá `netlify.toml` automáticamente y publicará `dist/index.html` en pocos segundos.
 
-</div>
+### Opción B — Repositorio mínimo de un solo archivo
+1. Crea un repositorio en GitHub que contenga únicamente `index.html` (y opcionalmente `netlify.toml`).
+2. Conéctalo en Netlify dejando el **Build command** vacío y **Publish directory** en `.` (si no incluyes `netlify.toml`).
+
+## Cómo añadir un juego nuevo
+1. Abre `index.html` y localiza el array `GAMES` dentro de `<script>`.
+2. Añade (o desbloquea) una entrada con `status: 'available'` e implementa `init(container, api)` y `destroy()`.
+3. Usa `api.goToMenu()`, `api.audio` y `api.storage` para integrarte con el menú, el sonido y `localStorage`.
