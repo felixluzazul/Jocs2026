@@ -650,9 +650,7 @@
         min-height: 40px;
         padding: 0 13px;
         border-radius: var(--radius-md);
-        background: var(--bg-glass);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.94);
         border: 1px solid var(--border-subtle);
         box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.16);
         font-size: 0.8125rem;
@@ -663,7 +661,7 @@
       }
 
       .hud-btn:hover {
-        background: var(--bg-glass-strong);
+        background: #ffffff;
       }
 
       .hud-btn:active {
@@ -688,9 +686,7 @@
         gap: 12px;
         padding: 8px 18px;
         border-radius: var(--radius-md);
-        background: var(--bg-glass);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.94);
         border: 1px solid var(--border-subtle);
         box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.16);
         white-space: nowrap;
@@ -719,9 +715,7 @@
         width: 196px;
         padding: 10px 12px;
         border-radius: var(--radius-lg);
-        background: var(--bg-glass);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.94);
         border: 1px solid var(--border-subtle);
         box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.18);
       }
@@ -995,6 +989,273 @@
         text-align: center;
         font-size: 0.76rem;
         color: var(--ink-muted);
+      }
+
+      /* Respaldo de aspect-ratio para navegadores móviles antiguos */
+      @supports not (aspect-ratio: 16 / 10) {
+        .card-art {
+          height: 180px;
+        }
+      }
+
+      /* =====================================================================
+         4B. ESTILOS ESPECÍFICOS DE BRECHA (PUERTAS Y HORDAS)
+         ===================================================================== */
+      .brecha-root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #d7e1ec;
+      }
+
+      .brecha-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: ew-resize;
+      }
+
+      .brecha-progress-card {
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 190px;
+        max-width: 280px;
+        padding: 8px 14px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.16);
+      }
+
+      .brecha-progress-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      .brecha-progress-tag {
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .brecha-progress-tag.is-boss {
+        color: var(--danger);
+      }
+
+      .brecha-progress-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 99px;
+        background: #e2e8f0;
+        overflow: hidden;
+      }
+
+      .brecha-progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        background: var(--accent);
+        transition: width 120ms linear, background-color 180ms ease;
+      }
+
+      .brecha-progress-fill.is-boss {
+        background: var(--danger);
+      }
+
+      .brecha-counters {
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.16);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      .brecha-counter-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .brecha-counter-label {
+        font-size: 0.74rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+
+      .brecha-coin-val {
+        color: #b45309;
+      }
+
+      .brecha-modal {
+        max-width: 440px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+      }
+
+      .level-stepper {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface-muted);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .level-stepper-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        background: #ffffff;
+        border: 1px solid var(--border-strong);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .level-stepper-btn:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
+      .level-stepper-info {
+        text-align: center;
+        line-height: 1.25;
+      }
+
+      .level-stepper-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .level-stepper-sub {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .shop-section {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .shop-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 0.8rem;
+      }
+
+      .shop-title {
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .shop-coins {
+        font-weight: 700;
+        color: #b45309;
+      }
+
+      .shop-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .shop-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface-muted);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .shop-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .shop-name {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .shop-meta {
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+
+      .shop-buy-btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: transform 120ms var(--ease-out), opacity 120ms var(--ease-out), background-color 120ms var(--ease-out);
+      }
+
+      .shop-buy-btn:hover:not(:disabled) {
+        background: var(--accent);
+      }
+
+      .shop-buy-btn:active:not(:disabled) {
+        transform: scale(0.96);
+      }
+
+      .shop-buy-btn:disabled {
+        background: #cbd5e1;
+        color: #475569;
+        cursor: not-allowed;
+      }
+
+      @media (max-width: 640px) {
+        .brecha-progress-card {
+          min-width: 112px;
+          padding: 6px 10px;
+        }
+        .brecha-counters {
+          padding: 0 9px;
+          gap: 7px;
+          font-size: 0.78rem;
+        }
+        .brecha-counter-label {
+          display: none;
+        }
       }
 
       /* =====================================================================
@@ -1298,6 +1559,38 @@
                   [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
                     tone(n, n, 0.26, 'triangle', 0.07, i * 0.09);
                   });
+                  break;
+                case 'shoot':
+                  tone(660, 420, 0.028, 'triangle', 0.016);
+                  break;
+                case 'gateHit': {
+                  const p = 360 + Math.min(1, Math.max(0, intensity)) * 240;
+                  tone(p, p * 1.08, 0.032, 'sine', 0.022);
+                  break;
+                }
+                case 'gateUp':
+                  tone(587.33, 783.99, 0.08, 'triangle', 0.045);
+                  break;
+                case 'gateFlip':
+                  tone(440, 554.37, 0.09, 'triangle', 0.06, 0);
+                  tone(659.25, 880, 0.14, 'sine', 0.06, 0.05);
+                  break;
+                case 'gateGood':
+                  tone(523.25, 659.25, 0.12, 'triangle', 0.065, 0);
+                  tone(783.99, 1046.5, 0.16, 'sine', 0.055, 0.045);
+                  break;
+                case 'gateBad':
+                  tone(210, 120, 0.15, 'triangle', 0.065);
+                  break;
+                case 'enemyPop':
+                  tone(310, 190, 0.04, 'sine', 0.026);
+                  break;
+                case 'bossHit':
+                  tone(150, 95, 0.045, 'triangle', 0.03);
+                  break;
+                case 'upgrade':
+                  tone(523.25, 523.25, 0.08, 'triangle', 0.055, 0);
+                  tone(659.25, 783.99, 0.14, 'sine', 0.055, 0.055);
                   break;
                 default:
                   break;
@@ -3069,17 +3362,18 @@
             };
             window.addEventListener('keydown', boundHandlers.keydown);
 
-            // Deslizamiento táctil continuo (permite encadenar giros sin levantar el dedo)
-            boundHandlers.pointerDown = (ev) => {
-              if (ev.target.closest('button, input, .game-modal')) return;
+            // Deslizamiento táctil continuo (compatible también con móviles antiguos sin PointerEvent)
+            const hasPointer = typeof window.PointerEvent !== 'undefined';
+            boundHandlers.swipeStart = (clientX, clientY, target) => {
+              if (target && target.closest && target.closest('button, input, .game-modal')) return;
               pointerActive = true;
-              touchStartX = ev.clientX;
-              touchStartY = ev.clientY;
+              touchStartX = clientX;
+              touchStartY = clientY;
             };
-            boundHandlers.pointerMove = (ev) => {
+            boundHandlers.swipeMove = (clientX, clientY) => {
               if (!pointerActive) return;
-              const dx = ev.clientX - touchStartX;
-              const dy = ev.clientY - touchStartY;
+              const dx = clientX - touchStartX;
+              const dy = clientY - touchStartY;
               if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
 
               if (Math.abs(dx) > Math.abs(dy)) {
@@ -3088,17 +3382,38 @@
                 queuePlayerDir(dy > 0 ? 1 : 3);
               }
               // Reiniciar ancla para giros rápidos encadenados
-              touchStartX = ev.clientX;
-              touchStartY = ev.clientY;
+              touchStartX = clientX;
+              touchStartY = clientY;
             };
+            boundHandlers.pointerDown = (ev) => boundHandlers.swipeStart(ev.clientX, ev.clientY, ev.target);
+            boundHandlers.pointerMove = (ev) => boundHandlers.swipeMove(ev.clientX, ev.clientY);
             boundHandlers.pointerUp = () => {
               pointerActive = false;
             };
+            boundHandlers.touchStart = (ev) => {
+              if (!ev.touches || !ev.touches.length) return;
+              boundHandlers.swipeStart(ev.touches[0].clientX, ev.touches[0].clientY, ev.target);
+            };
+            boundHandlers.touchMove = (ev) => {
+              if (!pointerActive || !ev.touches || !ev.touches.length) return;
+              ev.preventDefault();
+              boundHandlers.swipeMove(ev.touches[0].clientX, ev.touches[0].clientY);
+            };
 
-            rootEl.addEventListener('pointerdown', boundHandlers.pointerDown);
-            window.addEventListener('pointermove', boundHandlers.pointerMove);
-            window.addEventListener('pointerup', boundHandlers.pointerUp);
-            window.addEventListener('pointercancel', boundHandlers.pointerUp);
+            if (hasPointer) {
+              rootEl.addEventListener('pointerdown', boundHandlers.pointerDown);
+              window.addEventListener('pointermove', boundHandlers.pointerMove);
+              window.addEventListener('pointerup', boundHandlers.pointerUp);
+              window.addEventListener('pointercancel', boundHandlers.pointerUp);
+            } else {
+              rootEl.addEventListener('touchstart', boundHandlers.touchStart, { passive: true });
+              window.addEventListener('touchmove', boundHandlers.touchMove, { passive: false });
+              window.addEventListener('touchend', boundHandlers.pointerUp);
+              window.addEventListener('touchcancel', boundHandlers.pointerUp);
+              rootEl.addEventListener('mousedown', boundHandlers.pointerDown);
+              window.addEventListener('mousemove', boundHandlers.pointerMove);
+              window.addEventListener('mouseup', boundHandlers.pointerUp);
+            }
 
             // Redimensionado y pausa automática si se pierde la pestaña
             boundHandlers.resize = handleResize;
@@ -3130,11 +3445,18 @@
             if (rootEl) {
               rootEl.removeEventListener('click', boundHandlers.click);
               rootEl.removeEventListener('pointerdown', boundHandlers.pointerDown);
+              rootEl.removeEventListener('touchstart', boundHandlers.touchStart);
+              rootEl.removeEventListener('mousedown', boundHandlers.pointerDown);
             }
             window.removeEventListener('keydown', boundHandlers.keydown);
             window.removeEventListener('pointermove', boundHandlers.pointerMove);
             window.removeEventListener('pointerup', boundHandlers.pointerUp);
             window.removeEventListener('pointercancel', boundHandlers.pointerUp);
+            window.removeEventListener('touchmove', boundHandlers.touchMove);
+            window.removeEventListener('touchend', boundHandlers.pointerUp);
+            window.removeEventListener('touchcancel', boundHandlers.pointerUp);
+            window.removeEventListener('mousemove', boundHandlers.pointerMove);
+            window.removeEventListener('mouseup', boundHandlers.pointerUp);
             window.removeEventListener('resize', boundHandlers.resize);
             document.removeEventListener('visibilitychange', boundHandlers.visibility);
 
@@ -3153,6 +3475,1826 @@
         }
 
         /* ===================================================================
+           JUEGO 2: BRECHA (Puertas y Hordas — 10 niveles con jefe y mejoras)
+           =================================================================== */
+
+        function createBrechaGame() {
+          const SAVE_KEY = 'trazo_arcade_brecha_save';
+          const ROAD_W = 420;
+          const LANE_W = ROAD_W / 2;
+          const MAX_VISIBLE_SOLDIERS = 32;
+          const MAX_BULLETS = 90;
+          const MAX_ENEMIES = 75;
+          const MAX_PARTICLES = 140;
+          const BULLET_SPEED = 740;
+          const SQUAD_KEY_SPEED = 360;
+
+          // 10 niveles con dificultad progresiva, elecciones tácticas y jefe final
+          const LEVELS = [
+            { num: 1, name: 'Primer avance', bossName: 'Centinela I', speed: 128, length: 3400, enemyHp: 1.6, gateBase: 4.5, bossHp: 68, reward: 26, escort: 0 },
+            { num: 2, name: 'Doble paso', bossName: 'Coloso II', speed: 134, length: 3700, enemyHp: 2.2, gateBase: 5.5, bossHp: 115, reward: 34, escort: 0 },
+            { num: 3, name: 'Cruce blindado', bossName: 'Molino III', speed: 138, length: 4000, enemyHp: 2.9, gateBase: 6.8, bossHp: 175, reward: 44, escort: 0 },
+            { num: 4, name: 'Corredor rojo', bossName: 'Quebrador IV', speed: 144, length: 4300, enemyHp: 3.7, gateBase: 8.2, bossHp: 255, reward: 56, escort: 0 },
+            { num: 5, name: 'Puente sitiado', bossName: 'Bastión V', speed: 148, length: 4550, enemyHp: 4.7, gateBase: 9.8, bossHp: 360, reward: 70, escort: 3 },
+            { num: 6, name: 'Fuego cruzado', bossName: 'Verdugo VI', speed: 152, length: 4800, enemyHp: 5.9, gateBase: 11.5, bossHp: 490, reward: 86, escort: 4 },
+            { num: 7, name: 'Marea densa', bossName: 'Acorazado VII', speed: 156, length: 5050, enemyHp: 7.4, gateBase: 13.5, bossHp: 660, reward: 105, escort: 4 },
+            { num: 8, name: 'Compuerta sur', bossName: 'Leviatán VIII', speed: 160, length: 5300, enemyHp: 9.2, gateBase: 16.0, bossHp: 880, reward: 128, escort: 5 },
+            { num: 9, name: 'Última línea', bossName: 'Soberano IX', speed: 164, length: 5600, enemyHp: 11.4, gateBase: 18.8, bossHp: 1160, reward: 155, escort: 6 },
+            { num: 10, name: 'Ciudadela final', bossName: 'Emperador X', speed: 168, length: 5950, enemyHp: 14.0, gateBase: 22.0, bossHp: 1540, reward: 220, escort: 7 }
+          ];
+
+          // Posiciones precalculadas en espiral compacta (filotaxis) para la escuadra
+          const FORMATION = [];
+          for (let i = 0; i < MAX_VISIBLE_SOLDIERS; i++) {
+            if (i === 0) {
+              FORMATION.push({ x: 0, y: 0 });
+            } else {
+              const angle = i * 2.3999632; // ángulo áureo
+              const radius = 11.5 * Math.sqrt(i);
+              FORMATION.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius * 0.72 });
+            }
+          }
+
+          function loadSave() {
+            const def = {
+              coins: 0,
+              unlockedLevel: 1,
+              bestLevelCleared: 0,
+              upgDamage: 0,
+              upgRate: 0,
+              upgSquad: 0
+            };
+            try {
+              const raw = Storage.get(SAVE_KEY, '');
+              if (!raw) return def;
+              const parsed = JSON.parse(raw);
+              return {
+                coins: Math.max(0, Math.floor(Number(parsed.coins) || 0)),
+                unlockedLevel: Math.max(1, Math.min(LEVELS.length, Math.floor(Number(parsed.unlockedLevel) || 1))),
+                bestLevelCleared: Math.max(0, Math.min(LEVELS.length, Math.floor(Number(parsed.bestLevelCleared) || 0))),
+                upgDamage: Math.max(0, Math.min(15, Math.floor(Number(parsed.upgDamage) || 0))),
+                upgRate: Math.max(0, Math.min(12, Math.floor(Number(parsed.upgRate) || 0))),
+                upgSquad: Math.max(0, Math.min(15, Math.floor(Number(parsed.upgSquad) || 0)))
+              };
+            } catch {
+              return def;
+            }
+          }
+
+          function persistSave(s) {
+            Storage.set(SAVE_KEY, JSON.stringify(s));
+          }
+
+          function upgradeCost(kind, lvl) {
+            if (kind === 'damage') return Math.round(16 * Math.pow(1.48, lvl));
+            if (kind === 'rate') return Math.round(18 * Math.pow(1.52, lvl));
+            return Math.round(20 * Math.pow(1.46, lvl)); // squad
+          }
+
+          function getBaseStats(s) {
+            return {
+              damage: 1 + s.upgDamage * 0.24,
+              fireRate: 4.2 * (1 + s.upgRate * 0.13), // ráfagas por segundo base
+              startSquad: 5 + s.upgSquad * 2
+            };
+          }
+
+          // Estado de la instancia
+          let apiRef = null;
+          let rootEl = null;
+          let canvas = null;
+          let ctx = null;
+          let ui = {};
+          let rafId = 0;
+          let lastTime = 0;
+          let unsubMute = null;
+          const bound = {};
+
+          // Geometría responsive del camino
+          let viewW = 800;
+          let viewH = 600;
+          let dpr = 1;
+          let roadScale = 1;
+          let roadOffsetX = 0;
+          let logicalH = 720;
+          let squadY = 580;
+
+          // Progreso persistente y fase: 'READY' | 'PLAYING' | 'BOSS' | 'PAUSED' | 'VICTORY' | 'DEFEAT'
+          let save = loadSave();
+          let selectedLevelIdx = Math.min(save.unlockedLevel - 1, LEVELS.length - 1);
+          let phase = 'READY';
+
+          // Estado de partida activa
+          let levelCfg = LEVELS[0];
+          let distance = 0;
+          let scrollOffset = 0;
+          let squadX = ROAD_W / 2;
+          let squadCount = 5;
+          let rateBonusPct = 0; // bono acumulado de puertas doradas en el nivel
+          let fireCooldown = 0;
+          let muzzleFlash = 0;
+          let marchPhase = 0;
+          let squadHurtFlash = 0;
+
+          let bullets = [];
+          let gates = [];
+          let enemies = [];
+          let events = [];
+          let boss = null;
+          let bossEscortTimer = 0;
+          let bossBiteTimer = 0;
+          const particles = [];
+          const floats = [];
+
+          // Estadísticas de la ronda
+          let runStats = {
+            coinsEarned: 0,
+            enemiesKilled: 0,
+            gatesFlipped: 0,
+            maxSquad: 5
+          };
+
+          // Control de sonido (evita saturación)
+          let lastShootSfx = 0;
+          let lastHitSfx = 0;
+          let lastPopSfx = 0;
+
+          // Temblor y controles
+          let shakeTime = 0;
+          let shakeMag = 0;
+          let hudTimer = 0;
+          let dragActive = false;
+          let dragLastX = 0;
+          const keys = { left: false, right: false };
+          let clouds = [];
+
+          function addShake(mag, dur) {
+            if (REDUCED_MOTION) return;
+            shakeMag = Math.max(shakeMag, mag);
+            shakeTime = Math.max(shakeTime, dur);
+          }
+
+          function drawRoundedRect(c, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            c.beginPath();
+            c.moveTo(x + rad, y);
+            c.arcTo(x + w, y, x + w, y + h, rad);
+            c.arcTo(x + w, y + h, x, y + h, rad);
+            c.arcTo(x, y + h, x, y, rad);
+            c.arcTo(x, y, x + w, y, rad);
+            c.closePath();
+          }
+
+          function spawnParticles(x, y, color, count, speed = 150, size = 5.5) {
+            if (REDUCED_MOTION) return;
+            for (let i = 0; i < count; i++) {
+              if (particles.length >= MAX_PARTICLES) particles.shift();
+              const a = Math.random() * Math.PI * 2;
+              const s = speed * (0.35 + Math.random() * 0.85);
+              particles.push({
+                x,
+                y,
+                vx: Math.cos(a) * s,
+                vy: Math.sin(a) * s - 25,
+                size: size * (0.65 + Math.random() * 0.7),
+                color,
+                life: 0,
+                maxLife: 0.3 + Math.random() * 0.25
+              });
+            }
+          }
+
+          function spawnFloat(x, y, text, color = '#0F172A', size = 18) {
+            floats.push({ x, y, text, color, size, life: 0, maxLife: 0.95 });
+          }
+
+          function getSquadRadius() {
+            const vis = Math.min(squadCount, MAX_VISIBLE_SOLDIERS);
+            if (vis <= 1) return 15;
+            return Math.min(62, 14 + 10.5 * Math.sqrt(vis));
+          }
+
+          /* -------------------- Generación de oleadas y puertas -------------------- */
+
+          function makeGate(spec, cfg, y) {
+            const span = spec.span || 1; // 1 = un carril, 2 = puente completo
+            const pad = 10;
+            const w = span === 2 ? ROAD_W - pad * 2 : LANE_W - pad * 1.6;
+            const x = span === 2 ? pad : spec.lane === 0 ? pad : LANE_W + pad * 0.6;
+            const base = cfg.gateBase;
+
+            let chargeMax = base;
+            if (spec.kind === 'mul') chargeMax = base * 3.4;
+            else if (spec.kind === 'div') chargeMax = base * 2.3;
+            else if (spec.kind === 'rate') chargeMax = base * 1.45;
+            else if (spec.kind === 'sub') chargeMax = base * 0.92;
+
+            return {
+              x,
+              y,
+              w,
+              h: 64,
+              span,
+              lane: spec.lane || 0,
+              kind: spec.kind, // 'add' | 'sub' | 'mul' | 'div' | 'rate'
+              value: spec.value,
+              charge: 0,
+              chargeMax,
+              hitFlash: 0,
+              recoil: 0,
+              triggered: false,
+              wasRed: spec.kind === 'sub' || spec.kind === 'div'
+            };
+          }
+
+          function spawnWaveGroup(lane, count, bruteCount, hpScale, startY) {
+            const isFull = lane === -1;
+            const minX = isFull ? 32 : lane === 0 ? 28 : LANE_W + 24;
+            const maxX = isFull ? ROAD_W - 32 : lane === 0 ? LANE_W - 24 : ROAD_W - 28;
+            const total = count + bruteCount;
+
+            for (let i = 0; i < total; i++) {
+              if (enemies.length >= MAX_ENEMIES) break;
+              const isBrute = i < bruteCount;
+              const cols = isFull ? Math.min(6, Math.max(3, Math.ceil(total / 2))) : Math.min(4, Math.max(2, Math.ceil(total / 2)));
+              const col = i % cols;
+              const row = Math.floor(i / cols);
+              const t = cols === 1 ? 0.5 : col / (cols - 1);
+              const jitterX = (Math.random() - 0.5) * 20;
+              const jitterY = (Math.random() - 0.5) * 16;
+              const ex = Math.max(minX, Math.min(maxX, minX + (maxX - minX) * t + jitterX));
+              const ey = startY - row * (isBrute ? 36 : 28) + jitterY;
+              const maxHp = (isBrute ? 4.2 : 1) * hpScale;
+
+              enemies.push({
+                x: ex,
+                y: ey,
+                r: isBrute ? 17 : 11.5,
+                isBrute,
+                hp: maxHp,
+                maxHp,
+                speedExtra: isBrute ? -8 : 14 + Math.random() * 14,
+                damage: isBrute ? 2 : 1,
+                coin: isBrute ? 3 : 1,
+                hitFlash: 0,
+                phase: Math.random() * Math.PI * 2
+              });
+            }
+          }
+
+          function buildLevelEvents(cfg) {
+            const list = [];
+            const L = cfg.num;
+            // Generador determinista suave por nivel para que cada nivel tenga personalidad
+            let seed = L * 9301 + 49297;
+            const rand = () => {
+              seed = (seed * 16807) % 2147483647;
+              return (seed - 1) / 2147483646;
+            };
+
+            const spacing = Math.max(305, 365 - L * 5);
+            let d = 180;
+            let step = 0;
+
+            while (d < cfg.length - 420) {
+              const flip = rand() < 0.5 ? 0 : 1;
+              const other = 1 - flip;
+
+              if (step === 0) {
+                // Primera fila amable: puerta positiva vs negativa mejorable
+                list.push({
+                  at: d,
+                  gates: [
+                    { lane: flip, kind: 'add', value: 2 + Math.min(3, Math.floor(L / 3)) },
+                    { lane: other, kind: 'sub', value: 1 + Math.min(3, Math.floor(L / 4)) }
+                  ]
+                });
+              } else {
+                const pattern = step % 6;
+                const gruntBase = Math.min(11, 3 + Math.floor(L * 0.7) + Math.floor(step * 0.45));
+                const bruteBase = L >= 3 && step >= 2 ? Math.min(3, Math.floor((L - 1) / 3) + (rand() < 0.4 ? 1 : 0)) : 0;
+
+                if (pattern === 1) {
+                  // DILEMA CLÁSICO: puerta en un carril + horda simultánea en el otro
+                  const goodGate = rand() < 0.45
+                    ? { lane: flip, kind: 'rate', value: 15 }
+                    : { lane: flip, kind: 'sub', value: 2 + Math.min(4, Math.floor(L / 2)) };
+                  list.push({
+                    at: d,
+                    gates: [goodGate],
+                    waves: [{ lane: other, grunts: gruntBase, brutes: bruteBase, hpMul: 1 }]
+                  });
+                } else if (pattern === 2) {
+                  // Par de puertas tácticas (multiplicador / cadencia / roja)
+                  const leftSpec = rand() < 0.55
+                    ? { lane: flip, kind: 'mul', value: 2 }
+                    : { lane: flip, kind: 'rate', value: 20 };
+                  const rightSpec = L >= 2 && rand() < 0.48
+                    ? { lane: other, kind: 'div', value: 2 }
+                    : { lane: other, kind: 'add', value: 3 + Math.floor(L * 0.6) };
+                  list.push({ at: d, gates: [leftSpec, rightSpec] });
+                } else if (pattern === 3) {
+                  // Puerta delante de enemigos (las balas a la puerta no dañan la horda detrás)
+                  list.push({
+                    at: d,
+                    gates: [{ lane: flip, kind: 'sub', value: 1 + Math.min(4, Math.floor(L / 2)) }],
+                    waves: [
+                      { lane: flip, grunts: Math.max(3, Math.floor(gruntBase * 0.65)), brutes: 0, hpMul: 0.95, yOffset: -95 },
+                      { lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.7)), brutes: bruteBase > 0 ? 1 : 0, hpMul: 1 }
+                    ]
+                  });
+                } else if (pattern === 4) {
+                  // Horda ancha en ambos carriles
+                  list.push({
+                    at: d,
+                    waves: [{ lane: -1, grunts: Math.min(14, gruntBase + 2), brutes: bruteBase, hpMul: 1.04 }]
+                  });
+                } else if (pattern === 5) {
+                  // Puerta ancha de doble carril (¡dispárale para voltearla!)
+                  const wideNeg = 2 + Math.min(7, Math.floor(L * 0.85));
+                  list.push({
+                    at: d,
+                    gates: [{ lane: 0, span: 2, kind: 'sub', value: wideNeg }],
+                    waves: L >= 4 ? [{ lane: other, grunts: Math.max(3, Math.floor(gruntBase * 0.55)), brutes: 0, hpMul: 0.9, yOffset: -120 }] : []
+                  });
+                } else {
+                  // Elección fuerte antes del tramo final: puerta azul + dorada vs horda
+                  const isMul3 = L >= 6 && rand() < 0.35;
+                  list.push({
+                    at: d,
+                    gates: [
+                      { lane: flip, kind: isMul3 ? 'mul' : 'add', value: isMul3 ? 3 : 4 + Math.floor(L * 0.7) },
+                      { lane: other, kind: L >= 3 ? 'div' : 'sub', value: L >= 3 ? 2 : 3 }
+                    ],
+                    waves: [{ lane: flip, grunts: Math.max(2, Math.floor(gruntBase * 0.5)), brutes: bruteBase > 0 ? 1 : 0, hpMul: 1, yOffset: -105 }]
+                  });
+                }
+              }
+
+              d += spacing;
+              step++;
+            }
+
+            // Puerta de impulso opcional justo antes del jefe
+            list.push({
+              at: cfg.length - 300,
+              gates: [
+                { lane: L % 2, kind: 'rate', value: 20 },
+                { lane: 1 - (L % 2), kind: 'add', value: 3 + Math.floor(L * 0.75) }
+              ]
+            });
+
+            return list;
+          }
+
+          function initClouds() {
+            clouds = Array.from({ length: 10 }, (_, i) => ({
+              side: i % 2 === 0 ? -1 : 1,
+              offset: 40 + Math.random() * 240,
+              y: Math.random() * 900,
+              w: 42 + Math.random() * 58,
+              h: 24 + Math.random() * 28,
+              speed: 0.25 + Math.random() * 0.3
+            }));
+          }
+
+          function setupLevel(idx, nextPhase) {
+            selectedLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+            levelCfg = LEVELS[selectedLevelIdx];
+            const base = getBaseStats(save);
+
+            distance = 0;
+            scrollOffset = 0;
+            squadX = ROAD_W / 2;
+            squadCount = base.startSquad;
+            rateBonusPct = 0;
+            fireCooldown = 0.08;
+            muzzleFlash = 0;
+            squadHurtFlash = 0;
+
+            bullets = [];
+            gates = [];
+            enemies = [];
+            particles.length = 0;
+            floats.length = 0;
+            events = buildLevelEvents(levelCfg);
+            boss = null;
+            bossEscortTimer = 3.2;
+            bossBiteTimer = 0;
+            shakeTime = 0;
+            shakeMag = 0;
+
+            runStats = {
+              coinsEarned: 0,
+              enemiesKilled: 0,
+              gatesFlipped: 0,
+              maxSquad: squadCount
+            };
+
+            setPhase(nextPhase);
+            updateHUD(true);
+          }
+
+          /* -------------------- Lógica de puertas y disparo -------------------- */
+
+          function gateLabel(g) {
+            if (g.kind === 'add') return `+${g.value}`;
+            if (g.kind === 'sub') return `−${g.value}`;
+            if (g.kind === 'mul') return `×${g.value}`;
+            if (g.kind === 'div') return `÷${g.value}`;
+            return `⚡ +${g.value}%`;
+          }
+
+          function hitGate(g, dmg, nowMs) {
+            g.hitFlash = 1;
+            g.recoil = 5;
+            g.charge += dmg;
+
+            if (nowMs - lastHitSfx > 55) {
+              lastHitSfx = nowMs;
+              apiRef.audio.play('gateHit', g.charge / g.chargeMax);
+            }
+
+            if (g.charge >= g.chargeMax) {
+              g.charge -= g.chargeMax;
+              if (g.kind === 'add') {
+                g.value += 1;
+                g.chargeMax *= 1.07;
+                apiRef.audio.play('gateUp');
+                spawnFloat(g.x + g.w / 2, g.y - 8, '+1', '#1D4ED8', 15);
+                spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#60A5FA', 6, 110, 4.5);
+              } else if (g.kind === 'sub') {
+                g.value -= 1;
+                if (g.value <= 0) {
+                  // ¡La puerta roja se convierte en azul positiva!
+                  g.kind = 'add';
+                  g.value = 1;
+                  g.chargeMax = levelCfg.gateBase;
+                  runStats.gatesFlipped++;
+                  runStats.coinsEarned += 2;
+                  apiRef.audio.play('gateFlip');
+                  spawnFloat(g.x + g.w / 2, g.y - 12, '¡+1! +2🪙', '#2563EB', 16);
+                  spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#3B82F6', 14, 165, 5.5);
+                } else {
+                  apiRef.audio.play('gateUp');
+                  spawnFloat(g.x + g.w / 2, g.y - 8, '+1', '#DC2626', 14);
+                  spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#FCA5A5', 5, 95, 4);
+                }
+              } else if (g.kind === 'mul') {
+                if (g.value < 4) {
+                  g.value += 1;
+                  g.chargeMax *= 1.55;
+                  apiRef.audio.play('gateFlip');
+                  spawnFloat(g.x + g.w / 2, g.y - 10, `×${g.value}!`, '#1D4ED8', 17);
+                  spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#93C5FD', 12, 145, 5);
+                } else {
+                  g.charge = g.chargeMax;
+                }
+              } else if (g.kind === 'div') {
+                if (g.value > 2) {
+                  g.value -= 1;
+                  apiRef.audio.play('gateUp');
+                  spawnFloat(g.x + g.w / 2, g.y - 10, `÷${g.value}`, '#DC2626', 15);
+                } else {
+                  // ÷2 se rompe en −2 para poder seguir convirtiéndola a azul
+                  g.kind = 'sub';
+                  g.value = 2;
+                  g.chargeMax = levelCfg.gateBase * 0.95;
+                  apiRef.audio.play('gateFlip');
+                  spawnFloat(g.x + g.w / 2, g.y - 10, '¡−2!', '#EA580C', 16);
+                  spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#FDBA74', 12, 145, 5);
+                }
+              } else if (g.kind === 'rate') {
+                if (g.value < 60) {
+                  g.value += 5;
+                  g.chargeMax *= 1.15;
+                  apiRef.audio.play('gateUp');
+                  spawnFloat(g.x + g.w / 2, g.y - 8, '+5%', '#B45309', 15);
+                  spawnParticles(g.x + g.w / 2, g.y + g.h / 2, '#FDE68A', 7, 115, 4.5);
+                } else {
+                  g.charge = g.chargeMax;
+                }
+              }
+            }
+          }
+
+          function applyGate(g) {
+            g.triggered = true;
+            const prev = squadCount;
+            const cx = g.x + g.w / 2;
+
+            if (g.kind === 'add') {
+              squadCount = Math.min(999, squadCount + g.value);
+              apiRef.audio.play('gateGood');
+              spawnFloat(squadX, squadY - 46, `+${g.value}`, '#2563EB', 22);
+              spawnParticles(cx, squadY - 12, '#3B82F6', 14, 160, 5.5);
+            } else if (g.kind === 'mul') {
+              squadCount = Math.min(999, squadCount * g.value);
+              apiRef.audio.play('gateGood');
+              addShake(3.5, 0.14);
+              spawnFloat(squadX, squadY - 48, `×${g.value} (+${squadCount - prev})`, '#1D4ED8', 22);
+              spawnParticles(cx, squadY - 12, '#60A5FA', 20, 190, 6);
+            } else if (g.kind === 'rate') {
+              rateBonusPct = Math.min(180, rateBonusPct + g.value);
+              apiRef.audio.play('gateGood');
+              spawnFloat(squadX, squadY - 48, `⚡ +${g.value}% cadencia`, '#B45309', 19);
+              spawnParticles(cx, squadY - 12, '#FBBF24', 18, 175, 5.5);
+            } else if (g.kind === 'sub') {
+              squadCount = Math.max(0, squadCount - g.value);
+              squadHurtFlash = 1;
+              apiRef.audio.play('gateBad');
+              addShake(4.5, 0.16);
+              spawnFloat(squadX, squadY - 46, `−${g.value}`, '#DC2626', 22);
+              spawnParticles(squadX, squadY, '#EF4444', 14, 160, 5.5);
+            } else if (g.kind === 'div') {
+              const next = Math.floor(squadCount / g.value);
+              const lost = squadCount - next;
+              squadCount = next;
+              squadHurtFlash = 1;
+              apiRef.audio.play('gateBad');
+              addShake(5.5, 0.2);
+              spawnFloat(squadX, squadY - 48, `÷${g.value} (−${lost})`, '#DC2626', 21);
+              spawnParticles(squadX, squadY, '#EF4444', 18, 180, 6);
+            }
+
+            if (squadCount > runStats.maxSquad) runStats.maxSquad = squadCount;
+            if (squadCount <= 0) {
+              finishRun(false);
+            }
+          }
+
+          function fireVolley(nowMs) {
+            if (squadCount <= 0 || bullets.length >= MAX_BULLETS) return;
+            const base = getBaseStats(save);
+            // Comprimir disparos en 1..7 columnas para mantener 60 FPS incluso con 200+ soldados
+            const streams = squadCount <= 1 ? 1 : squadCount <= 3 ? 2 : squadCount <= 7 ? 3 : squadCount <= 14 ? 4 : squadCount <= 28 ? 5 : squadCount <= 55 ? 6 : 7;
+            // Potencia efectiva con curva suave para no romper jefes pero premiar escuadras grandes
+            const effectiveSoldiers = squadCount <= 20 ? squadCount : 20 + Math.pow(squadCount - 20, 0.86);
+            const perBulletDmg = (effectiveSoldiers * base.damage * 0.27) / streams;
+            const powered = perBulletDmg >= base.damage * 1.4;
+            const spread = Math.min(getSquadRadius() * 1.35, (streams - 1) * 14);
+
+            for (let i = 0; i < streams; i++) {
+              if (bullets.length >= MAX_BULLETS) break;
+              const t = streams === 1 ? 0.5 : i / (streams - 1);
+              const bx = squadX - spread / 2 + spread * t;
+              const by = squadY - 14 - (i % 2) * 5;
+              bullets.push({
+                x: bx,
+                y: by,
+                r: powered ? 4.8 : 3.7,
+                dmg: perBulletDmg,
+                powered,
+                color: rateBonusPct >= 30 ? '#F59E0B' : powered ? '#0284C7' : '#2563EB'
+              });
+            }
+
+            muzzleFlash = 1;
+            if (nowMs - lastShootSfx > 95) {
+              lastShootSfx = nowMs;
+              apiRef.audio.play('shoot');
+            }
+          }
+
+          function finishRun(won) {
+            if (phase === 'VICTORY' || phase === 'DEFEAT') return;
+            if (won) {
+              runStats.coinsEarned += levelCfg.reward;
+              save.coins += runStats.coinsEarned;
+              if (levelCfg.num > save.bestLevelCleared) save.bestLevelCleared = levelCfg.num;
+              if (levelCfg.num < LEVELS.length && levelCfg.num + 1 > save.unlockedLevel) {
+                save.unlockedLevel = levelCfg.num + 1;
+              }
+              persistSave(save);
+              apiRef.audio.play('victory');
+              setPhase('VICTORY');
+            } else {
+              // En derrota conservas las monedas recogidas para poder mejorar
+              save.coins += runStats.coinsEarned;
+              persistSave(save);
+              apiRef.audio.play('death');
+              addShake(9, 0.3);
+              setPhase('DEFEAT');
+            }
+            updateHUD(true);
+          }
+
+          /* -------------------- Update (60 FPS) -------------------- */
+
+          function update(dt, nowMs) {
+            if (phase === 'PAUSED') return;
+
+            const activeSpeed = phase === 'PLAYING' ? levelCfg.speed : phase === 'BOSS' ? levelCfg.speed * 0.22 : levelCfg.speed * 0.45;
+            scrollOffset = (scrollOffset + activeSpeed * dt) % 64;
+            marchPhase += dt * (phase === 'PLAYING' ? 11 : 6);
+
+            // Nubes decorativas laterales
+            for (let i = 0; i < clouds.length; i++) {
+              const c = clouds[i];
+              c.y += activeSpeed * c.speed * dt;
+              if (c.y > logicalH + 60) c.y = -60;
+            }
+
+            if (shakeTime > 0) {
+              shakeTime = Math.max(0, shakeTime - dt);
+              if (shakeTime === 0) shakeMag = 0;
+            }
+            if (muzzleFlash > 0) muzzleFlash = Math.max(0, muzzleFlash - dt * 14);
+            if (squadHurtFlash > 0) squadHurtFlash = Math.max(0, squadHurtFlash - dt * 4.5);
+
+            // Actualizar partículas y textos flotantes siempre
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.life += dt;
+              if (p.life >= p.maxLife) {
+                particles[i] = particles[particles.length - 1];
+                particles.pop();
+                continue;
+              }
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.vx *= Math.exp(-5 * dt);
+              p.vy *= Math.exp(-5 * dt);
+            }
+            for (let i = floats.length - 1; i >= 0; i--) {
+              const f = floats[i];
+              f.life += dt;
+              f.y -= 44 * dt;
+              if (f.life >= f.maxLife) floats.splice(i, 1);
+            }
+
+            if (phase !== 'PLAYING' && phase !== 'BOSS') return;
+
+            // Movimiento lateral con teclado
+            const margin = Math.min(54, Math.max(24, getSquadRadius() * 0.7));
+            if (keys.left) squadX -= SQUAD_KEY_SPEED * dt;
+            if (keys.right) squadX += SQUAD_KEY_SPEED * dt;
+            squadX = Math.max(margin, Math.min(ROAD_W - margin, squadX));
+
+            // Disparo automático
+            const base = getBaseStats(save);
+            const rateMult = 1 + rateBonusPct / 100;
+            fireCooldown -= dt;
+            if (fireCooldown <= 0) {
+              fireVolley(nowMs);
+              fireCooldown = Math.max(0.068, 1 / (base.fireRate * rateMult));
+            }
+
+            // Avance del nivel y aparición de eventos
+            if (phase === 'PLAYING') {
+              distance += levelCfg.speed * dt;
+              while (events.length > 0 && distance >= events[0].at) {
+                const ev = events.shift();
+                if (ev.gates) {
+                  for (let i = 0; i < ev.gates.length; i++) {
+                    gates.push(makeGate(ev.gates[i], levelCfg, -85));
+                  }
+                }
+                if (ev.waves) {
+                  for (let i = 0; i < ev.waves.length; i++) {
+                    const w = ev.waves[i];
+                    spawnWaveGroup(w.lane, w.grunts, w.brutes || 0, levelCfg.enemyHp * (w.hpMul || 1), -60 + (w.yOffset || 0));
+                  }
+                }
+              }
+
+              if (distance >= levelCfg.length) {
+                distance = levelCfg.length;
+                phase = 'BOSS';
+                boss = {
+                  x: ROAD_W / 2,
+                  y: -70,
+                  r: 50,
+                  hp: levelCfg.bossHp,
+                  maxHp: levelCfg.bossHp,
+                  name: levelCfg.bossName,
+                  speed: Math.min(62, 38 + levelCfg.num * 2.2),
+                  hitFlash: 0,
+                  stomp: 0
+                };
+                updateHUD(true);
+              }
+            }
+
+            // Mover puertas y detectar cruce (cada puerta se aplica una sola vez)
+            const crossedCandidates = [];
+            for (let i = gates.length - 1; i >= 0; i--) {
+              const g = gates[i];
+              g.y += levelCfg.speed * dt;
+              if (g.hitFlash > 0) g.hitFlash = Math.max(0, g.hitFlash - dt * 8);
+              if (g.recoil > 0) g.recoil = Math.max(0, g.recoil - dt * 28);
+
+              if (!g.triggered && g.y + g.h >= squadY - 12 && g.y <= squadY + 12) {
+                if (squadX >= g.x - 10 && squadX <= g.x + g.w + 10) {
+                  crossedCandidates.push(g);
+                }
+              }
+
+              if (g.y > logicalH + 90 || g.triggered) {
+                if (g.triggered && g.y > squadY + 40) gates.splice(i, 1);
+                else if (g.y > logicalH + 90) gates.splice(i, 1);
+              }
+            }
+
+            // Si hay dos puertas en la misma fila, aplicar solo la que contiene el centro de la escuadra
+            if (crossedCandidates.length > 0 && phase !== 'DEFEAT') {
+              let chosen = crossedCandidates[0];
+              if (crossedCandidates.length > 1) {
+                let bestD = Infinity;
+                for (let i = 0; i < crossedCandidates.length; i++) {
+                  const d = Math.abs(squadX - (crossedCandidates[i].x + crossedCandidates[i].w / 2));
+                  if (d < bestD) { bestD = d; chosen = crossedCandidates[i]; }
+                }
+                // Desactivar su pareja de la misma fila para evitar doble disparo en la costura
+                for (let i = 0; i < crossedCandidates.length; i++) {
+                  if (crossedCandidates[i] !== chosen && Math.abs(crossedCandidates[i].y - chosen.y) < 20) {
+                    crossedCandidates[i].triggered = true;
+                  }
+                }
+              }
+              applyGate(chosen);
+              if (phase === 'DEFEAT') return;
+            }
+
+            // Mover balas y comprobar impactos (primero puertas, luego enemigos, luego jefe)
+            for (let i = bullets.length - 1; i >= 0; i--) {
+              const b = bullets[i];
+              b.y -= BULLET_SPEED * dt;
+              if (b.y < -30) {
+                bullets[i] = bullets[bullets.length - 1];
+                bullets.pop();
+                continue;
+              }
+
+              let consumed = false;
+
+              // Impacto contra puertas (consume la bala -> decisión táctica clave)
+              for (let j = 0; j < gates.length; j++) {
+                const g = gates[j];
+                if (g.triggered) continue;
+                if (b.x >= g.x && b.x <= g.x + g.w && b.y <= g.y + g.h && b.y >= g.y) {
+                  hitGate(g, b.dmg, nowMs);
+                  spawnParticles(b.x, g.y + g.h, '#FFFFFF', 2, 70, 3);
+                  consumed = true;
+                  break;
+                }
+              }
+
+              // Impacto contra enemigos
+              if (!consumed) {
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                  const e = enemies[j];
+                  const dx = b.x - e.x;
+                  const dy = b.y - e.y;
+                  const rr = e.r + b.r;
+                  if (dx * dx + dy * dy <= rr * rr) {
+                    e.hp -= b.dmg;
+                    e.hitFlash = 1;
+                    consumed = true;
+                    if (e.hp <= 0) {
+                      runStats.enemiesKilled++;
+                      runStats.coinsEarned += e.coin;
+                      spawnParticles(e.x, e.y, e.isBrute ? '#8B5CF6' : '#4D7C0F', e.isBrute ? 10 : 6, 130, e.isBrute ? 6 : 4.5);
+                      if (nowMs - lastPopSfx > 55) {
+                        lastPopSfx = nowMs;
+                        apiRef.audio.play('enemyPop');
+                      }
+                      enemies[j] = enemies[enemies.length - 1];
+                      enemies.pop();
+                    }
+                    break;
+                  }
+                }
+              }
+
+              // Impacto contra el jefe
+              if (!consumed && boss && boss.hp > 0) {
+                const dx = b.x - boss.x;
+                const dy = b.y - boss.y;
+                const rr = boss.r + b.r;
+                if (dx * dx + dy * dy <= rr * rr) {
+                  boss.hp -= b.dmg;
+                  boss.hitFlash = 1;
+                  consumed = true;
+                  spawnParticles(b.x, Math.max(boss.y, b.y), '#FDE68A', 2, 95, 3.5);
+                  addShake(1.6, 0.05);
+                  if (nowMs - lastHitSfx > 65) {
+                    lastHitSfx = nowMs;
+                    apiRef.audio.play('bossHit');
+                  }
+                  if (boss.hp <= 0) {
+                    boss.hp = 0;
+                    addShake(11, 0.35);
+                    spawnParticles(boss.x, boss.y, '#EF4444', 28, 250, 8);
+                    spawnParticles(boss.x, boss.y, '#FBBF24', 24, 210, 6.5);
+                    spawnFloat(boss.x, boss.y - 20, `+${levelCfg.reward} monedas`, '#B45309', 22);
+                    enemies.length = 0;
+                    finishRun(true);
+                    return;
+                  }
+                }
+              }
+
+              if (consumed) {
+                bullets[i] = bullets[bullets.length - 1];
+                bullets.pop();
+              }
+            }
+
+            // Mover enemigos y colisión con la escuadra
+            const sqR = Math.max(18, getSquadRadius() * 0.78);
+            for (let i = enemies.length - 1; i >= 0; i--) {
+              const e = enemies[i];
+              e.y += (levelCfg.speed * 0.88 + e.speedExtra) * dt;
+              e.phase += dt * 9;
+              if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 9);
+
+              // Ligera persecución cuando se acercan a la escuadra
+              if (e.y > squadY - 190 && e.y < squadY + 12) {
+                const pull = squadX - e.x;
+                e.x += Math.max(-55, Math.min(55, pull * 0.9)) * dt;
+              }
+
+              const dx = e.x - squadX;
+              const dy = e.y - squadY;
+              const rr = sqR + e.r;
+              if (dx * dx + dy * dy <= rr * rr) {
+                squadCount = Math.max(0, squadCount - e.damage);
+                squadHurtFlash = 1;
+                addShake(3.2, 0.11);
+                spawnParticles(e.x, e.y, '#EF4444', 6, 130, 4.5);
+                spawnFloat(e.x, e.y - 12, `−${e.damage}`, '#DC2626', 14);
+                apiRef.audio.play('gateBad');
+                enemies[i] = enemies[enemies.length - 1];
+                enemies.pop();
+                if (squadCount <= 0) {
+                  finishRun(false);
+                  return;
+                }
+                continue;
+              }
+
+              if (e.y > logicalH + 50) {
+                enemies[i] = enemies[enemies.length - 1];
+                enemies.pop();
+              }
+            }
+
+            // Jefe final
+            if (phase === 'BOSS' && boss && boss.hp > 0) {
+              boss.stomp += dt * 4.5;
+              if (boss.hitFlash > 0) boss.hitFlash = Math.max(0, boss.hitFlash - dt * 10);
+
+              // Baja hacia el jugador y lo sigue suavemente en horizontal
+              const stopY = squadY - boss.r - 12;
+              if (boss.y < stopY) {
+                boss.y += boss.speed * dt;
+              }
+              boss.x += (squadX - boss.x) * Math.min(1, dt * 1.15);
+              boss.x = Math.max(boss.r + 12, Math.min(ROAD_W - boss.r - 12, boss.x));
+
+              // Escolta ocasional en niveles 5-10
+              if (levelCfg.escort > 0 && boss.y > 40) {
+                bossEscortTimer -= dt;
+                if (bossEscortTimer <= 0) {
+                  bossEscortTimer = 4.6;
+                  const sideLane = Math.random() < 0.5 ? 0 : 1;
+                  spawnWaveGroup(sideLane, Math.min(5, levelCfg.escort), 0, levelCfg.enemyHp * 0.72, boss.y - 30);
+                }
+              }
+
+              // Cuerpo a cuerpo si el jefe alcanza la escuadra
+              const dx = boss.x - squadX;
+              const dy = boss.y - squadY;
+              if (dx * dx + dy * dy <= Math.pow(boss.r + sqR * 0.65, 2)) {
+                bossBiteTimer -= dt;
+                if (bossBiteTimer <= 0) {
+                  bossBiteTimer = 0.14;
+                  const loss = Math.max(1, Math.min(squadCount, Math.ceil(levelCfg.num / 3)));
+                  squadCount -= loss;
+                  // Cada soldado sacrificado devuelve daño de choque
+                  boss.hp -= loss * base.damage * 2.1;
+                  boss.hitFlash = 1;
+                  squadHurtFlash = 1;
+                  addShake(5.5, 0.14);
+                  spawnParticles(squadX, squadY - 12, '#EF4444', 6, 150, 5);
+                  apiRef.audio.play('bossHit');
+
+                  if (boss.hp <= 0) {
+                    boss.hp = 0;
+                    addShake(11, 0.35);
+                    spawnParticles(boss.x, boss.y, '#EF4444', 28, 250, 8);
+                    spawnParticles(boss.x, boss.y, '#FBBF24', 24, 210, 6.5);
+                    finishRun(true);
+                    return;
+                  }
+                  if (squadCount <= 0) {
+                    finishRun(false);
+                    return;
+                  }
+                }
+              }
+            }
+
+            hudTimer += dt;
+            if (hudTimer >= 0.12) {
+              hudTimer = 0;
+              updateHUD(false);
+            }
+          }
+
+          /* -------------------- Renderizado en un único <canvas> -------------------- */
+
+          function render() {
+            // 1. Fondo lateral (cielo/cañón limpio)
+            ctx.fillStyle = '#D5DFEB';
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            let sx = 0;
+            let sy = 0;
+            if (shakeTime > 0) {
+              const damp = Math.min(1, shakeTime * 5);
+              sx = (Math.random() - 0.5) * 2 * shakeMag * damp;
+              sy = (Math.random() - 0.5) * 2 * shakeMag * damp;
+            }
+
+            ctx.save();
+            ctx.translate(roadOffsetX + sx, sy);
+            ctx.scale(roadScale, roadScale);
+
+            // Bloques/nubes parallax a los lados del puente
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            for (let i = 0; i < clouds.length; i++) {
+              const c = clouds[i];
+              const cx = c.side < 0 ? -c.offset - c.w : ROAD_W + c.offset;
+              drawRoundedRect(ctx, cx, c.y, c.w, c.h, 12);
+              ctx.fill();
+            }
+
+            // 2. Puente vertical con sombra lateral 2.5D y barandillas
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.fillRect(-14, 0, 14, logicalH);
+            ctx.fillRect(ROAD_W, 0, 20, logicalH);
+
+            ctx.fillStyle = '#F3F6FA';
+            ctx.fillRect(0, 0, ROAD_W, logicalH);
+
+            // Carriles con sutil contraste
+            ctx.fillStyle = '#ECF1F7';
+            ctx.fillRect(0, 0, LANE_W, logicalH);
+
+            // Líneas discontinuas en movimiento
+            ctx.fillStyle = '#CBD5E1';
+            for (let y = scrollOffset - 64; y < logicalH + 64; y += 64) {
+              ctx.fillRect(LANE_W - 2.5, y, 5, 34);
+            }
+
+            // Línea de meta / zona de jefe cuando se acerca el final
+            const distLeft = levelCfg.length - distance;
+            if (distLeft < logicalH + 100) {
+              const lineY = squadY - 190 - distLeft;
+              if (lineY > -40 && lineY < logicalH + 40) {
+                const sq = 20;
+                for (let x = 0; x < ROAD_W; x += sq) {
+                  ctx.fillStyle = (Math.floor(x / sq) % 2 === 0) ? '#1E293B' : '#F8FAFC';
+                  ctx.fillRect(x, lineY, sq, 12);
+                  ctx.fillStyle = (Math.floor(x / sq) % 2 === 0) ? '#F8FAFC' : '#1E293B';
+                  ctx.fillRect(x, lineY + 12, sq, 12);
+                }
+              }
+            }
+
+            // Barandillas metálicas laterales con postes móviles
+            ctx.fillStyle = '#64748B';
+            ctx.fillRect(-10, 0, 10, logicalH);
+            ctx.fillRect(ROAD_W, 0, 10, logicalH);
+            ctx.fillStyle = '#94A3B8';
+            ctx.fillRect(-8, 0, 4, logicalH);
+            ctx.fillRect(ROAD_W + 2, 0, 4, logicalH);
+            ctx.fillStyle = '#334155';
+            for (let y = scrollOffset - 64; y < logicalH + 64; y += 128) {
+              ctx.fillRect(-12, y, 13, 12);
+              ctx.fillRect(ROAD_W - 1, y, 13, 12);
+            }
+
+            // 3. Enemigos (ordenados por y para profundidad limpia)
+            for (let i = 0; i < enemies.length; i++) {
+              const e = enemies[i];
+              const bob = Math.sin(e.phase) * 2.2;
+              // Sombra
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+              ctx.beginPath();
+              ctx.ellipse(e.x, e.y + e.r * 0.72, e.r * 0.85, e.r * 0.38, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Cuerpo
+              const bodyColor = e.hitFlash > 0.25 ? '#FFFFFF' : e.isBrute ? '#7C3AED' : '#4D7C0F';
+              const darkColor = e.hitFlash > 0.25 ? '#E2E8F0' : e.isBrute ? '#5B21B6' : '#365314';
+              ctx.fillStyle = darkColor;
+              ctx.beginPath();
+              ctx.arc(e.x, e.y + 3 + bob, e.r, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = bodyColor;
+              ctx.beginPath();
+              ctx.arc(e.x, e.y + bob, e.r, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Ojos mirando hacia la escuadra
+              if (e.hitFlash <= 0.25) {
+                ctx.fillStyle = e.isBrute ? '#FDE047' : '#FEF08A';
+                const eo = e.r * 0.36;
+                ctx.beginPath();
+                ctx.arc(e.x - eo, e.y + e.r * 0.22 + bob, e.isBrute ? 3 : 2.1, 0, Math.PI * 2);
+                ctx.arc(e.x + eo, e.y + e.r * 0.22 + bob, e.isBrute ? 3 : 2.1, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              // Mini barra de vida si está dañado o es bruto
+              if (e.hp < e.maxHp || e.isBrute) {
+                const bw = e.r * 2.1;
+                const bh = 4;
+                const bx = e.x - bw / 2;
+                const by = e.y - e.r - 9 + bob;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+                ctx.fillRect(bx, by, bw, bh);
+                ctx.fillStyle = e.isBrute ? '#A78BFA' : '#84CC16';
+                ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+              }
+            }
+
+            // 4. Jefe final
+            if (boss && boss.hp > 0) {
+              const stompY = Math.abs(Math.sin(boss.stomp)) * 4;
+              // Sombra grande
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+              ctx.beginPath();
+              ctx.ellipse(boss.x, boss.y + boss.r * 0.78, boss.r * 1.05, boss.r * 0.42, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Base 3D
+              const flash = boss.hitFlash > 0.2;
+              ctx.fillStyle = flash ? '#F1F5F9' : '#450A0A';
+              drawRoundedRect(ctx, boss.x - boss.r, boss.y - boss.r + 10 - stompY, boss.r * 2, boss.r * 2, 24);
+              ctx.fill();
+
+              // Torso blindado
+              ctx.fillStyle = flash ? '#FFFFFF' : '#991B1B';
+              drawRoundedRect(ctx, boss.x - boss.r, boss.y - boss.r - stompY, boss.r * 2, boss.r * 2, 24);
+              ctx.fill();
+
+              // Hombreras y placa frontal
+              if (!flash) {
+                ctx.fillStyle = '#1E293B';
+                drawRoundedRect(ctx, boss.x - boss.r + 8, boss.y - boss.r + 10 - stompY, boss.r * 2 - 16, boss.r * 0.85, 14);
+                ctx.fill();
+                // Cuernos geométricos
+                ctx.fillStyle = '#F59E0B';
+                ctx.beginPath();
+                ctx.moveTo(boss.x - boss.r + 6, boss.y - boss.r + 18 - stompY);
+                ctx.lineTo(boss.x - boss.r - 12, boss.y - boss.r - 12 - stompY);
+                ctx.lineTo(boss.x - boss.r + 24, boss.y - boss.r + 6 - stompY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(boss.x + boss.r - 6, boss.y - boss.r + 18 - stompY);
+                ctx.lineTo(boss.x + boss.r + 12, boss.y - boss.r - 12 - stompY);
+                ctx.lineTo(boss.x + boss.r - 24, boss.y - boss.r + 6 - stompY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Ojos brillantes
+                ctx.fillStyle = '#FDE047';
+                ctx.fillRect(boss.x - 22, boss.y + 4 - stompY, 15, 8);
+                ctx.fillRect(boss.x + 7, boss.y + 4 - stompY, 15, 8);
+              }
+
+              // Barra de vida ancha del jefe encima
+              const barW = 148;
+              const barH = 11;
+              const bx = Math.max(12, Math.min(ROAD_W - barW - 12, boss.x - barW / 2));
+              const by = boss.y - boss.r - 28 - stompY;
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+              drawRoundedRect(ctx, bx - 2, by - 2, barW + 4, barH + 4, 6);
+              ctx.fill();
+              ctx.fillStyle = '#EF4444';
+              drawRoundedRect(ctx, bx, by, Math.max(0, barW * (boss.hp / boss.maxHp)), barH, 4);
+              ctx.fill();
+
+              ctx.font = '700 12px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+              const hpText = `${boss.name} · ${Math.ceil(boss.hp)}`;
+              ctx.strokeText(hpText, bx + barW / 2, by - 4);
+              ctx.fillStyle = '#0F172A';
+              ctx.fillText(hpText, bx + barW / 2, by - 4);
+            }
+
+            // 5. Puertas (paneles 2.5D con barra de llenado por balas)
+            for (let i = 0; i < gates.length; i++) {
+              const g = gates[i];
+              if (g.triggered) continue;
+              const gy = g.y - g.recoil;
+
+              let fillBg, fillBar, borderCol, pillarCol;
+              if (g.kind === 'add' || g.kind === 'mul') {
+                fillBg = 'rgba(37, 99, 235, 0.78)';
+                fillBar = 'rgba(96, 165, 250, 0.92)';
+                borderCol = '#1D4ED8';
+                pillarCol = '#1E3A8A';
+              } else if (g.kind === 'rate') {
+                fillBg = 'rgba(217, 119, 6, 0.84)';
+                fillBar = 'rgba(253, 224, 71, 0.9)';
+                borderCol = '#B45309';
+                pillarCol = '#78350F';
+              } else {
+                fillBg = 'rgba(220, 38, 38, 0.8)';
+                fillBar = 'rgba(252, 165, 165, 0.88)';
+                borderCol = '#991B1B';
+                pillarCol = '#7F1D1D';
+              }
+
+              // Sombra proyectada en el suelo
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+              drawRoundedRect(ctx, g.x + 2, gy + g.h - 4, g.w - 4, 14, 5);
+              ctx.fill();
+
+              // Panel principal
+              ctx.fillStyle = g.hitFlash > 0.35 ? 'rgba(255,255,255,0.92)' : fillBg;
+              drawRoundedRect(ctx, g.x, gy, g.w, g.h, 10);
+              ctx.fill();
+
+              // Barra vertical de llenado interior (sube con cada bala recibida)
+              const ratio = Math.max(0, Math.min(1, g.charge / g.chargeMax));
+              if (ratio > 0.01) {
+                ctx.save();
+                drawRoundedRect(ctx, g.x + 3, gy + 3, g.w - 6, g.h - 6, 7);
+                ctx.clip();
+                const fh = (g.h - 6) * ratio;
+                ctx.fillStyle = fillBar;
+                ctx.fillRect(g.x + 3, gy + g.h - 3 - fh, g.w - 6, fh);
+                ctx.restore();
+              }
+
+              // Marco superior y pilares laterales 3D
+              ctx.strokeStyle = borderCol;
+              ctx.lineWidth = 3;
+              drawRoundedRect(ctx, g.x, gy, g.w, g.h, 10);
+              ctx.stroke();
+
+              ctx.fillStyle = pillarCol;
+              drawRoundedRect(ctx, g.x - 3, gy - 4, 9, g.h + 10, 4);
+              ctx.fill();
+              drawRoundedRect(ctx, g.x + g.w - 6, gy - 4, 9, g.h + 10, 4);
+              ctx.fill();
+
+              // Barra horizontal inferior de progreso muy legible
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+              ctx.fillRect(g.x + 12, gy + g.h - 10, g.w - 24, 5);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(g.x + 12, gy + g.h - 10, (g.w - 24) * ratio, 5);
+
+              // Etiqueta grande de la puerta
+              const label = gateLabel(g);
+              ctx.font = g.kind === 'rate' ? '800 22px system-ui, sans-serif' : '800 30px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.lineWidth = 4.5;
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.48)';
+              ctx.strokeText(label, g.x + g.w / 2, gy + g.h / 2 - 3);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillText(label, g.x + g.w / 2, gy + g.h / 2 - 3);
+            }
+
+            // 6. Balas
+            for (let i = 0; i < bullets.length; i++) {
+              const b = bullets[i];
+              ctx.fillStyle = b.color;
+              drawRoundedRect(ctx, b.x - b.r * 0.7, b.y - b.r * 2.1, b.r * 1.4, b.r * 3.4, b.r);
+              ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(b.x - b.r * 0.25, b.y - b.r * 1.4, b.r * 0.5, b.r * 1.5);
+            }
+
+            // 7. Escuadra de soldados (máximo 32 figuras + número exacto encima)
+            if (squadCount > 0) {
+              const vis = Math.min(squadCount, MAX_VISIBLE_SOLDIERS);
+              for (let i = vis - 1; i >= 0; i--) {
+                const off = FORMATION[i];
+                const sxPos = squadX + off.x;
+                const syPos = squadY + off.y;
+                const bob = Math.sin(marchPhase + i * 0.8) * 1.8;
+
+                // Sombra
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+                ctx.beginPath();
+                ctx.ellipse(sxPos, syPos + 9, 8, 3.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cuerpo / hombro
+                ctx.fillStyle = squadHurtFlash > 0.3 ? '#EF4444' : '#1D4ED8';
+                ctx.beginPath();
+                ctx.arc(sxPos, syPos + 2 + bob, 8.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Casco superior brillante
+                ctx.fillStyle = squadHurtFlash > 0.3 ? '#FCA5A5' : '#3B82F6';
+                ctx.beginPath();
+                ctx.arc(sxPos, syPos - 1 + bob, 7.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.beginPath();
+                ctx.arc(sxPos - 2, syPos - 3 + bob, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pequeño destello de disparo en la fila delantera
+                if (muzzleFlash > 0.3 && i < 5) {
+                  ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+                  ctx.beginPath();
+                  ctx.arc(sxPos, syPos - 11, 3.4 * muzzleFlash, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+
+              // Número exacto de la escuadra encima (limpio, alto contraste)
+              const labelY = squadY - Math.min(54, 24 + 5.2 * Math.sqrt(vis));
+              ctx.font = '800 22px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.lineWidth = 5;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+              ctx.strokeText(String(squadCount), squadX, labelY);
+              ctx.fillStyle = '#0F172A';
+              ctx.fillText(String(squadCount), squadX, labelY);
+            }
+
+            // 8. Partículas
+            for (let i = 0; i < particles.length; i++) {
+              const p = particles[i];
+              const alpha = 1 - p.life / p.maxLife;
+              const sz = p.size * (0.4 + 0.6 * alpha);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = p.color;
+              ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+              ctx.restore();
+            }
+
+            // 9. Textos flotantes (+5, ×2, etc.)
+            for (let i = 0; i < floats.length; i++) {
+              const f = floats[i];
+              const alpha = Math.max(0, 1 - Math.pow(f.life / f.maxLife, 1.5));
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.font = `800 ${f.size}px system-ui, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.lineWidth = 4.5;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+              ctx.strokeText(f.text, f.x, f.y);
+              ctx.fillStyle = f.color;
+              ctx.fillText(f.text, f.x, f.y);
+              ctx.restore();
+            }
+
+            ctx.restore();
+          }
+
+          /* -------------------- Bucle, HUD y tienda de mejoras -------------------- */
+
+          function loop(now) {
+            rafId = requestAnimationFrame(loop);
+            const rawDt = (now - lastTime) / 1000;
+            lastTime = now;
+            const dt = Math.min(0.05, Math.max(0, rawDt));
+            update(dt, now);
+            render();
+          }
+
+          function renderShopHtml() {
+            const base = getBaseStats(save);
+            const items = [
+              {
+                key: 'damage',
+                name: 'Daño',
+                lvl: save.upgDamage,
+                max: 15,
+                meta: `Nv. ${save.upgDamage + 1} · ${base.damage.toFixed(2)}× por bala`,
+                cost: upgradeCost('damage', save.upgDamage)
+              },
+              {
+                key: 'rate',
+                name: 'Cadencia',
+                lvl: save.upgRate,
+                max: 12,
+                meta: `Nv. ${save.upgRate + 1} · ${base.fireRate.toFixed(1)} ráf./s`,
+                cost: upgradeCost('rate', save.upgRate)
+              },
+              {
+                key: 'squad',
+                name: 'Soldados iniciales',
+                lvl: save.upgSquad,
+                max: 15,
+                meta: `Nv. ${save.upgSquad + 1} · Empiezas con ${base.startSquad}`,
+                cost: upgradeCost('squad', save.upgSquad)
+              }
+            ];
+
+            return `
+              <div class="shop-head tabular">
+                <span class="shop-title">Mejoras permanentes</span>
+                <span class="shop-coins">${save.coins} monedas</span>
+              </div>
+              <div class="shop-list">
+                ${items
+                  .map((it) => {
+                    const maxed = it.lvl >= it.max;
+                    const canBuy = !maxed && save.coins >= it.cost;
+                    return `
+                      <div class="shop-row">
+                        <div class="shop-info">
+                          <span class="shop-name">${it.name}</span>
+                          <span class="shop-meta tabular">${it.meta}</span>
+                        </div>
+                        <button type="button" class="shop-buy-btn tabular" data-buy="${it.key}" ${canBuy ? '' : 'disabled'}>
+                          ${maxed ? 'Máx.' : `${it.cost} mon.`}
+                        </button>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `;
+          }
+
+          function refreshModalsShop() {
+            const html = renderShopHtml();
+            if (ui.readyShop) ui.readyShop.innerHTML = html;
+            if (ui.endShop) ui.endShop.innerHTML = html;
+            if (ui.readyLevelTitle) {
+              const cfg = LEVELS[selectedLevelIdx];
+              ui.readyLevelTitle.textContent = `Nivel ${cfg.num} · ${cfg.name}`;
+              ui.readyLevelSub.textContent = `Jefe: ${cfg.bossName} · Recompensa: +${cfg.reward} mon.`;
+              ui.btnPrevLvl.disabled = selectedLevelIdx <= 0;
+              ui.btnNextLvl.disabled = selectedLevelIdx >= save.unlockedLevel - 1;
+              ui.btnStart.textContent = `Jugar nivel ${cfg.num}`;
+            }
+          }
+
+          function buyUpgrade(kind) {
+            const prop = kind === 'damage' ? 'upgDamage' : kind === 'rate' ? 'upgRate' : 'upgSquad';
+            const max = kind === 'rate' ? 12 : 15;
+            if (save[prop] >= max) return;
+            const cost = upgradeCost(kind, save[prop]);
+            if (save.coins < cost) return;
+            save.coins -= cost;
+            save[prop] += 1;
+            persistSave(save);
+            apiRef.audio.play('upgrade');
+            if (phase === 'READY') {
+              squadCount = getBaseStats(save).startSquad;
+            }
+            refreshModalsShop();
+            updateHUD(true);
+          }
+
+          function updateHUD() {
+            if (!ui.lvlText) return;
+            ui.lvlText.textContent = `Nivel ${levelCfg.num}/${LEVELS.length}`;
+            const isBoss = phase === 'BOSS';
+            const pct = isBoss ? 100 : Math.min(100, Math.round((distance / levelCfg.length) * 100));
+            ui.progTag.textContent = isBoss ? 'JEFE' : `${pct}%`;
+            ui.progTag.classList.toggle('is-boss', isBoss);
+            ui.progFill.style.width = `${pct}%`;
+            ui.progFill.classList.toggle('is-boss', isBoss);
+
+            ui.squadVal.textContent = String(squadCount);
+            const liveCoins = (phase === 'PLAYING' || phase === 'BOSS' || phase === 'PAUSED')
+              ? save.coins + runStats.coinsEarned
+              : save.coins;
+            ui.coinVal.textContent = String(liveCoins);
+          }
+
+          function syncSoundBtn() {
+            if (!ui.soundBtn) return;
+            const muted = apiRef.audio.isMuted();
+            ui.soundBtn.innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
+            ui.soundBtn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar sonido');
+          }
+
+          function setPhase(next) {
+            phase = next;
+            ui.readyModal.classList.toggle('is-open', phase === 'READY');
+            ui.pauseModal.classList.toggle('is-open', phase === 'PAUSED');
+            ui.endModal.classList.toggle('is-open', phase === 'VICTORY' || phase === 'DEFEAT');
+            ui.hint.classList.toggle('is-hidden', phase !== 'PLAYING' && phase !== 'BOSS');
+
+            if (ui.pauseBtn) {
+              ui.pauseBtn.innerHTML = phase === 'PAUSED' ? ICONS.play : ICONS.pause;
+            }
+
+            if (phase === 'READY') {
+              refreshModalsShop();
+            } else if (phase === 'VICTORY' || phase === 'DEFEAT') {
+              const won = phase === 'VICTORY';
+              const hasNext = won && selectedLevelIdx < LEVELS.length - 1;
+              ui.endKicker.className = 'modal-kicker ' + (won ? 'is-record' : 'is-danger');
+              ui.endKicker.textContent = won
+                ? (selectedLevelIdx === LEVELS.length - 1 ? 'Campaña completada' : `Nivel ${levelCfg.num} superado`)
+                : `Derrota en nivel ${levelCfg.num}`;
+              ui.endTitle.textContent = won ? '¡Victoria!' : 'Escuadra derrotada';
+              ui.endDesc.textContent = won
+                ? `Derrotaste a ${levelCfg.bossName} con ${squadCount} soldados en pie.`
+                : 'Conservas las monedas ganadas para mejorar tu escuadra y volver más fuerte.';
+
+              ui.statCoins.textContent = `+${runStats.coinsEarned}`;
+              ui.statKills.textContent = String(runStats.enemiesKilled);
+              ui.statMaxSq.textContent = String(runStats.maxSquad);
+              ui.statFlips.textContent = String(runStats.gatesFlipped);
+
+              ui.btnNext.style.display = hasNext ? 'inline-flex' : 'none';
+              ui.btnRetry.className = hasNext ? 'btn-secondary' : 'btn-primary';
+              refreshModalsShop();
+            }
+          }
+
+          function handleResize() {
+            if (!canvas || !rootEl) return;
+            const rect = rootEl.getBoundingClientRect();
+            viewW = Math.max(1, Math.floor(rect.width));
+            viewH = Math.max(1, Math.floor(rect.height));
+            dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Escalar el puente para verse cómodo en móvil estrecho y escritorio ancho
+            const maxRoadPx = Math.min(viewW - 24, 520);
+            roadScale = Math.max(0.65, maxRoadPx / ROAD_W);
+            roadOffsetX = (viewW - ROAD_W * roadScale) / 2;
+            logicalH = viewH / roadScale;
+            squadY = logicalH - Math.min(132, Math.max(92, logicalH * 0.17));
+          }
+
+          /* -------------------- init / destroy -------------------- */
+
+          function init(container, api) {
+            apiRef = api;
+            save = loadSave();
+            selectedLevelIdx = Math.min(save.unlockedLevel - 1, LEVELS.length - 1);
+            document.body.classList.add('in-game');
+            initClouds();
+
+            rootEl = document.createElement('div');
+            rootEl.className = 'brecha-root';
+            rootEl.innerHTML = `
+              <canvas class="brecha-canvas" aria-label="Arena de juego Brecha"></canvas>
+
+              <div class="hud-bar">
+                <div class="hud-group">
+                  <button type="button" class="hud-btn" data-action="menu" title="Volver al menú">
+                    ${ICONS.back}
+                    <span class="hide-mobile">Volver al menú</span>
+                  </button>
+                  <button type="button" class="hud-btn icon-only" data-action="pause" title="Pausar (P)">
+                    ${ICONS.pause}
+                  </button>
+                  <button type="button" class="hud-btn icon-only" data-action="sound" title="Silenciar (M)"></button>
+                </div>
+
+                <div class="brecha-progress-card tabular">
+                  <div class="brecha-progress-top">
+                    <span data-hud="lvl">Nivel 1/10</span>
+                    <span class="brecha-progress-tag" data-hud="progTag">0%</span>
+                  </div>
+                  <div class="brecha-progress-track">
+                    <div class="brecha-progress-fill" data-hud="progFill"></div>
+                  </div>
+                </div>
+
+                <div class="brecha-counters tabular">
+                  <span class="brecha-counter-item">
+                    <span class="brecha-counter-label">Escuadra</span>
+                    <span data-hud="squad">5</span>
+                  </span>
+                  <span class="hud-sep" aria-hidden="true">·</span>
+                  <span class="brecha-counter-item brecha-coin-val">
+                    <span data-hud="coins">0</span>
+                    <span class="brecha-counter-label">mon.</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="hud-hint" data-hud="hint">Arrastra o usa ← → / A D · Dispara a las puertas para mejorarlas</div>
+
+              <!-- Inicio / Selector de nivel y mejoras -->
+              <div class="game-modal-backdrop is-open" data-modal="ready">
+                <div class="game-modal brecha-modal" role="dialog" aria-labelledby="brecha-ready-title">
+                  <div class="modal-kicker">Puertas y hordas · 10 niveles</div>
+                  <h2 class="modal-title" id="brecha-ready-title">Brecha</h2>
+                  <p class="modal-desc">
+                    Mueve tu escuadra de lado a lado. Tus balas también cargan las puertas para subir su valor (incluso de −1 a +1), pero cada bala en una puerta no frena a la horda.
+                  </p>
+
+                  <div class="level-stepper">
+                    <button type="button" class="level-stepper-btn" data-action="prevLvl" aria-label="Nivel anterior">‹</button>
+                    <div class="level-stepper-info">
+                      <div class="level-stepper-title" data-ui="lvlTitle">Nivel 1</div>
+                      <div class="level-stepper-sub tabular" data-ui="lvlSub"></div>
+                    </div>
+                    <button type="button" class="level-stepper-btn" data-action="nextLvl" aria-label="Nivel siguiente">›</button>
+                  </div>
+
+                  <div class="shop-section" data-ui="readyShop"></div>
+
+                  <div class="modal-actions">
+                    <button type="button" class="btn-primary" data-action="start" data-ui="btnStart">Jugar nivel 1</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pausa -->
+              <div class="game-modal-backdrop" data-modal="pause">
+                <div class="game-modal" role="dialog" aria-labelledby="brecha-pause-title">
+                  <div class="modal-kicker">Brecha</div>
+                  <h2 class="modal-title" id="brecha-pause-title">En pausa</h2>
+                  <p class="modal-desc">Tu escuadra mantiene la posición.</p>
+                  <div class="modal-actions">
+                    <button type="button" class="btn-primary" data-action="resume">Continuar</button>
+                    <button type="button" class="btn-secondary" data-action="retry">Reintentar</button>
+                  </div>
+                  <div class="modal-actions" style="margin-top:10px">
+                    <button type="button" class="btn-secondary" style="width:100%" data-action="menu">Volver al menú</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Victoria / Derrota -->
+              <div class="game-modal-backdrop" data-modal="end">
+                <div class="game-modal brecha-modal" role="dialog" aria-labelledby="brecha-end-title">
+                  <div class="modal-kicker" data-end="kicker"></div>
+                  <h2 class="modal-title" id="brecha-end-title" data-end="title"></h2>
+                  <p class="modal-desc" data-end="desc"></p>
+
+                  <div class="stats-grid tabular">
+                    <div class="stat-item">
+                      <span class="stat-label">Monedas ganadas</span>
+                      <span class="stat-value" data-stat="coins">+0</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Enemigos eliminados</span>
+                      <span class="stat-value" data-stat="kills">0</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Escuadra máxima</span>
+                      <span class="stat-value" data-stat="maxSq">0</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Puertas volteadas</span>
+                      <span class="stat-value" data-stat="flips">0</span>
+                    </div>
+                  </div>
+
+                  <div class="shop-section" data-ui="endShop"></div>
+
+                  <div class="modal-actions">
+                    <button type="button" class="btn-primary" data-action="nextLevel" data-ui="btnNext">Siguiente nivel</button>
+                    <button type="button" class="btn-secondary" data-action="retry" data-ui="btnRetry">Reintentar</button>
+                    <button type="button" class="btn-secondary" data-action="menu">Menú</button>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            container.innerHTML = '';
+            container.appendChild(rootEl);
+
+            canvas = rootEl.querySelector('.brecha-canvas');
+            ctx = canvas.getContext('2d', { alpha: false });
+
+            ui = {
+              lvlText: rootEl.querySelector('[data-hud="lvl"]'),
+              progTag: rootEl.querySelector('[data-hud="progTag"]'),
+              progFill: rootEl.querySelector('[data-hud="progFill"]'),
+              squadVal: rootEl.querySelector('[data-hud="squad"]'),
+              coinVal: rootEl.querySelector('[data-hud="coins"]'),
+              hint: rootEl.querySelector('[data-hud="hint"]'),
+              soundBtn: rootEl.querySelector('[data-action="sound"]'),
+              pauseBtn: rootEl.querySelector('[data-action="pause"]'),
+              readyModal: rootEl.querySelector('[data-modal="ready"]'),
+              pauseModal: rootEl.querySelector('[data-modal="pause"]'),
+              endModal: rootEl.querySelector('[data-modal="end"]'),
+              readyLevelTitle: rootEl.querySelector('[data-ui="lvlTitle"]'),
+              readyLevelSub: rootEl.querySelector('[data-ui="lvlSub"]'),
+              btnPrevLvl: rootEl.querySelector('[data-action="prevLvl"]'),
+              btnNextLvl: rootEl.querySelector('[data-action="nextLvl"]'),
+              btnStart: rootEl.querySelector('[data-ui="btnStart"]'),
+              readyShop: rootEl.querySelector('[data-ui="readyShop"]'),
+              endShop: rootEl.querySelector('[data-ui="endShop"]'),
+              endKicker: rootEl.querySelector('[data-end="kicker"]'),
+              endTitle: rootEl.querySelector('[data-end="title"]'),
+              endDesc: rootEl.querySelector('[data-end="desc"]'),
+              statCoins: rootEl.querySelector('[data-stat="coins"]'),
+              statKills: rootEl.querySelector('[data-stat="kills"]'),
+              statMaxSq: rootEl.querySelector('[data-stat="maxSq"]'),
+              statFlips: rootEl.querySelector('[data-stat="flips"]'),
+              btnNext: rootEl.querySelector('[data-ui="btnNext"]'),
+              btnRetry: rootEl.querySelector('[data-ui="btnRetry"]')
+            };
+
+            syncSoundBtn();
+            unsubMute = apiRef.audio.onMuteChange(syncSoundBtn);
+
+            // Clics de UI
+            bound.click = (ev) => {
+              const buyBtn = ev.target.closest('[data-buy]');
+              if (buyBtn && !buyBtn.disabled) {
+                buyUpgrade(buyBtn.dataset.buy);
+                return;
+              }
+              const btn = ev.target.closest('[data-action]');
+              if (!btn || btn.disabled) return;
+              const act = btn.dataset.action;
+              if (act === 'menu') {
+                apiRef.audio.play('click');
+                apiRef.goToMenu();
+              } else if (act === 'sound') {
+                apiRef.audio.toggleMute();
+              } else if (act === 'pause') {
+                if (phase === 'PLAYING' || phase === 'BOSS') {
+                  bound.prevActivePhase = phase;
+                  apiRef.audio.play('click');
+                  setPhase('PAUSED');
+                } else if (phase === 'PAUSED') {
+                  apiRef.audio.play('click');
+                  setPhase(bound.prevActivePhase || 'PLAYING');
+                }
+              } else if (act === 'resume') {
+                apiRef.audio.play('click');
+                setPhase(bound.prevActivePhase || 'PLAYING');
+              } else if (act === 'prevLvl') {
+                apiRef.audio.play('click');
+                setupLevel(selectedLevelIdx - 1, 'READY');
+              } else if (act === 'nextLvl') {
+                apiRef.audio.play('click');
+                setupLevel(Math.min(save.unlockedLevel - 1, selectedLevelIdx + 1), 'READY');
+              } else if (act === 'start' || act === 'retry') {
+                apiRef.audio.play('click');
+                setupLevel(selectedLevelIdx, 'PLAYING');
+              } else if (act === 'nextLevel') {
+                apiRef.audio.play('click');
+                setupLevel(Math.min(LEVELS.length - 1, selectedLevelIdx + 1), 'PLAYING');
+              }
+            };
+            rootEl.addEventListener('click', bound.click);
+
+            // Teclado
+            bound.keydown = (ev) => {
+              const k = ev.key.toLowerCase();
+              if (k === 'arrowleft' || k === 'a') {
+                ev.preventDefault();
+                keys.left = true;
+              } else if (k === 'arrowright' || k === 'd') {
+                ev.preventDefault();
+                keys.right = true;
+              } else if (k === 'p' || k === 'escape') {
+                if (phase === 'PLAYING' || phase === 'BOSS') {
+                  bound.prevActivePhase = phase;
+                  setPhase('PAUSED');
+                } else if (phase === 'PAUSED') {
+                  setPhase(bound.prevActivePhase || 'PLAYING');
+                }
+              } else if (k === 'm') {
+                apiRef.audio.toggleMute();
+              } else if (k === 'enter' || k === ' ') {
+                if (phase === 'READY') {
+                  ev.preventDefault();
+                  setupLevel(selectedLevelIdx, 'PLAYING');
+                } else if (phase === 'VICTORY' && selectedLevelIdx < LEVELS.length - 1) {
+                  ev.preventDefault();
+                  setupLevel(selectedLevelIdx + 1, 'PLAYING');
+                } else if (phase === 'DEFEAT') {
+                  ev.preventDefault();
+                  setupLevel(selectedLevelIdx, 'PLAYING');
+                }
+              }
+            };
+            bound.keyup = (ev) => {
+              const k = ev.key.toLowerCase();
+              if (k === 'arrowleft' || k === 'a') keys.left = false;
+              else if (k === 'arrowright' || k === 'd') keys.right = false;
+            };
+            window.addEventListener('keydown', bound.keydown);
+            window.addEventListener('keyup', bound.keyup);
+
+            // Arrastre horizontal relativo (ratón/táctil + respaldo para móviles antiguos)
+            const hasPointer = typeof window.PointerEvent !== 'undefined';
+            const beginDrag = (clientX, target) => {
+              if (target && target.closest && target.closest('button, .game-modal')) return;
+              if (phase !== 'PLAYING' && phase !== 'BOSS') return;
+              dragActive = true;
+              dragLastX = clientX;
+            };
+            const moveDrag = (clientX) => {
+              if (!dragActive || (phase !== 'PLAYING' && phase !== 'BOSS')) return;
+              const delta = (clientX - dragLastX) / roadScale;
+              dragLastX = clientX;
+              const margin = Math.min(54, Math.max(24, getSquadRadius() * 0.7));
+              squadX = Math.max(margin, Math.min(ROAD_W - margin, squadX + delta * 1.15));
+            };
+            const endDrag = () => {
+              dragActive = false;
+            };
+
+            bound.pDown = (ev) => beginDrag(ev.clientX, ev.target);
+            bound.pMove = (ev) => moveDrag(ev.clientX);
+            bound.pUp = endDrag;
+            bound.tStart = (ev) => {
+              if (ev.touches && ev.touches.length) beginDrag(ev.touches[0].clientX, ev.target);
+            };
+            bound.tMove = (ev) => {
+              if (!dragActive || !ev.touches || !ev.touches.length) return;
+              ev.preventDefault();
+              moveDrag(ev.touches[0].clientX);
+            };
+
+            if (hasPointer) {
+              rootEl.addEventListener('pointerdown', bound.pDown);
+              window.addEventListener('pointermove', bound.pMove);
+              window.addEventListener('pointerup', bound.pUp);
+              window.addEventListener('pointercancel', bound.pUp);
+            } else {
+              rootEl.addEventListener('touchstart', bound.tStart, { passive: true });
+              window.addEventListener('touchmove', bound.tMove, { passive: false });
+              window.addEventListener('touchend', bound.pUp);
+              window.addEventListener('touchcancel', bound.pUp);
+              rootEl.addEventListener('mousedown', bound.pDown);
+              window.addEventListener('mousemove', bound.pMove);
+              window.addEventListener('mouseup', bound.pUp);
+            }
+
+            bound.resize = handleResize;
+            bound.visibility = () => {
+              if (document.hidden && (phase === 'PLAYING' || phase === 'BOSS')) {
+                bound.prevActivePhase = phase;
+                setPhase('PAUSED');
+              }
+            };
+            window.addEventListener('resize', bound.resize);
+            document.addEventListener('visibilitychange', bound.visibility);
+
+            handleResize();
+            setupLevel(selectedLevelIdx, 'READY');
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(loop);
+          }
+
+          function destroy() {
+            cancelAnimationFrame(rafId);
+            document.body.classList.remove('in-game');
+            keys.left = false;
+            keys.right = false;
+            dragActive = false;
+
+            if (unsubMute) {
+              unsubMute();
+              unsubMute = null;
+            }
+            if (rootEl) {
+              rootEl.removeEventListener('click', bound.click);
+              rootEl.removeEventListener('pointerdown', bound.pDown);
+              rootEl.removeEventListener('touchstart', bound.tStart);
+              rootEl.removeEventListener('mousedown', bound.pDown);
+            }
+            window.removeEventListener('keydown', bound.keydown);
+            window.removeEventListener('keyup', bound.keyup);
+            window.removeEventListener('pointermove', bound.pMove);
+            window.removeEventListener('pointerup', bound.pUp);
+            window.removeEventListener('pointercancel', bound.pUp);
+            window.removeEventListener('touchmove', bound.tMove);
+            window.removeEventListener('touchend', bound.pUp);
+            window.removeEventListener('touchcancel', bound.pUp);
+            window.removeEventListener('mousemove', bound.pMove);
+            window.removeEventListener('mouseup', bound.pUp);
+            window.removeEventListener('resize', bound.resize);
+            document.removeEventListener('visibilitychange', bound.visibility);
+
+            if (rootEl && rootEl.parentNode) {
+              rootEl.parentNode.removeChild(rootEl);
+            }
+            rootEl = null;
+            canvas = null;
+            ctx = null;
+            ui = {};
+          }
+
+          return { init, destroy };
+        }
+
+        /* ===================================================================
            REGISTRO MODULAR DE JUEGOS
            Para añadir un juego nuevo, agrega un objeto a este array con:
            id, name, category, players, description, status, iconSvg,
@@ -3160,6 +5302,7 @@
            =================================================================== */
 
         const fronteraInstance = createFronteraGame();
+        const brechaInstance = createBrechaGame();
 
         const GAMES = [
           {
@@ -3214,29 +5357,72 @@
             }
           },
           {
-            id: 'rebote',
-            name: 'Rebote',
-            category: 'Arcade',
-            players: '1 jugador',
+            id: 'brecha',
+            name: 'Brecha',
+            category: 'Acción',
+            players: '1 jugador · 10 niveles',
             description:
-              'Rompebloques geométrico con ángulos precisos, combos encadenados y niveles generados al instante.',
-            status: 'coming_soon',
+              'Lidera tu escuadra por el puente: dispara a las puertas para subir su valor o frena la horda antes del jefe final.',
+            status: 'available',
+            bestRecord() {
+              try {
+                const raw = Storage.get('trazo_arcade_brecha_save', '');
+                if (!raw) return 'Nivel 1';
+                const s = JSON.parse(raw);
+                const cleared = Number(s.bestLevelCleared) || 0;
+                return cleared >= 10 ? '10/10 superado' : cleared > 0 ? `Nv. ${cleared}/10` : 'Nivel 1';
+              } catch {
+                return 'Nivel 1';
+              }
+            },
             iconSvg: `
               <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect width="320" height="200" fill="#EEF2F7"/>
-                <rect x="52" y="36" width="48" height="20" rx="5" fill="#F59E0B"/>
-                <rect x="108" y="36" width="48" height="20" rx="5" fill="#F59E0B"/>
-                <rect x="164" y="36" width="48" height="20" rx="5" fill="#EF4444"/>
-                <rect x="220" y="36" width="48" height="20" rx="5" fill="#EF4444"/>
-                <rect x="80" y="64" width="48" height="20" rx="5" fill="#3B82F6"/>
-                <rect x="192" y="64" width="48" height="20" rx="5" fill="#10B981"/>
-                <path d="M160 154L198 110L164 82" fill="none" stroke="#64748B" stroke-width="3" stroke-dasharray="6 6"/>
-                <circle cx="198" cy="110" r="10" fill="#0F172A"/>
-                <rect x="116" y="158" width="88" height="14" rx="7" fill="#334155"/>
+                <rect width="320" height="200" fill="#D5DFEB"/>
+                <!-- Puente vertical -->
+                <rect x="52" y="0" width="216" height="200" fill="#F3F6FA"/>
+                <rect x="52" y="0" width="108" height="200" fill="#ECF1F7"/>
+                <rect x="46" y="0" width="6" height="200" fill="#64748B"/>
+                <rect x="268" y="0" width="6" height="200" fill="#64748B"/>
+                <g fill="#CBD5E1">
+                  <rect x="158" y="10" width="4" height="24"/>
+                  <rect x="158" y="54" width="4" height="24"/>
+                  <rect x="158" y="98" width="4" height="24"/>
+                  <rect x="158" y="142" width="4" height="24"/>
+                </g>
+                <!-- Horda derecha -->
+                <circle cx="196" cy="40" r="10" fill="#4D7C0F"/>
+                <circle cx="222" cy="46" r="10" fill="#4D7C0F"/>
+                <circle cx="244" cy="36" r="10" fill="#4D7C0F"/>
+                <circle cx="212" cy="24" r="12" fill="#7C3AED"/>
+                <!-- Puerta azul izquierda (+5) -->
+                <rect x="64" y="64" width="84" height="44" rx="8" fill="#2563EB" stroke="#1D4ED8" stroke-width="2.5"/>
+                <rect x="67" y="84" width="78" height="21" rx="5" fill="#60A5FA" opacity="0.65"/>
+                <text x="106" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">+5</text>
+                <!-- Puerta roja derecha (−2) -->
+                <rect x="172" y="64" width="84" height="44" rx="8" fill="#DC2626" stroke="#991B1B" stroke-width="2.5"/>
+                <rect x="175" y="92" width="78" height="13" rx="4" fill="#FCA5A5" opacity="0.6"/>
+                <text x="214" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">−2</text>
+                <!-- Ráfaga de balas -->
+                <g fill="#2563EB">
+                  <rect x="96" y="114" width="4" height="11" rx="2"/>
+                  <rect x="112" y="122" width="4" height="11" rx="2"/>
+                  <rect x="104" y="136" width="4" height="11" rx="2"/>
+                </g>
+                <!-- Escuadra azul -->
+                <g>
+                  <circle cx="92" cy="166" r="8" fill="#1D4ED8"/><circle cx="92" cy="164" r="7" fill="#3B82F6"/>
+                  <circle cx="120" cy="166" r="8" fill="#1D4ED8"/><circle cx="120" cy="164" r="7" fill="#3B82F6"/>
+                  <circle cx="106" cy="158" r="8" fill="#1D4ED8"/><circle cx="106" cy="156" r="7" fill="#3B82F6"/>
+                  <circle cx="106" cy="174" r="8" fill="#1D4ED8"/><circle cx="106" cy="172" r="7" fill="#3B82F6"/>
+                </g>
               </svg>
             `,
-            init() {},
-            destroy() {}
+            init(container, api) {
+              brechaInstance.init(container, api);
+            },
+            destroy() {
+              brechaInstance.destroy();
+            }
           },
           {
             id: 'espiral',
@@ -3363,7 +5549,8 @@
         function renderMenuGrid() {
           const availableCount = GAMES.filter((g) => g.status === 'available').length;
           const lockedCount = GAMES.length - availableCount;
-          menuSummary.innerHTML = `<span><strong>${availableCount}</strong> disponible</span><span aria-hidden="true">·</span><span><strong>${lockedCount}</strong> próximamente</span>`;
+          const availWord = availableCount === 1 ? 'disponible' : 'disponibles';
+          menuSummary.innerHTML = `<span><strong>${availableCount}</strong> ${availWord}</span><span aria-hidden="true">·</span><span><strong>${lockedCount}</strong> próximamente</span>`;
 
           const visible = GAMES.filter((g) => currentFilter === 'all' || g.status === currentFilter);
 

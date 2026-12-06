@@ -4,7 +4,8 @@ Colección ligera de mini-juegos en un único archivo HTML (`index.html`), const
 
 ## Juegos incluidos
 - **Frontera** (disponible): conquista de territorio en cuadrícula 80×80 con 6 bots, capturas por *flood fill*, minimapa, partículas, sonidos sintetizados con Web Audio API y récord guardado en `localStorage`.
-- **Rebote, Espiral, Pulso, Órbita y Mosaico**: tarjetas bloqueadas (*Próximamente*) listas para activar.
+- **Brecha** (disponible): puertas y hordas en 10 niveles con jefe final, puertas mejorables con balas (azules, rojas y doradas), monedas y mejoras permanentes en `localStorage`.
+- **Espiral, Pulso, Órbita y Mosaico**: tarjetas bloqueadas (*Próximamente*) listas para activar.
 
 ## Despliegue en GitHub y Netlify
 
