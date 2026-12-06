@@ -7,6 +7,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # index.html no usa dependencias ni bundler: evitamos npm install en Netlify para desplegar al instante
+  NPM_FLAGS = "--version"
 
 [[redirects]]
   from = "/*"
