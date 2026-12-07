@@ -1,19 +1,13 @@
-# Configuración de despliegue estático para Netlify.
-# Funciona tanto si subes todo el repositorio como si subes solo index.html + netlify.toml.
+# Configuración de despliegue estático para Netlify (arquitectura multipágina con recursos compartidos).
 
 [build]
-  command = "mkdir -p dist && cp index.html dist/index.html"
+  command = "rm -rf dist && mkdir -p dist && cp index.html dist/ && cp -r shared juegos dist/"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
-  # index.html no usa dependencias ni bundler: evitamos npm install en Netlify para desplegar al instante
+  # No requiere dependencias ni bundler: evitamos npm install en Netlify para desplegar al instante
   NPM_FLAGS = "--version"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
 
 [[headers]]
   for = "/*"
@@ -23,6 +17,11 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
 [[headers]]
-  for = "/index.html"
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/juegos/*.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"

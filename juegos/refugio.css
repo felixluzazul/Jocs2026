@@ -1,0 +1,807 @@
+/* =====================================================================
+   4G. JUEGO 7: REFUGIO (Idle arcade de supervivencia invernal cenital)
+   ===================================================================== */
+.refugio-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #dce7f3;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.refugio-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.refugio-canvas:active {
+  cursor: grabbing;
+}
+
+.refugio-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.refugio-hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.refugio-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.22);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  pointer-events: auto;
+}
+
+.refugio-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.refugio-metric strong {
+  color: var(--ink-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.refugio-metric.is-coins strong {
+  color: #b45309;
+}
+
+.refugio-metric.is-pop strong {
+  color: #1d4ed8;
+}
+
+.refugio-metric.is-pop.is-cap strong {
+  color: #dc2626;
+}
+
+.refugio-metric.is-temp strong {
+  color: #0369a1;
+}
+
+.refugio-heat-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.refugio-heat-track {
+  width: 70px;
+  height: 8px;
+  border-radius: 4px;
+  background: #dbe4ef;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.refugio-heat-fill {
+  height: 100%;
+  width: 80%;
+  background: #f97316;
+  border-radius: 3px;
+  transition: width 0.14s linear, background-color 0.2s ease;
+}
+
+.refugio-heat-fill.is-warn {
+  background: #d97706;
+}
+
+.refugio-heat-fill.is-danger {
+  background: #dc2626;
+}
+
+.refugio-heat-val {
+  font-weight: 800;
+  color: #c2410c;
+  min-width: 32px;
+}
+
+.refugio-heat-val.is-danger {
+  color: #dc2626;
+}
+
+.refugio-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.45);
+  white-space: nowrap;
+}
+
+.refugio-action-btn:hover {
+  background: #1e293b;
+}
+
+.refugio-action-btn.is-secondary {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  border-color: var(--border-strong);
+}
+
+.refugio-action-btn.is-alert {
+  background: #b45309;
+  border-color: #92400e;
+}
+
+.refugio-minimap-wrap {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.refugio-minimap {
+  width: 142px;
+  height: 142px;
+  border-radius: 10px;
+  border: 2px solid rgba(15, 23, 42, 0.25);
+  background: #cbd5e1;
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  display: block;
+}
+
+.refugio-minimap-cap {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  pointer-events: none;
+}
+
+.refugio-toast {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fef3c7;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #f59e0b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 8;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.refugio-toast.is-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.refugio-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.74);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  max-width: calc(100vw - 178px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.refugio-hint.is-hidden {
+  display: none;
+}
+
+.refugio-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  text-align: left;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.refugio-legend-item {
+  padding: 8px 10px;
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.refugio-legend-item strong {
+  display: block;
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+
+/* Panel de gestión del pueblo */
+.refugio-panel-modal {
+  max-width: 560px;
+  width: 94vw;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 16px;
+}
+
+.refugio-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.refugio-panel-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.refugio-panel-sub {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.refugio-hub-select {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+}
+
+.refugio-hub-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.refugio-hub-btn.is-active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.refugio-hub-btn.is-cold {
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.refugio-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin: 8px 0 10px;
+}
+
+.refugio-tab {
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.refugio-tab.is-active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.refugio-panel-body {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.refugio-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.refugio-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.refugio-card {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: #f8fafc;
+  font-size: 0.75rem;
+}
+
+.refugio-card.is-warn {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.refugio-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.refugio-card-title {
+  font-weight: 800;
+  color: #0f172a;
+  font-size: 0.8rem;
+}
+
+.refugio-card-meta {
+  font-size: 0.7rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.refugio-cost {
+  font-size: 0.69rem;
+  color: #64748b;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.refugio-btn-sm {
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid #0f172a;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.refugio-btn-sm:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.refugio-btn-sm.is-ghost {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.refugio-btn-sm.is-accent {
+  background: #059669;
+  border-color: #047857;
+}
+
+.refugio-btn-sm.is-amber {
+  background: #d97706;
+  border-color: #b45309;
+}
+
+.refugio-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.refugio-stepper button {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.refugio-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.refugio-stepper span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.76rem;
+  color: #0f172a;
+}
+
+.refugio-stock-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  font-size: 0.71rem;
+}
+
+.refugio-stock-chip strong {
+  font-size: 0.78rem;
+  color: #0f172a;
+}
+
+.refugio-stock-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 5px;
+}
+
+.refugio-banner-pick {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #065f46;
+  color: #ffffff;
+  font-size: 0.77rem;
+  font-weight: 700;
+  z-index: 8;
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.4);
+  pointer-events: auto;
+}
+
+.refugio-banner-pick.is-show {
+  display: inline-flex;
+}
+
+/* Barra compacta de inventario siempre visible bajo el HUD */
+.refugio-inv-bar {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.25);
+  font-size: 0.69rem;
+  color: #334155;
+  z-index: 5;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.refugio-inv-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.refugio-inv-bar.is-hidden {
+  display: none;
+}
+
+.refugio-inv-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.refugio-inv-item strong {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.refugio-inv-item.is-low {
+  color: #b91c1c;
+}
+
+.refugio-inv-item.is-low strong {
+  color: #dc2626;
+}
+
+.refugio-inv-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Tira fija de stock dentro del modal Pueblo (visible en las 5 pestañas) */
+.refugio-panel-stock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.67rem;
+  color: #334155;
+  flex-shrink: 0;
+}
+
+.refugio-panel-stock span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.refugio-panel-stock strong {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.refugio-panel-stock span.is-low strong {
+  color: #dc2626;
+}
+
+/* Chips de coste tienes/necesitas */
+.refugio-cost-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+
+.refugio-cost-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.refugio-cost-chip.is-ok {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+}
+
+.refugio-cost-chip.is-short {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.28);
+}
+
+.refugio-cost-chip.is-work {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+
+.refugio-cost-chip.is-lock {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.refugio-cost-chip.is-haul {
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid rgba(13, 148, 136, 0.3);
+}
+
+/* Barra de progreso de obra por horas */
+.refugio-build-wrap {
+  margin-top: 6px;
+}
+
+.refugio-build-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  margin-bottom: 3px;
+}
+
+.refugio-build-label.is-nofunds {
+  color: #dc2626;
+}
+
+.refugio-build-label.is-daydone {
+  color: #0f766e;
+}
+
+.refugio-build-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 4px;
+  background: #dbe4ef;
+  overflow: hidden;
+}
+
+.refugio-build-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 4px;
+  transition: width 0.16s linear;
+}
+
+.refugio-build-fill.is-nofunds {
+  background: #dc2626;
+}
+
+.refugio-build-fill.is-daydone {
+  background: #0d9488;
+}
+
+/* Selector de horas extra */
+.refugio-ot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #eff6ff;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  font-size: 0.69rem;
+  color: #1e3a8a;
+}
+
+.refugio-ot-btn {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.refugio-ot-btn.is-on {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.refugio-recipe {
+  font-size: 0.66rem;
+  color: #0369a1;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.refugio-toast {
+  top: 84px;
+}
+
+.refugio-banner-pick {
+  top: 84px;
+}
+
+@media (max-width: 720px) {
+  .refugio-hud {
+    top: 7px;
+    left: 7px;
+    right: 7px;
+    gap: 5px;
+  }
+  .refugio-bar {
+    padding: 5px 8px;
+    gap: 4px 8px;
+    font-size: 0.69rem;
+  }
+  .refugio-inv-bar {
+    top: 48px;
+    padding: 2px 7px;
+    gap: 6px;
+    font-size: 0.63rem;
+  }
+  .refugio-toast,
+  .refugio-banner-pick {
+    top: 74px;
+  }
+  .refugio-metric strong {
+    font-size: 0.78rem;
+  }
+  .refugio-heat-track {
+    width: 44px;
+    height: 7px;
+  }
+  .refugio-minimap {
+    width: 112px;
+    height: 112px;
+  }
+  .refugio-hint {
+    font-size: 0.66rem;
+    max-width: calc(100vw - 138px);
+  }
+  .refugio-tabs {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 0.66rem;
+  }
+  .refugio-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

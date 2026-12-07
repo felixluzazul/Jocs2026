@@ -1,0 +1,482 @@
+/* =====================================================================
+   4B. ESTILOS ESPECÍFICOS DE BRECHA (PUERTAS Y HORDAS)
+   ===================================================================== */
+.brecha-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #d7e1ec;
+}
+
+.brecha-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.brecha-progress-card {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 190px;
+  max-width: 280px;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.16);
+}
+
+.brecha-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.brecha-progress-tag {
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.brecha-progress-tag.is-boss {
+  color: var(--danger);
+}
+
+.brecha-progress-tag.is-bonus {
+  color: #b45309;
+}
+
+.brecha-speed-badge {
+  display: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #e0f2fe;
+  color: #0369a1;
+  margin-left: 4px;
+}
+
+.brecha-speed-badge.is-show {
+  display: inline-block;
+}
+
+.brecha-speed-badge.is-slow {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.brecha-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.brecha-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 120ms linear, background-color 180ms ease;
+}
+
+.brecha-progress-fill.is-boss {
+  background: var(--danger);
+}
+
+.brecha-progress-fill.is-bonus {
+  background: #f59e0b;
+}
+
+.brecha-counters {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.16);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.brecha-counter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.brecha-counter-label {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.brecha-coin-val {
+  color: #b45309;
+}
+
+.brecha-modal {
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.level-stepper {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.level-stepper-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.level-stepper-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.level-stepper-info {
+  text-align: center;
+  line-height: 1.25;
+}
+
+.level-stepper-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.level-stepper-sub {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.shop-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+
+.shop-title {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.shop-coins {
+  font-weight: 700;
+  color: #b45309;
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.shop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.shop-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.shop-meta {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.shop-buy-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 120ms var(--ease-out), opacity 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.shop-buy-btn:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.shop-buy-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.shop-buy-btn:disabled {
+  background: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.brecha-tactics {
+  margin-top: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  text-align: left;
+}
+
+.brecha-tactics > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+
+.brecha-tactics > summary::-webkit-details-marker {
+  display: none;
+}
+
+.brecha-tactics-summary-meta {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.brecha-tactics-body {
+  padding: 2px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.brecha-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.brecha-preset-btn {
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.brecha-preset-btn.is-active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.brecha-tactics-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.brecha-tactics-seg-front { background: #2563eb; }
+.brecha-tactics-seg-near { background: #059669; }
+.brecha-tactics-seg-strong { background: #7c3aed; }
+
+.brecha-slider-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.brecha-slider-row input[type="range"] {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.brecha-slider-row.is-near input[type="range"] { accent-color: #059669; }
+.brecha-slider-row.is-strong input[type="range"] { accent-color: #7c3aed; }
+.brecha-slider-row.is-fan input[type="range"] { accent-color: #0f172a; }
+
+.brecha-slider-val {
+  text-align: right;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.brecha-bonus-banner {
+  display: none;
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.brecha-bonus-banner.is-show {
+  display: block;
+}
+
+.btn-bonus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: #d97706;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border: 1px solid #b45309;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.btn-bonus:hover {
+  background: #b45309;
+}
+
+.btn-bonus:active {
+  transform: scale(0.97);
+}
+
+.brecha-speed-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 6;
+}
+
+.brecha-speed-controls.is-hidden {
+  display: none;
+}
+
+.brecha-speed-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.22);
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.brecha-speed-btn.is-active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .brecha-progress-card {
+    min-width: 112px;
+    padding: 6px 10px;
+  }
+  .brecha-counters {
+    padding: 0 9px;
+    gap: 7px;
+    font-size: 0.78rem;
+  }
+  .brecha-counter-label {
+    display: none;
+  }
+  .brecha-presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .brecha-speed-controls {
+    right: 8px;
+    bottom: 36px;
+  }
+  .brecha-speed-btn {
+    width: 36px;
+    height: 36px;
+  }
+}

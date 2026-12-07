@@ -1,0 +1,280 @@
+/* =====================================================================
+   4F. JUEGO 6: MOSAICO (Duelo geométrico por turnos 12x12)
+   ===================================================================== */
+.mosaico-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  background: #eef2f7;
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.mosaico-layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.mosaico-board-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mosaico-scoreboard {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.mosaico-player-box {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid transparent;
+  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+}
+
+.mosaico-player-box.is-bot {
+  text-align: right;
+}
+
+.mosaico-player-box.is-turn-p {
+  background: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+.mosaico-player-box.is-turn-b {
+  background: rgba(8, 145, 178, 0.08);
+  border-color: rgba(8, 145, 178, 0.45);
+}
+
+.mosaico-pname {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.mosaico-pscore {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.mosaico-pbox-p .mosaico-pname { color: #6d28d9; }
+.mosaico-pbox-b .mosaico-pname { color: #0e7490; }
+
+.mosaico-turn-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mosaico-canvas-card {
+  width: 100%;
+  max-width: min(520px, 92vw);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.mosaico-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.mosaico-feedback {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  min-height: 1.25em;
+  text-align: center;
+}
+
+.mosaico-feedback.is-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.mosaico-side {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mosaico-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.mosaico-diff-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.mosaico-diff-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.mosaico-diff-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.mosaico-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mosaico-actions .btn-secondary {
+  padding: 9px 10px;
+  font-size: 0.8rem;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.mosaico-actions .btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mosaico-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mosaico-piece-btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 54px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-muted);
+  border: 1.5px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.13s var(--ease-out), border-color 0.13s var(--ease-out), background-color 0.13s var(--ease-out);
+}
+
+.mosaico-piece-btn:hover:not(:disabled) {
+  border-color: #7c3aed;
+  transform: translateY(-1px);
+}
+
+.mosaico-piece-btn.is-selected {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+}
+
+.mosaico-piece-btn.is-unplayable:not(:disabled) {
+  opacity: 0.45;
+}
+
+.mosaico-piece-btn:disabled {
+  opacity: 0.18;
+  cursor: default;
+}
+
+.mosaico-piece-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mosaico-piece-sz {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.mosaico-rules-note {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+@media (max-width: 860px) {
+  .mosaico-layout {
+    grid-template-columns: 1fr;
+    padding: 10px 12px 24px;
+    gap: 12px;
+  }
+  .mosaico-tray {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mosaico-piece-btn {
+    min-height: 44px;
+    padding: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mosaico-tray {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .pulso-board {
+    gap: 7px;
+  }
+  .pulso-board-wrap {
+    padding: 10px;
+  }
+}

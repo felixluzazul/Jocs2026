@@ -1,6 +1,6 @@
 {
   "name": "Trazo Arcade",
-  "description": "Colección ligera de 7 mini-juegos en un único archivo HTML: Frontera, Brecha, Brasa, Pulso, Órbita, Mosaico y Refugio.",
+  "description": "Colección ligera de 5 mini-juegos en HTML, CSS y JS puro: Frontera, Brecha, Pulso, Mosaico y Refugio.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Refugio — Trazo Arcade</title>
+    <meta name="description" content="Supervivencia invernal cenital con economía circular, sedes, escuela y expansión." />
+    <meta property="og:title" content="Refugio — Trazo Arcade" />
+    <meta property="og:description" content="Supervivencia invernal cenital con economía circular, sedes, escuela y expansión." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='3' width='32' height='29' rx='7' fill='%231D4ED8'/%3E%3Crect width='32' height='28' rx='7' fill='%232563EB'/%3E%3Crect x='17' y='14' width='10' height='10' rx='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../shared/common.css" />
+    <link rel="stylesheet" href="./refugio.css" />
+  </head>
+  <body>
+    <div id="game-screen" class="screen is-active" role="main" aria-label="Refugio — Trazo Arcade">
+      <div id="game-mount"></div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="../shared/common.js"></script>
+    <script src="./refugio.js"></script>
+    <script>
+      mountStandaloneGame(createRefugioGame, "../index.html");
+    </script>
+  </body>
+</html>

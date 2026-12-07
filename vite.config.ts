@@ -25,6 +25,14 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Copy shared/ and juegos/ classic multi-page assets into dist/
+          for (const folder of ['shared', 'juegos']) {
+            const srcFolder = path.resolve(__dirname, folder);
+            const distFolder = path.resolve(distDir, folder);
+            if (fs.existsSync(distDir) && fs.existsSync(srcFolder)) {
+              fs.cpSync(srcFolder, distFolder, {recursive: true, force: true});
+            }
+          }
         },
       },
     ],
