@@ -729,6 +729,10 @@ a.game-card {
   align-items: center;
   justify-content: center;
   padding: 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   background: rgba(15, 23, 42, 0.24);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -754,6 +758,13 @@ a.game-card {
 .game-modal {
   width: 100%;
   max-width: 410px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  margin: auto;
   background: var(--bg-glass-strong);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
@@ -981,8 +992,24 @@ a.game-card {
     display: none;
   }
 
+  .game-modal-backdrop {
+    padding: 10px;
+  }
+
   .game-modal {
-    padding: 20px;
+    padding: 14px 14px;
+  }
+
+  .pulso-modal-actions {
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .pulso-modal-actions .btn-primary,
+  .pulso-modal-actions .btn-secondary {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
   }
 
   .game-modal-backdrop.is-light {

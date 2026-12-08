@@ -3400,6 +3400,10 @@ function createBrechaGame() {
             <button type="button" class="btn-bonus" data-action="bonus" data-ui="btnReadyBonus" style="display:none">Ronda Bonus ★</button>
             <button type="button" class="btn-primary" data-action="start" data-ui="btnStart">Jugar nivel 1</button>
           </div>
+          <div class="modal-actions" style="margin-top:8px">
+            <button type="button" class="btn-secondary" data-action="resetProgress" data-ui="btnResetProgress">Empezar de cero</button>
+            <button type="button" class="btn-secondary" data-action="menu">Volver al menú</button>
+          </div>
         </div>
       </div>
 
@@ -3488,6 +3492,7 @@ function createBrechaGame() {
       btnReadyBonus: rootEl.querySelector('[data-ui="btnReadyBonus"]'),
       btnEndBonus: rootEl.querySelector('[data-ui="btnEndBonus"]'),
       btnStart: rootEl.querySelector('[data-ui="btnStart"]'),
+      btnResetProgress: rootEl.querySelector('[data-ui="btnResetProgress"]'),
       readyShop: rootEl.querySelector('[data-ui="readyShop"]'),
       endShop: rootEl.querySelector('[data-ui="endShop"]'),
       endKicker: rootEl.querySelector('[data-end="kicker"]'),
@@ -3516,22 +3521,75 @@ function createBrechaGame() {
     };
     rootEl.addEventListener('input', bound.input);
 
+    const clearResetConfirm = () => {
+      bound.resetConfirmArmed = false;
+      if (bound.resetConfirmTimer) {
+        clearTimeout(bound.resetConfirmTimer);
+        bound.resetConfirmTimer = null;
+      }
+      if (ui.btnResetProgress) {
+        ui.btnResetProgress.textContent = 'Empezar de cero';
+        ui.btnResetProgress.classList.remove('is-confirm-danger');
+      }
+    };
+    bound.clearResetConfirm = clearResetConfirm;
+
+    const hasSavedProgress = () => {
+      const pb = save.pendingBonus;
+      const hasPending = Boolean(pb && (pb.squad > 0 || pb.rate > 0 || pb.power > 0 || pb.weapon));
+      return (
+        save.unlockedLevel > 1 ||
+        save.bestLevelCleared > 0 ||
+        save.coins > 0 ||
+        save.upgDamage > 0 ||
+        save.upgRate > 0 ||
+        save.upgSquad > 0 ||
+        Boolean(save.bonusReady) ||
+        hasPending
+      );
+    };
+
     // Clics de UI
     bound.click = (ev) => {
       const presetBtn = ev.target.closest('[data-preset]');
       if (presetBtn) {
+        clearResetConfirm();
         applyTacticPreset(presetBtn.dataset.preset);
         return;
       }
       const buyBtn = ev.target.closest('[data-buy]');
       if (buyBtn && !buyBtn.disabled) {
+        clearResetConfirm();
         buyUpgrade(buyBtn.dataset.buy);
         return;
       }
       const btn = ev.target.closest('[data-action]');
       if (!btn || btn.disabled) return;
       const act = btn.dataset.action;
-      if (act === 'menu') {
+      if (act !== 'resetProgress') clearResetConfirm();
+      if (act === 'resetProgress') {
+        apiRef.audio.play('click');
+        if (!hasSavedProgress()) {
+          selectedLevelIdx = 0;
+          setupLevel(0, 'PLAYING');
+          return;
+        }
+        if (!bound.resetConfirmArmed) {
+          bound.resetConfirmArmed = true;
+          if (ui.btnResetProgress) {
+            ui.btnResetProgress.textContent = '¿Confirmar reinicio?';
+            ui.btnResetProgress.classList.add('is-confirm-danger');
+          }
+          bound.resetConfirmTimer = setTimeout(clearResetConfirm, 3500);
+          return;
+        }
+        clearResetConfirm();
+        Storage.remove(SAVE_KEY);
+        save = loadSave();
+        selectedLevelIdx = 0;
+        syncTacticsDom();
+        setupLevel(0, 'READY');
+      } else if (act === 'menu') {
         apiRef.audio.play('click');
         apiRef.goToMenu();
       } else if (act === 'sound') {
@@ -3720,6 +3778,7 @@ function createBrechaGame() {
     keys.down = false;
     touchSpeed = 0;
     dragActive = false;
+    if (bound.clearResetConfirm) bound.clearResetConfirm();
 
     if (unsubMute) {
       unsubMute();

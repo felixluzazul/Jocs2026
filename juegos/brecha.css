@@ -134,8 +134,18 @@
 
 .brecha-modal {
   max-width: 440px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+.btn-secondary.is-confirm-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #fef2f2;
 }
 
 .level-stepper {
