@@ -110,8 +110,43 @@
   color: #b45309;
 }
 
+.refugio-metric.is-hp {
+  color: #059669;
+  font-weight: 700;
+}
+
+.refugio-metric.is-hp strong {
+  color: #047857;
+}
+
+.refugio-metric.is-hp.is-cold strong {
+  color: #0284c7;
+}
+
+.refugio-metric.is-hp.is-warn,
+.refugio-metric.is-hp.is-warn strong {
+  color: #d97706;
+}
+
+.refugio-metric.is-hp.is-danger,
+.refugio-metric.is-hp.is-danger strong {
+  color: #dc2626;
+}
+
 .refugio-metric.is-temp strong {
   color: #0369a1;
+}
+
+.refugio-metric.is-temp.is-extreme {
+  display: inline-flex !important;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #e0f2fe;
+  border: 1px solid #38bdf8;
+}
+
+.refugio-metric.is-temp.is-extreme strong {
+  color: #b91c1c;
 }
 
 .refugio-heat-wrap {
