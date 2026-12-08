@@ -23,17 +23,34 @@
   cursor: grabbing;
 }
 
-.refugio-hud {
+.refugio-chrome {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  inset: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.refugio-hud {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   pointer-events: none;
-  z-index: 6;
+  flex-shrink: 0;
+}
+
+.refugio-subhud {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
 }
 
 .refugio-hud-group {
@@ -83,6 +100,14 @@
 
 .refugio-metric.is-pop.is-cap strong {
   color: #dc2626;
+}
+
+.refugio-metric.is-free strong {
+  color: #0f766e;
+}
+
+.refugio-metric.is-free.is-zero strong {
+  color: #b45309;
 }
 
 .refugio-metric.is-temp strong {
@@ -197,10 +222,6 @@
 }
 
 .refugio-toast {
-  position: absolute;
-  top: 66px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-8px);
   padding: 6px 14px;
   border-radius: 8px;
   background: #0f172a;
@@ -209,18 +230,21 @@
   font-weight: 700;
   border: 1px solid #f59e0b;
   opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 8;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
   white-space: nowrap;
-  max-width: 92vw;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 .refugio-toast.is-show {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  visibility: visible;
+  transform: translateY(0);
 }
 
 .refugio-hint {
@@ -278,6 +302,10 @@
   font-size: 0.84rem;
   color: var(--ink-secondary);
   line-height: 1.42;
+}
+
+.refugio-root .game-modal-backdrop {
+  background: rgba(15, 23, 42, 0.4);
 }
 
 /* Panel de gestión del pueblo */
@@ -523,10 +551,6 @@
 }
 
 .refugio-banner-pick {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  transform: translateX(-50%);
   display: none;
   align-items: center;
   gap: 8px;
@@ -536,37 +560,34 @@
   color: #ffffff;
   font-size: 0.77rem;
   font-weight: 700;
-  z-index: 8;
+  max-width: 100%;
   box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.4);
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .refugio-banner-pick.is-show {
   display: inline-flex;
 }
 
-/* Barra compacta de inventario siempre visible bajo el HUD */
+/* Barra compacta de inventario: horizontal bajo el HUD en ancho; lateral en pantallas estrechas */
 .refugio-inv-bar {
-  position: absolute;
-  top: 54px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100vw - 20px);
+  max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
   padding: 3px 10px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--border-subtle);
   box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.25);
   font-size: 0.69rem;
   color: #334155;
-  z-index: 5;
   pointer-events: auto;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .refugio-inv-bar::-webkit-scrollbar {
@@ -578,6 +599,12 @@
 }
 
 .refugio-inv-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.refugio-inv-label {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -770,35 +797,72 @@
   margin-top: 2px;
 }
 
-.refugio-toast {
-  top: 84px;
-}
-
-.refugio-banner-pick {
-  top: 84px;
+@media (max-width: 860px) {
+  .refugio-chrome {
+    inset: 8px;
+    gap: 6px;
+  }
+  .refugio-bar .hide-mobile,
+  .refugio-action-btn .hide-mobile {
+    display: none;
+  }
+  .refugio-bar {
+    padding: 5px 9px;
+    gap: 4px 9px;
+    font-size: 0.72rem;
+  }
+  .refugio-subhud {
+    padding-left: 94px;
+  }
+  .refugio-inv-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 86px;
+    max-height: calc(100% - 34px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 6px 7px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    border-color: var(--border-strong);
+    box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.28);
+    font-size: 0.66rem;
+  }
+  .refugio-inv-item {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 1px 0;
+  }
+  .refugio-toast {
+    white-space: normal;
+    text-align: center;
+    font-size: 0.72rem;
+    padding: 5px 10px;
+  }
+  .refugio-banner-pick {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.72rem;
+    padding: 6px 9px;
+  }
 }
 
 @media (max-width: 720px) {
+  .refugio-chrome {
+    inset: 7px;
+    gap: 5px;
+  }
   .refugio-hud {
-    top: 7px;
-    left: 7px;
-    right: 7px;
     gap: 5px;
   }
   .refugio-bar {
     padding: 5px 8px;
     gap: 4px 8px;
     font-size: 0.69rem;
-  }
-  .refugio-inv-bar {
-    top: 48px;
-    padding: 2px 7px;
-    gap: 6px;
-    font-size: 0.63rem;
-  }
-  .refugio-toast,
-  .refugio-banner-pick {
-    top: 74px;
   }
   .refugio-metric strong {
     font-size: 0.78rem;
@@ -807,13 +871,19 @@
     width: 44px;
     height: 7px;
   }
+  .refugio-minimap-wrap {
+    right: 8px;
+    bottom: 8px;
+  }
   .refugio-minimap {
     width: 112px;
     height: 112px;
   }
   .refugio-hint {
+    left: 8px;
+    bottom: 8px;
     font-size: 0.66rem;
-    max-width: calc(100vw - 138px);
+    max-width: calc(100vw - 134px);
   }
   .refugio-tabs {
     grid-template-columns: repeat(3, 1fr);
@@ -821,6 +891,10 @@
   }
   .refugio-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .refugio-panel-modal {
+    padding: 12px;
+    width: 96vw;
   }
   .refugio-intro-modal {
     padding: 13px 12px;
@@ -846,5 +920,55 @@
   .refugio-legend-item strong {
     font-size: 0.7rem;
     margin-bottom: 1px;
+  }
+}
+
+@media (max-width: 600px) {
+  .refugio-chrome {
+    inset: 6px;
+    gap: 5px;
+  }
+  .refugio-hud {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .refugio-hud-group.is-left {
+    order: 1;
+  }
+  .refugio-hud-group.is-right {
+    order: 2;
+  }
+  .refugio-hud .hud-btn {
+    min-height: 34px;
+    padding: 0 9px;
+  }
+  .refugio-hud .hud-btn.icon-only {
+    width: 34px;
+    padding: 0;
+  }
+  .refugio-action-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+  .refugio-bar {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-around;
+    padding: 4px 8px;
+    gap: 3px 7px;
+    font-size: 0.68rem;
+  }
+  .refugio-heat-track {
+    width: 36px;
+  }
+  .refugio-subhud {
+    padding-left: 86px;
+  }
+  .refugio-inv-bar {
+    width: 80px;
+    max-height: calc(100% - 30px);
+    padding: 5px 6px;
+    font-size: 0.63rem;
   }
 }

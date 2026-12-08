@@ -19,6 +19,8 @@ function createBrechaGame() {
   const BARRIER_MIN_LEVEL = 41; // Bloqueos físicos a partir de >40
   const BONUS_EVERY = 3; // Pantalla bonus cada 3 niveles superados
   const LASER_SPS_THRESHOLD = 60; // Láseres continuos al superar 60 disp./s
+  const GATE_BLAST_X = 62; // Alcance lateral de la onda al cruzar una puerta
+  const GATE_BLAST_Y = 128; // Alcance frontal/trasero de la onda al cruzar una puerta
 
   // Armas equipables para los líderes (1/10 del batallón, últimos en morir)
   const WEAPON_KEYS = ['shotgun', 'sniper', 'cannon', 'laser'];
@@ -324,6 +326,7 @@ function createBrechaGame() {
   let bossBiteTimer = 0;
   const particles = [];
   const floats = [];
+  const gateWaves = [];
 
   // Estadísticas de la ronda
   let runStats = {
@@ -1018,6 +1021,7 @@ function createBrechaGame() {
     enemies = [];
     particles.length = 0;
     floats.length = 0;
+    gateWaves.length = 0;
     events = buildLevelEvents(levelCfg, runSeed);
     levelCfg.eventCount = events.length;
     boss = null;
@@ -1080,6 +1084,7 @@ function createBrechaGame() {
     enemies = [];
     particles.length = 0;
     floats.length = 0;
+    gateWaves.length = 0;
     events = built.list;
     boss = null;
     shakeTime = 0;
@@ -1269,7 +1274,58 @@ function createBrechaGame() {
     }
   }
 
-  function applyGate(g) {
+  function getGateBlastColor(g) {
+    if (g.kind === 'add' || g.kind === 'mul') return '#2563EB';
+    if (g.kind === 'rate') return '#D97706';
+    if (g.kind === 'power') return '#7C3AED';
+    if (g.kind === 'weapon') return (WEAPON_DEFS[g.weaponId] || WEAPON_DEFS.shotgun).color;
+    return '#DC2626';
+  }
+
+  function clearEnemiesNearGate(g, nowMs) {
+    if (enemies.length === 0) return 0;
+    let killed = 0;
+    const gx0 = g.x;
+    const gx1 = g.x + g.w;
+    const gy0 = g.y;
+    const gy1 = g.y + g.h;
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      const clx = Math.max(gx0, Math.min(gx1, e.x));
+      const cly = Math.max(gy0, Math.min(gy1, e.y));
+      const dx = Math.max(0, Math.abs(e.x - clx) - e.r);
+      const dy = Math.max(0, Math.abs(e.y - cly) - e.r);
+      const nx = dx / GATE_BLAST_X;
+      const ny = dy / GATE_BLAST_Y;
+      if (nx * nx + ny * ny <= 1) {
+        if (damageEnemyAt(i, e.hp + 1, nowMs)) killed++;
+      }
+    }
+
+    if (killed > 0) {
+      const col = getGateBlastColor(g);
+      const cx = g.x + g.w / 2;
+      const cy = g.y + g.h / 2;
+      gateWaves.push({
+        x: g.x,
+        y: g.y,
+        w: g.w,
+        h: g.h,
+        padX: GATE_BLAST_X,
+        padY: GATE_BLAST_Y,
+        color: col,
+        life: 0,
+        maxLife: REDUCED_MOTION ? 0.18 : 0.34
+      });
+      spawnParticles(cx, cy, col, Math.min(20, 8 + killed * 2), 205, 5.2);
+      addShake(Math.min(6, 2.4 + killed * 0.35), 0.14);
+      spawnFloat(cx, Math.max(48, squadY - 76), `💥 ${killed} elimin.`, col, 15);
+    }
+    return killed;
+  }
+
+  function applyGate(g, nowMs = performance.now()) {
     if (g.triggered || g.disabled) return;
     g.triggered = true;
 
@@ -1371,7 +1427,11 @@ function createBrechaGame() {
     if (squadCount > runStats.maxSquad) runStats.maxSquad = squadCount;
     if (squadCount <= 0) {
       finishRun(false);
+      return;
     }
+
+    // Onda expansiva al cruzar la puerta: elimina enemigos cercanos
+    clearEnemiesNearGate(g, nowMs);
   }
 
   // Selección de modo por acumulador de cuotas (mantiene el % real exacto con 1-7 chorros)
@@ -1868,6 +1928,11 @@ function createBrechaGame() {
       f.y -= 44 * dt;
       if (f.life >= f.maxLife) floats.splice(i, 1);
     }
+    for (let i = gateWaves.length - 1; i >= 0; i--) {
+      const w = gateWaves[i];
+      w.life += dt;
+      if (w.life >= w.maxLife) gateWaves.splice(i, 1);
+    }
 
     if (phase !== 'PLAYING' && phase !== 'BOSS' && phase !== 'BONUS') {
       activeBeams.length = 0;
@@ -2006,7 +2071,7 @@ function createBrechaGame() {
       if (isBonusMode) {
         // En Bonus puedes recoger cualquier mini-puerta que toques
         for (let i = 0; i < crossedCandidates.length; i++) {
-          applyGate(crossedCandidates[i]);
+          applyGate(crossedCandidates[i], nowMs);
         }
       } else {
         // En nivel normal, elegir la más cercana al centro (y applyGate deshabilita su pareja por pairId)
@@ -2018,7 +2083,7 @@ function createBrechaGame() {
             if (d < bestD) { bestD = d; chosen = crossedCandidates[i]; }
           }
         }
-        applyGate(chosen);
+        applyGate(chosen, nowMs);
         if (phase === 'DEFEAT') return;
       }
     }
@@ -2865,6 +2930,32 @@ function createBrechaGame() {
       ctx.strokeText(String(squadCount), squadX, labelY);
       ctx.fillStyle = '#0F172A';
       ctx.fillText(String(squadCount), squadX, labelY);
+    }
+
+    // 7b. Ondas expansivas al cruzar puertas
+    for (let i = 0; i < gateWaves.length; i++) {
+      const w = gateWaves[i];
+      const t = Math.min(1, w.life / w.maxLife);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const px = w.padX * ease;
+      const py = w.padY * ease;
+      const rx = Math.max(0, w.x - px);
+      const rx2 = Math.min(ROAD_W, w.x + w.w + px);
+      const ry = w.y - py;
+      const rw = Math.max(1, rx2 - rx);
+      const rh = w.h + py * 2;
+      const alpha = Math.max(0, 1 - t);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.22;
+      ctx.fillStyle = w.color;
+      drawRoundedRect(ctx, rx, ry, rw, rh, 14 + ease * 26);
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.strokeStyle = w.color;
+      ctx.lineWidth = Math.max(1.5, 5.5 * (1 - t * 0.7));
+      drawRoundedRect(ctx, rx, ry, rw, rh, 14 + ease * 26);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 8. Partículas

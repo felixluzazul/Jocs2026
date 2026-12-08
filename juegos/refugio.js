@@ -4890,10 +4890,12 @@ function createRefugioGame() {
       }
     }
 
-    // Tira fija de inventario visible en las 5 pestañas del modal
+    // Tira fija de inventario visible en las pestañas del modal
     if (ui.panelStock) {
       const stripKeys = ['wood', 'coal', 'food', 'pelt', 'iron', 'tools', 'steel', 'clothes', 'leisure', 'imports'];
+      const freeCol = freePpl > 0 ? '#0f766e' : '#b45309';
       ui.panelStock.innerHTML = `<span style="color:#b45309;"><strong>${Math.floor(coins)}🪙</strong></span>` +
+        `<span style="color:${freeCol};">Lib. <strong>${freePpl}</strong></span>` +
         stripKeys.map((k) => {
           const info = RES_INFO[k];
           const qty = Math.floor(hub.stock[k] || 0);
@@ -5355,8 +5357,14 @@ function createRefugioGame() {
     const totPop = getTotalPop();
     const totCap = hubs.reduce((a, h) => a + getHubMaxPop(h), 0);
     const totMax = hubs.reduce((a, h) => a + getHubMaxPossiblePop(h), 0);
+    const nearFree = getHubFreeCount(near.id);
+    const totFree = people.reduce((a, p) => a + (!p.hqId ? 1 : 0), 0);
     if (ui.popVal) ui.popVal.textContent = `${totPop}/${totCap}`;
     if (ui.popWrap) ui.popWrap.classList.toggle('is-cap', totPop >= totMax);
+    if (ui.freeVal) {
+      ui.freeVal.textContent = hubs.length > 1 && nearFree !== totFree ? `${nearFree}/${totFree}` : String(nearFree);
+    }
+    if (ui.freeWrap) ui.freeWrap.classList.toggle('is-zero', nearFree === 0);
     if (ui.dayVal) ui.dayVal.textContent = `D${day} · ${String(Math.floor(dayTime)).padStart(2, '0')}h`;
     if (ui.tempVal) ui.tempVal.textContent = `${getHubTempC(near)}°C`;
     if (ui.hubsVal) ui.hubsVal.textContent = String(hubs.length);
@@ -5376,7 +5384,7 @@ function createRefugioGame() {
         const info = RES_INFO[k];
         const qty = Math.floor(near.stock[k] || 0);
         const low = (k === 'food' && qty <= nearPop) || ((k === 'wood' || k === 'coal') && (near.stock.coal || 0) < 2 && (near.stock.wood || 0) < 8);
-        return `<span class="refugio-inv-item${low ? ' is-low' : ''}"><i class="refugio-inv-dot" style="background:${info.color}"></i>${info.short} <strong>${qty}</strong></span>`;
+        return `<span class="refugio-inv-item${low ? ' is-low' : ''}"><span class="refugio-inv-label"><i class="refugio-inv-dot" style="background:${info.color}"></i>${info.short}</span><strong>${qty}</strong></span>`;
       }).join('');
     }
   }
@@ -5505,44 +5513,49 @@ function createRefugioGame() {
     rootEl.innerHTML = `
       <canvas class="refugio-canvas" aria-label="Mapa de Refugio"></canvas>
 
-      <header class="refugio-hud">
-        <div class="refugio-hud-group">
-          <button type="button" class="hud-btn" data-action="menu" aria-label="Volver al menú">
-            ${ICONS.back}
-            <span class="hide-mobile">Menú</span>
-          </button>
-          <button type="button" class="refugio-action-btn" data-action="open-panel" data-el="panelBtn" aria-label="Gestionar pueblo">
-            Pueblo <span class="hide-mobile">(E)</span>
-          </button>
-        </div>
-
-        <div class="refugio-bar tabular">
-          <div class="refugio-heat-wrap" aria-label="Calor del núcleo">
-            <span>🔥</span>
-            <span class="refugio-heat-track"><span class="refugio-heat-fill" data-el="heatFill"></span></span>
-            <span class="refugio-heat-val" data-el="heatVal">88%</span>
+      <div class="refugio-chrome">
+        <header class="refugio-hud">
+          <div class="refugio-hud-group is-left">
+            <button type="button" class="hud-btn" data-action="menu" aria-label="Volver al menú">
+              ${ICONS.back}
+              <span class="hide-mobile">Menú</span>
+            </button>
+            <button type="button" class="refugio-action-btn" data-action="open-panel" data-el="panelBtn" aria-label="Gestionar pueblo">
+              Pueblo <span class="hide-mobile">(E)</span>
+            </button>
           </div>
-          <span class="refugio-metric is-coins"><strong data-el="coinsVal">95🪙</strong></span>
-          <span class="refugio-metric is-pop" data-el="popWrap">Hab. <strong data-el="popVal">4/10</strong></span>
-          <span class="refugio-metric">Bolsa <strong data-el="bagVal">0/8</strong></span>
-          <span class="refugio-metric hide-mobile"><strong data-el="dayVal">D1 · 02h</strong></span>
-          <span class="refugio-metric is-temp hide-mobile"><strong data-el="tempVal">-14°C</strong></span>
-          <span class="refugio-metric hide-mobile">Núcl. <strong data-el="hubsVal">1</strong></span>
+
+          <div class="refugio-bar tabular">
+            <div class="refugio-heat-wrap" aria-label="Calor del núcleo">
+              <span>🔥</span>
+              <span class="refugio-heat-track"><span class="refugio-heat-fill" data-el="heatFill"></span></span>
+              <span class="refugio-heat-val" data-el="heatVal">88%</span>
+            </div>
+            <span class="refugio-metric is-coins"><strong data-el="coinsVal">95🪙</strong></span>
+            <span class="refugio-metric is-pop" data-el="popWrap">Hab. <strong data-el="popVal">4/10</strong></span>
+            <span class="refugio-metric is-free" data-el="freeWrap" aria-label="Trabajadores libres" title="Trabajadores libres en el núcleo cercano">Lib. <strong data-el="freeVal">4</strong></span>
+            <span class="refugio-metric">Bolsa <strong data-el="bagVal">0/8</strong></span>
+            <span class="refugio-metric hide-mobile"><strong data-el="dayVal">D1 · 02h</strong></span>
+            <span class="refugio-metric is-temp hide-mobile"><strong data-el="tempVal">-14°C</strong></span>
+            <span class="refugio-metric hide-mobile">Núcl. <strong data-el="hubsVal">1</strong></span>
+          </div>
+
+          <div class="refugio-hud-group is-right">
+            <button type="button" class="hud-btn icon-only" data-action="pause" aria-label="Pausar">${ICONS.pause}</button>
+            <button type="button" class="hud-btn icon-only" data-action="sound" aria-label="Silenciar sonido"></button>
+          </div>
+        </header>
+
+        <div class="refugio-subhud">
+          <div class="refugio-inv-bar tabular is-hidden" data-el="invBar" aria-label="Inventario del almacén cercano"></div>
+
+          <div class="refugio-banner-pick" data-el="pickBanner">
+            <span>Toca un solar verde en el mapa o minimapa</span>
+            <button type="button" class="refugio-btn-sm is-ghost" data-action="cancel-pick">Cancelar</button>
+          </div>
+
+          <div class="refugio-toast" data-el="toast" role="status" aria-live="polite"></div>
         </div>
-
-        <div class="refugio-hud-group">
-          <button type="button" class="hud-btn icon-only" data-action="pause" aria-label="Pausar">${ICONS.pause}</button>
-          <button type="button" class="hud-btn icon-only" data-action="sound" aria-label="Silenciar sonido"></button>
-        </div>
-      </header>
-
-      <div class="refugio-inv-bar tabular is-hidden" data-el="invBar" aria-label="Inventario del almacén cercano"></div>
-
-      <div class="refugio-toast" data-el="toast" role="status" aria-live="polite"></div>
-
-      <div class="refugio-banner-pick" data-el="pickBanner">
-        <span>Toca un solar verde en el mapa o minimapa</span>
-        <button type="button" class="refugio-btn-sm is-ghost" data-action="cancel-pick">Cancelar</button>
       </div>
 
       <div class="refugio-minimap-wrap">
@@ -5641,6 +5654,8 @@ function createRefugioGame() {
       coinsVal: q('coinsVal'),
       popVal: q('popVal'),
       popWrap: q('popWrap'),
+      freeVal: q('freeVal'),
+      freeWrap: q('freeWrap'),
       bagVal: q('bagVal'),
       dayVal: q('dayVal'),
       tempVal: q('tempVal'),
