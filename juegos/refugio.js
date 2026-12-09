@@ -244,6 +244,30 @@ function createRefugioGame() {
     range: [null, { label: 'Almacén R490', cost: { wood: 18, tools: 2 }, r: 490 }, { label: 'Almacén R620', cost: { wood: 26, steel: 2, tools: 3 }, r: 620 }]
   };
 
+  const PRIO_KEYS = ['balanced', 'survival', 'trade', 'build'];
+  const PRIO_PRESETS = {
+    balanced: {
+      label: 'Equilibrada',
+      reserve: 1,
+      order: ['wood_hq', 'mine_hq', 'fish_hq', 'ranch_hq', 'tailor_hq', 'export_hq', 'smithy_hq', 'tavern_hq', 'chapel_hq', 'school_hq', 'scout_hq']
+    },
+    survival: {
+      label: 'Supervivencia',
+      reserve: 0,
+      order: ['fish_hq', 'ranch_hq', 'wood_hq', 'mine_hq', 'tailor_hq', 'chapel_hq', 'export_hq', 'smithy_hq', 'tavern_hq', 'school_hq', 'scout_hq']
+    },
+    trade: {
+      label: 'Comercio/Oro',
+      reserve: 1,
+      order: ['export_hq', 'mine_hq', 'ranch_hq', 'fish_hq', 'wood_hq', 'smithy_hq', 'tailor_hq', 'tavern_hq', 'chapel_hq', 'school_hq', 'scout_hq']
+    },
+    build: {
+      label: 'Obras/Reparto',
+      reserve: 2,
+      order: ['wood_hq', 'mine_hq', 'fish_hq', 'ranch_hq', 'export_hq', 'tailor_hq', 'smithy_hq', 'tavern_hq', 'chapel_hq', 'school_hq', 'scout_hq']
+    }
+  };
+
   const BIOME_DEFS = {
     valley: { name: 'Valle del Horno', bg: '#E3ECF5', accent: '#CBD5E1', primary: 'wood', hqLabel: 'Núcleo' },
     forest: { name: 'Bosque Boreal',   bg: '#DCE9E4', accent: '#94B8A8', primary: 'wood', hqLabel: 'Tala' },
@@ -709,7 +733,8 @@ function createRefugioGame() {
     x: 0, y: 40, vx: 0, vy: 0, angle: 0, bob: 0, stopTime: 0,
     stack: [], dropCd: 0, buildCd: 0, swayX: 0, swayY: 0,
     sledX: -24, sledY: 40, hammerFxCd: 0, lockToastCd: 0,
-    hp: 100, maxHp: 100, coldWarnCd: 0, dmgFxCd: 0, rescuedCd: 0, inCamp: true
+    hp: 100, maxHp: 100, coldWarnCd: 0, dmgFxCd: 0, rescuedCd: 0, inCamp: true,
+    gatherQueue: [], gatherState: null
   };
 
   const keys = { up: false, down: false, left: false, right: false };
@@ -736,6 +761,13 @@ function createRefugioGame() {
   }
   function getDogCount() {
     return getMobilityTierInfo().dogs || 0;
+  }
+  function hasMaxSledAndDogs() {
+    return bagLvl >= PLAYER_UPGS.bag.length - 1 && bootsLvl >= PLAYER_UPGS.boots.length - 1;
+  }
+  function clearAutoGather() {
+    player.gatherQueue = [];
+    player.gatherState = null;
   }
   function getWarehouseRadius() {
     return WAREHOUSE_RADII[rangeLvl] || 380;
@@ -830,15 +862,16 @@ function createRefugioGame() {
       season
     };
   }
-  function getBaseTempC() {
+  function getBaseTempC(targetDay = day, includeGust = true) {
     // Temperatura cíclica anual polar (no desciende indefinidamente): verano ~−6°C, deshielo ~−20°C, otoño ~−26°C, invierno ~−42..−47°C (−55°C con ventisca)
-    const season = getSeasonInfo(day);
+    const d = Math.max(1, Math.floor(Number(targetDay) || 1));
+    const season = getSeasonInfo(d);
     const dYear = season.dayInYear;
     const annualWave = Math.cos(((dYear - 8) / YEAR_DAYS) * TWO_PI) * 9.5; // +9.5 en Verano corto (d8) · -9.5 en Invierno (d20)
-    const multiYearWave = Math.sin((day / (YEAR_DAYS * 2.5)) * TWO_PI) * 2.5; // ligera oscilación cíclica entre inviernos
-    const startGrace = day <= 6 ? ((7 - day) * 1.3) : 0; // arranque algo templado los primeros días
+    const multiYearWave = Math.sin((d / (YEAR_DAYS * 2.5)) * TWO_PI) * 2.5; // ligera oscilación cíclica entre inviernos
+    const startGrace = d <= 6 ? ((7 - d) * 1.3) : 0; // arranque algo templado los primeros días
     const coldSnap = (season.id === 'winter' && dYear >= 18 && dYear <= 22) ? -2 : 0;
-    const gustDrop = gustActive > 0 ? 11 : 0;
+    const gustDrop = includeGust && gustActive > 0 ? 11 : 0;
     return Math.min(-2, Math.round(-24 + annualWave + multiYearWave + season.tempDelta + coldSnap + startGrace - gustDrop));
   }
   function getHubTempC(hub) {
@@ -851,6 +884,13 @@ function createRefugioGame() {
   }
   function isOutdoorGatherBlocked(tempC) {
     return gustActive > 0 || tempC < EXTREME_COLD_C;
+  }
+  function isSeasonalHqClosed(hub, hqId) {
+    if (!hub || (hqId !== 'fish_hq' && hqId !== 'ranch_hq')) return false;
+    const baseT = getBaseTempC(day, false) - hub.ring * 7;
+    const s = getSeasonInfo(day);
+    const peakWinter = s.id === 'winter' && s.dayInYear >= 17 && s.dayInYear <= 23;
+    return hqId === 'fish_hq' ? (baseT <= -40 || peakWinter) : (baseT <= -38 || peakWinter);
   }
   function getHqWeatherClosedReason(hub, hqId) {
     if (!hub) return '';
@@ -869,6 +909,45 @@ function createRefugioGame() {
       if (tempC < EXTREME_COLD_C) return `Frío extremo (${tempC}°C)`;
     }
     return '';
+  }
+  function getWeatherForecast(hub = null) {
+    const ringOff = hub ? hub.ring * 7 : 0;
+    const d1Base = getBaseTempC(day + 1, false) - ringOff;
+    const d2Base = getBaseTempC(day + 2, false) - ringOff;
+    const s1 = getSeasonInfo(day + 1);
+    const s2 = getSeasonInfo(day + 2);
+    const gustDays = gustActive > 0 ? 0 : gustTimer / DAY_SEC;
+    const isPeak = (s, t) => t <= -38 || (s.id === 'winter' && s.dayInYear >= 17 && s.dayInYear <= 23);
+    const nowPeak = isPeak(getSeasonInfo(day), getBaseTempC(day, false) - ringOff);
+    const d1Peak = isPeak(s1, d1Base);
+    const d2Peak = isPeak(s2, d2Base);
+
+    let level = 'ok';
+    let shortText = `Prev. ${d1Base}°/${d2Base}°`;
+    if (gustActive > 0) {
+      level = 'storm';
+      shortText = `🌬 Vent. ${Math.ceil(gustActive)}s`;
+    } else if (gustDays <= 1.0) {
+      level = 'storm';
+      shortText = `⚠ Vent. <1d`;
+    } else if (gustDays <= 2.0) {
+      level = 'storm';
+      shortText = `🌬 Vent. ~${Math.max(1, Math.ceil(gustDays))}d`;
+    } else if (!nowPeak && (d1Peak || d2Peak)) {
+      level = 'frost';
+      shortText = d1Peak ? `❄ Helada +1d (${d1Base}°)` : `❄ Helada +2d (${d2Base}°)`;
+    } else if (nowPeak && (!d1Peak || !d2Peak)) {
+      shortText = !d1Peak ? `☀ Deshielo +1d` : `☀ Deshielo +2d`;
+    }
+
+    const stormNote = gustActive > 0
+      ? `Ventisca en curso (${Math.ceil(gustActive)}s)`
+      : `Próx. ventisca en ~${Math.max(1, Math.ceil(gustDays))}d (${Math.ceil(gustTimer)}s)`;
+    const closeNote = d1Peak
+      ? 'Mañana cierre por hielo en Pesca/Ganadería.'
+      : (d2Peak ? 'En 2d cierre por hielo en Pesca/Ganadería.' : 'Pesca y Ganadería abiertas los próximos 2 días.');
+    const detail = `D+1 (${s1.name}): ${d1Base}°C · D+2 (${s2.name}): ${d2Base}°C · ${stormNote}. ${closeNote}`;
+    return { level, shortText, d1Base, d2Base, gustDays, d1Peak, d2Peak, detail };
   }
   function getPlayerColdResistSpec() {
     const bag = getCargoTierInfo();
@@ -932,6 +1011,7 @@ function createRefugioGame() {
     }
     player.vx = 0;
     player.vy = 0;
+    clearAutoGather();
     player.hp = 45;
     player.rescuedCd = 0.75;
     player.inCamp = bestHub ? (!bestHub.frozen && bestHub.heat > 5) : false;
@@ -1178,6 +1258,7 @@ function createRefugioGame() {
       lastOtDay: -1,
       carrying: null,
       homeFuelCarry: null,
+      tempFromHq: null,
       x: 0, y: 0, tx: 0, ty: 0,
       phaseState: 'idle', // work | build | study | overtime | shop | sleep | idle
       bob: Math.random() * TWO_PI
@@ -1249,6 +1330,8 @@ function createRefugioGame() {
       frozen: false,
       shelterCap: isMain ? 10 : 6,
       allowOvertime: true,
+      autoReassign: true,
+      prioPreset: 'balanced',
       stock,
       houses,
       hqs,
@@ -1390,6 +1473,7 @@ function createRefugioGame() {
     }
     if (!cand) return false;
     cand.hqId = hqId;
+    cand.tempFromHq = null;
     apiRef && apiRef.audio.play('click');
     return true;
   }
@@ -1405,8 +1489,97 @@ function createRefugioGame() {
     }
     if (!cand) return false;
     cand.hqId = null;
+    cand.tempFromHq = null;
     apiRef && apiRef.audio.play('click');
     return true;
+  }
+
+  function runSeasonalAndAutoReassign(hub, priorityHqId = null) {
+    if (!hub || hub.autoReassign === false) return 0;
+    let moved = 0;
+    const preset = PRIO_PRESETS[hub.prioPreset] || PRIO_PRESETS.balanced;
+    const hubPpl = getHubPeople(hub.id);
+
+    // 1. Restaurar trabajadores desplazados por helada en cuanto vuelva a abrir Pesca/Ganadería
+    for (let i = 0; i < hubPpl.length; i++) {
+      const p = hubPpl[i];
+      if (!p.tempFromHq) continue;
+      const origHq = hub.hqs[p.tempFromHq];
+      if (!origHq || origHq.level <= 0) {
+        p.tempFromHq = null;
+        continue;
+      }
+      if (!isSeasonalHqClosed(hub, p.tempFromHq)) {
+        const cap = HQ_WORKER_CAPS[origHq.level] || 0;
+        const curCnt = getHubWorkersAt(hub.id, p.tempFromHq);
+        if (curCnt >= cap) {
+          // Liberar al de menor XP temporal que ocupó el puesto mientras tanto
+          let dropCand = null;
+          for (let j = 0; j < hubPpl.length; j++) {
+            const q = hubPpl[j];
+            if (q !== p && q.hqId === p.tempFromHq && (!dropCand || q.deliveries < dropCand.deliveries)) dropCand = q;
+          }
+          if (dropCand) dropCand.hqId = null;
+        }
+        if (getHubWorkersAt(hub.id, p.tempFromHq) < cap) {
+          p.hqId = p.tempFromHq;
+          p.tempFromHq = null;
+          moved++;
+        }
+      }
+    }
+
+    // 2. Desplazar temporalmente a trabajadores de Pesca/Ganadería cerradas por hielo hacia tala/mina/reparto (1º cubrir 1 plaza por sede)
+    const tempTargets = ['wood_hq', 'mine_hq', 'export_hq', 'smithy_hq', 'tailor_hq', 'chapel_hq', 'tavern_hq'];
+    for (let i = 0; i < hubPpl.length; i++) {
+      const p = hubPpl[i];
+      if (!p.hqId || !isSeasonalHqClosed(hub, p.hqId)) continue;
+      p.tempFromHq = p.hqId;
+      let nextHq = null;
+      for (let tier = 1; tier <= 3 && !nextHq; tier++) {
+        for (let ti = 0; ti < tempTargets.length; ti++) {
+          const tid = tempTargets[ti];
+          const tq = hub.hqs[tid];
+          if (!tq || tq.level <= 0 || isSeasonalHqClosed(hub, tid)) continue;
+          const cap = Math.min(tier, HQ_WORKER_CAPS[tq.level] || 0);
+          if (getHubWorkersAt(hub.id, tid) < cap) {
+            nextHq = tid;
+            break;
+          }
+        }
+      }
+      p.hqId = nextHq; // null si no hay plaza en sede: pasa a reparto/obra temporal conservando tempFromHq
+      moved++;
+    }
+
+    // 3. Relevo automático por prioridad al quedar vacantes (cubrir 1º un puesto por sede, luego 2º y 3º)
+    const activeSites = findActiveBuildSites(hub, true);
+    const minFree = activeSites.length > 0 ? Math.max(1, preset.reserve) : preset.reserve;
+    const freePool = () => hubPpl.filter((pp) => !pp.hqId && !pp.tempFromHq).sort((a, b) => b.deliveries - a.deliveries);
+    const tryFillHq = (hqId, allowBelowReserve = false, maxTarget = 3) => {
+      const hq = hub.hqs[hqId];
+      if (!hq || hq.level <= 0 || isSeasonalHqClosed(hub, hqId)) return false;
+      const cap = Math.min(maxTarget, HQ_WORKER_CAPS[hq.level] || 0);
+      if (getHubWorkersAt(hub.id, hqId) >= cap) return false;
+      const pool = freePool();
+      const totalFree = hubPpl.filter((pp) => !pp.hqId).length;
+      if (!pool.length || (!allowBelowReserve && totalFree <= minFree) || totalFree <= 0) return false;
+      pool[0].hqId = hqId;
+      pool[0].tempFromHq = null;
+      moved++;
+      return true;
+    };
+
+    if (priorityHqId && !isSeasonalHqClosed(hub, priorityHqId)) {
+      const isCrit = ['wood_hq', 'mine_hq', 'fish_hq', 'ranch_hq', 'export_hq'].includes(priorityHqId);
+      tryFillHq(priorityHqId, isCrit && minFree <= 1, 3);
+    }
+    for (let tier = 1; tier <= 3; tier++) {
+      for (let i = 0; i < preset.order.length; i++) {
+        tryFillHq(preset.order[i], false, tier);
+      }
+    }
+    return moved;
   }
 
   function completeHqBuild(hub, def, hq) {
@@ -3099,7 +3272,13 @@ function createRefugioGame() {
         if (isNearCam(hub.cx - 125, hub.cy - 55)) {
           spawnFloat(hub.cx - 125, hub.cy - 68, `🧳 ${SAVINGS_GOAL}🪙 · retiro`, '#0369A1', 12);
         }
+        runSeasonalAndAutoReassign(hub, departed.hqId);
       }
+    }
+
+    // Relevo estacional (cierres de Pesca/Ganadería por helada) y asignación automática según prioridad
+    for (let i = 0; i < hubs.length; i++) {
+      runSeasonalAndAutoReassign(hubs[i], null);
     }
 
     // Récords
@@ -3161,6 +3340,8 @@ function createRefugioGame() {
           id: h.id, name: h.name, gx: h.gx, gy: h.gy, isMain: h.isMain,
           heat: Number(h.heat.toFixed(1)), frozen: h.frozen, shelterCap: h.shelterCap,
           allowOvertime: h.allowOvertime !== false,
+          autoReassign: h.autoReassign !== false,
+          prioPreset: h.prioPreset || 'balanced',
           stock: h.stock,
           houses: h.houses.map((x) => ({
             level: x.level, paid: x.paid,
@@ -3183,6 +3364,7 @@ function createRefugioGame() {
         })),
         people: people.map((p) => ({
           hubId: p.hubId, shift: p.shift, hqId: p.hqId, houseIdx: p.houseIdx,
+          tempFromHq: p.tempFromHq || null,
           deliveries: Number((p.deliveries || 0).toFixed(2)),
           savings: Number((p.savings || 0).toFixed(2)),
           pocket: Number((p.pocket || 0).toFixed(2)),
@@ -3264,6 +3446,8 @@ function createRefugioGame() {
         h.heat = Math.max(0, Math.min(100, Number(hd.heat) || 60));
         h.frozen = Boolean(hd.frozen);
         h.allowOvertime = hd.allowOvertime !== false;
+        h.autoReassign = hd.autoReassign !== false;
+        h.prioPreset = hd.prioPreset && PRIO_PRESETS[hd.prioPreset] ? hd.prioPreset : 'balanced';
         h.immigProg = Number(hd.immigProg) || 0;
         h.immigArrived = Math.max(0, Number(hd.immArr) || 0);
         h.departedTotal = Math.max(0, Number(hd.depTot) || 0);
@@ -3393,6 +3577,7 @@ function createRefugioGame() {
           } else {
             per.hqId = null;
           }
+          per.tempFromHq = pd.tempFromHq && hubs[hId].hqs[pd.tempFromHq] ? pd.tempFromHq : null;
           per.houseIdx = typeof pd.houseIdx === 'number' && pd.houseIdx >= -1 && pd.houseIdx < 3 ? pd.houseIdx : -1;
           per.clothesDays = Number(pd.clothesDays) || 1;
           per.moral = Number(pd.moral) || 75;
@@ -3512,6 +3697,7 @@ function createRefugioGame() {
     player.dmgFxCd = 0;
     player.rescuedCd = 0;
     player.inCamp = true;
+    clearAutoGather();
     camX = player.x;
     camY = player.y;
   }
@@ -3577,8 +3763,10 @@ function createRefugioGame() {
     if (player.dmgFxCd > 0) player.dmgFxCd = Math.max(0, player.dmgFxCd - dt);
     if (player.lockToastCd > 0) player.lockToastCd = Math.max(0, player.lockToastCd - dt);
 
+    const cap = getBagCap();
     let ix = 0;
     let iy = 0;
+    let manualControl = false;
     if (player.rescuedCd <= 0) {
       if (keys.left) ix -= 1;
       if (keys.right) ix += 1;
@@ -3588,10 +3776,90 @@ function createRefugioGame() {
         ix = joy.dx;
         iy = joy.dy;
       }
+      if (Math.hypot(ix, iy) > 0.05) {
+        manualControl = true;
+        if (player.gatherQueue.length > 0) clearAutoGather();
+      } else if (player.gatherQueue.length > 0 && hasMaxSledAndDogs()) {
+        if (!player.gatherState) {
+          player.gatherState = Object.assign({ phase: player.stack.length >= cap ? 'returning' : 'to_sector', waitSec: 0 }, player.gatherQueue[0]);
+        }
+        const gs = player.gatherState;
+        const tSec = sectors.get(skey(gs.gx, gs.gy));
+        const curT = getAmbientTempAt(player.x, player.y);
+        const curBlocked = isPlayerGatherBlocked(curT);
+        if (!tSec || !tSec.explored || (gs.phase === 'to_sector' && (curBlocked || player.hp < 35))) {
+          if (player.stack.length > 0) {
+            gs.phase = 'returning';
+          } else {
+            clearAutoGather();
+            if (curBlocked || player.hp < 35) showToast('❄ Clima extremo o frío: trineo automático cancelado');
+          }
+        }
+        if (player.gatherState && player.gatherState.phase === 'to_sector') {
+          if (player.stack.length >= cap) {
+            gs.phase = 'returning';
+          } else {
+            let bestNode = null;
+            let bestNd = Infinity;
+            for (let ni = 0; ni < tSec.nodes.length; ni++) {
+              const nd = tSec.nodes[ni];
+              if (!nd.ready) continue;
+              const d = Math.hypot(nd.x - player.x, nd.y - player.y);
+              if (d < bestNd) { bestNd = d; bestNode = nd; }
+            }
+            if (bestNode) {
+              gs.waitSec = 0;
+              const dxN = bestNode.x - player.x;
+              const dyN = bestNode.y - player.y;
+              const dN = Math.hypot(dxN, dyN);
+              if (dN > 8) { ix = dxN / dN; iy = dyN / dN; }
+            } else {
+              gs.waitSec = (gs.waitSec || 0) + dt;
+              if (player.stack.length > 0 && gs.waitSec >= 1.2) {
+                gs.phase = 'returning';
+              } else if (gs.waitSec >= 6.0) {
+                player.gatherQueue.shift();
+                player.gatherState = player.gatherQueue.length ? Object.assign({ phase: 'to_sector', waitSec: 0 }, player.gatherQueue[0]) : null;
+              } else {
+                const dxC = tSec.cx - player.x;
+                const dyC = tSec.cy - player.y;
+                const dC = Math.hypot(dxC, dyC);
+                if (dC > 34) { ix = dxC / dC; iy = dyC / dC; }
+              }
+            }
+          }
+        }
+        if (player.gatherState && player.gatherState.phase === 'returning') {
+          const retHub = getNearestHub(player.x, player.y).hub || hubs[0];
+          if (retHub) {
+            const needFuelDrop = retHub.heat < 45 && player.stack.some((rk) => rk === 'coal' || rk === 'wood');
+            const tx = needFuelDrop ? retHub.cx : (retHub.cx + 115);
+            const ty = needFuelDrop ? (retHub.cy - 70) : (retHub.cy - 55);
+            const dxW = tx - player.x;
+            const dyW = ty - player.y;
+            const dW = Math.hypot(dxW, dyW);
+            if (dW > 22) {
+              ix = dxW / dW;
+              iy = dyW / dW;
+            } else {
+              ix = 0;
+              iy = 0;
+              if (player.stack.length === 0) {
+                player.gatherQueue.shift();
+                if (player.gatherQueue.length > 0) {
+                  player.gatherState = Object.assign({ phase: 'to_sector', waitSec: 0 }, player.gatherQueue[0]);
+                } else {
+                  player.gatherState = null;
+                  spawnFloat(player.x, player.y - 30, '🛷 Vueltas completadas', '#059669', 11.5);
+                }
+              }
+            }
+          }
+        }
+      }
     }
     const ilen = Math.hypot(ix, iy);
     if (ilen > 1) { ix /= ilen; iy /= ilen; }
-    const cap = getBagCap();
     const loadRatio = player.stack.length / Math.max(1, cap);
     const sp = getPlayerSpeed() * (1 - getWeightSlowdown() * loadRatio);
     player.vx = ix * sp;
@@ -3609,6 +3877,7 @@ function createRefugioGame() {
     } else {
       player.stopTime = 0;
     }
+    if (manualControl && player.stopTime > 0) { /* noop */ }
     const canStartUnload = (player.stopTime || 0) >= 0.14;
     player.swayX += (-player.vx * 0.015 - player.swayX) * Math.min(1, dt * 8);
     player.swayY += (-player.vy * 0.015 - player.swayY) * Math.min(1, dt * 8);
@@ -4551,6 +4820,7 @@ function createRefugioGame() {
     player.y = h.cy + 34;
     player.sledX = player.x - 24;
     player.sledY = player.y;
+    clearAutoGather();
     camX = player.x;
     camY = player.y;
     panelHubId = h.id;
@@ -5864,6 +6134,45 @@ function createRefugioGame() {
     // Habitantes (máx. 32 dibujados)
     drawPeople();
 
+    // Ruta y cola de vueltas automáticas (Trineo II + Perros III)
+    if (player.gatherQueue.length > 0 && hasMaxSledAndDogs()) {
+      const gs = player.gatherState || player.gatherQueue[0];
+      const retHub = getNearestHub(player.x, player.y).hub || hubs[0];
+      const destX = gs.phase === 'returning' && retHub ? retHub.cx + 115 : gs.wx;
+      const destY = gs.phase === 'returning' && retHub ? retHub.cy - 55 : gs.wy;
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y);
+      ctx.lineTo(destX, destY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const qCounts = new Map();
+      for (let qi = 0; qi < player.gatherQueue.length; qi++) {
+        const it = player.gatherQueue[qi];
+        const k = skey(it.gx, it.gy);
+        const prev = qCounts.get(k);
+        if (prev) prev.cnt++;
+        else qCounts.set(k, { wx: it.wx, wy: it.wy, cnt: 1 });
+      }
+      qCounts.forEach((m) => {
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
+        ctx.beginPath();
+        ctx.arc(m.wx, m.wy, 16, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🛷×${m.cnt}`, m.wx, m.wy - 21);
+      });
+      ctx.restore();
+    }
+
     // Jugador
     drawPlayer();
 
@@ -6059,17 +6368,66 @@ function createRefugioGame() {
       miniCtx.stroke();
     }
 
-    // Núcleos
+    // Núcleos + alertas visuales (núcleo frío, casas sin combustible, muelles/depósitos llenos)
     for (let i = 0; i < hubs.length; i++) {
       const h = hubs[i];
       const hx = toMx(h.cx);
       const hy = toMy(h.cy);
-      miniCtx.fillStyle = h.frozen || h.heat < 25 ? '#DC2626' : '#F97316';
+      const alerts = getHubMinimapAlerts(h);
       const s = Math.max(5, cell * 0.34);
+
+      if (alerts.coldHub) {
+        const pulse = 0.55 + Math.sin(elapsed * 7) * 0.45;
+        miniCtx.strokeStyle = `rgba(220, 38, 38, ${pulse.toFixed(2)})`;
+        miniCtx.lineWidth = 2;
+        miniCtx.beginPath();
+        miniCtx.arc(hx, hy, s * 0.9, 0, TWO_PI);
+        miniCtx.stroke();
+      }
+
+      miniCtx.fillStyle = alerts.coldHub ? '#DC2626' : '#F97316';
       miniCtx.fillRect(hx - s * 0.5, hy - s * 0.5, s, s);
       miniCtx.strokeStyle = '#FFFFFF';
       miniCtx.lineWidth = 1.2;
       miniCtx.strokeRect(hx - s * 0.5, hy - s * 0.5, s, s);
+
+      if (alerts.fullOutBuf > 0) {
+        miniCtx.fillStyle = '#F59E0B';
+        miniCtx.beginPath();
+        miniCtx.arc(hx + s * 0.55, hy - s * 0.55, 2.5, 0, TWO_PI);
+        miniCtx.fill();
+        miniCtx.strokeStyle = '#0F172A';
+        miniCtx.lineWidth = 0.7;
+        miniCtx.stroke();
+      }
+      if (alerts.coldHouses > 0) {
+        miniCtx.fillStyle = '#38BDF8';
+        miniCtx.beginPath();
+        miniCtx.arc(hx - s * 0.55, hy + s * 0.55, 2.5, 0, TWO_PI);
+        miniCtx.fill();
+        miniCtx.strokeStyle = '#0F172A';
+        miniCtx.lineWidth = 0.7;
+        miniCtx.stroke();
+      }
+    }
+
+    // Ruta automática en minimapa
+    if (player.gatherQueue.length > 0 && hasMaxSledAndDogs()) {
+      const gs = player.gatherState || player.gatherQueue[0];
+      miniCtx.save();
+      miniCtx.setLineDash([3, 2]);
+      miniCtx.strokeStyle = '#0284C7';
+      miniCtx.lineWidth = 1.6;
+      miniCtx.beginPath();
+      miniCtx.moveTo(toMx(player.x), toMy(player.y));
+      miniCtx.lineTo(toMx(gs.wx), toMy(gs.wy));
+      miniCtx.stroke();
+      miniCtx.setLineDash([]);
+      miniCtx.fillStyle = '#0284C7';
+      miniCtx.beginPath();
+      miniCtx.arc(toMx(gs.wx), toMy(gs.wy), 2.7, 0, TWO_PI);
+      miniCtx.fill();
+      miniCtx.restore();
     }
 
     // Grupos de expansión
@@ -6090,6 +6448,22 @@ function createRefugioGame() {
     miniCtx.beginPath();
     miniCtx.arc(toMx(player.x), toMy(player.y), 2.1, 0, TWO_PI);
     miniCtx.fill();
+  }
+
+  function getHubMinimapAlerts(h) {
+    if (!h) return { coldHub: false, coldHouses: 0, fullOutBuf: 0 };
+    const coldHub = Boolean(h.frozen || h.heat < 35);
+    let coldHouses = 0;
+    for (let i = 0; i < h.houses.length; i++) {
+      if (h.houses[i].level > 0 && h.houses[i].cold) coldHouses++;
+    }
+    let fullOutBuf = 0;
+    for (let i = 0; i < HQ_DEFS.length; i++) {
+      const q = h.hqs[HQ_DEFS[i].id];
+      if (!q || q.level <= 0) continue;
+      if (sumBuf(q.outBuf) >= HQ_OUT_CAP_BASE * q.level * 0.85) fullOutBuf++;
+    }
+    return { coldHub, coldHouses, fullOutBuf };
   }
 
   function handleMinimapClick(clientX, clientY) {
@@ -6223,6 +6597,7 @@ function createRefugioGame() {
         const cr = getHqWeatherClosedReason(hub, d.id);
         if (cr) closedHqs.push(`${d.short} (${cr})`);
       }
+      const fc = getWeatherForecast(hub);
       html += `
         <div class="refugio-card">
           <div class="refugio-card-row">
@@ -6231,6 +6606,7 @@ function createRefugioGame() {
               <div class="refugio-card-meta">Horno auto (0 trabajo): <strong>${Math.round(hub.heat)}%</strong>${hub.frozen ? ' (CONGELADO)' : ''} · Quema ${(hub.stock.coal || 0) > (hub.stock.wood || 0) ? 'carbón' : 'madera'} · Libres: <strong>${freePpl}</strong> · Muelles sede: <strong>${pendingOut}</strong></div>
               <div class="refugio-card-meta" style="color:#1d4ed8;">📚 Escuela Nv.${schLvl}${chEff.lvl > 0 ? ` · <span style="color:#6D28D9;">⛪ ${chEff.label} Nv.${chEff.lvl} (−${Math.round(chEff.growthSlow * 100)}% ahorro/marcha)</span>` : ''}</div>
               <div class="refugio-card-meta" style="color:${season.color};">${season.icon} <strong>${season.name}</strong> (d.${season.dayInYear}/${YEAR_DAYS}, quedan ${season.daysLeft}d) · Atractivo: <strong>${hubAtt.total}/100</strong> (${season.immigMult > 0 ? `+${Math.round(hubAtt.dailyGain * 100)}%/d emigr.` : `pasos cerrados, abre en ${season.daysUntilThaw}d`})</div>
+              <div class="refugio-card-meta" style="color:${fc.level === 'storm' ? '#b45309' : '#0369a1'};">🌤 Previsión 2d: ${fc.detail}</div>
               <div class="refugio-card-meta">🧳 Bolsa media: <strong>${avgSavings}/${SAVINGS_GOAL}🪙</strong> · Estancia media: <strong>${formatDaysCompact(avgStayYears)} años</strong>${nearLeave > 0 ? ` · <strong style="color:#b45309;">${nearLeave} próximo${nearLeave > 1 ? 's' : ''} a retirarse</strong>` : ''}${stats.departed > 0 ? ` · Retirados: ${stats.departed}` : ''}</div>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
@@ -6305,6 +6681,7 @@ function createRefugioGame() {
             <div>📦 Red almacenes: <strong>R${getWarehouseRadius()}px (enlace ${getWarehouseRadius() * 2}px)</strong></div>
           </div>
           <div class="refugio-card-meta" style="margin-top:6px;">Para descargar o aportar materiales en sedes, casas o almacén debes <strong>detenerte encima</strong> (no descarga en movimiento).</div>
+          <div class="refugio-card-meta" style="margin-top:4px;color:${hasMaxSledAndDogs() ? '#047857' : '#0369A1'};"><strong>🛷 Recolección automática (${hasMaxSledAndDogs() ? 'DESBLOQUEADA' : 'Trineo II + Perros III'}):</strong> ${hasMaxSledAndDogs() ? `Pulsa sobre cualquier territorio explorado en el mapa para enviar al tiro automáticamente; cada pulsación añade 1 vuelta (cola actual: ${player.gatherQueue.length}).` : 'Al mejorar al máximo Trineo II y Perros III, podrás pulsar sobre un sector para que recoja y descargue tantas vueltas como pulsaciones.'}</div>
         </div>
 
         <div class="refugio-card">
@@ -6450,7 +6827,20 @@ function createRefugioGame() {
       `;
     } else if (panelTab === 'hqs') {
       const schLvl = getHubSchoolLevel(hub);
+      const autoOn = hub.autoReassign !== false;
+      const pKey = hub.prioPreset && PRIO_PRESETS[hub.prioPreset] ? hub.prioPreset : 'balanced';
+      const prioSpec = PRIO_PRESETS[pKey];
+      const shiftedCount = hubPpl.filter((pp) => pp.tempFromHq).length;
       html += `<div class="refugio-card-meta" style="padding:0 2px;"><strong>Escuela Nv.${schLvl}</strong> (${SCHOOL_ARCH_INFO[schLvl]}). Los <strong>${freePpl} libres</strong> reparten materias primas y construyen (${BUILDER_DAY_WAGE}🪙/8h · mín. 3d en Nv.1).</div>`;
+      html += `
+        <div class="refugio-ot-bar" style="flex-wrap:wrap;gap:6px;">
+          <span><strong>Relevo automático</strong> (retiros y cierres): ${shiftedCount > 0 ? `<strong style="color:#0369a1;">${shiftedCount} reubicado(s) por helada</strong>` : `reserva ${prioSpec.reserve} libre(s)`}</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="refugio-ot-btn${autoOn ? ' is-on' : ''}" data-action="toggle-auto-assign">${autoOn ? 'Auto: SÍ' : 'Auto: NO'}</button>
+            <button type="button" class="refugio-ot-btn" data-action="cycle-prio">Prioridad: ${prioSpec.label}</button>
+          </div>
+        </div>
+      `;
       html += otBarHtml;
       for (let i = 0; i < HQ_DEFS.length; i++) {
         const d = HQ_DEFS[i];
@@ -6951,11 +7341,47 @@ function createRefugioGame() {
           : `Temperatura exterior · equipo reduce frío −${coldSpec.resistPct}% (tol. ${coldSpec.minTempC}°C)`
       );
     }
+    const fc = getWeatherForecast(near);
+    if (ui.forecastVal) {
+      ui.forecastVal.textContent = fc.shortText;
+    }
+    if (ui.forecastWrap) {
+      ui.forecastWrap.classList.toggle('is-storm', fc.level === 'storm');
+      ui.forecastWrap.classList.toggle('is-frost', fc.level === 'frost');
+      ui.forecastWrap.setAttribute('title', fc.detail);
+    }
+    if (ui.autoGatherWrap && ui.autoGatherVal) {
+      const qLen = player.gatherQueue.length;
+      ui.autoGatherWrap.classList.toggle('is-hidden', qLen === 0);
+      if (qLen > 0) {
+        const curPhase = player.gatherState && player.gatherState.phase === 'returning' ? '↩' : '⛏';
+        ui.autoGatherVal.textContent = `🛷 ${curPhase} ×${qLen}`;
+      }
+    }
     if (ui.hubsVal) ui.hubsVal.textContent = String(hubs.length);
     if (ui.miniCap) {
+      let totColdH = 0;
+      let totFullBuf = 0;
+      let totFrozen = 0;
+      for (let i = 0; i < hubs.length; i++) {
+        const al = getHubMinimapAlerts(hubs[i]);
+        if (al.coldHub) totFrozen++;
+        totColdH += al.coldHouses;
+        totFullBuf += al.fullOutBuf;
+      }
+      const alertParts = [];
+      if (totFrozen > 0) alertParts.push(`🔥${totFrozen} frío`);
+      if (totColdH > 0) alertParts.push(`❄${totColdH} casa${totColdH > 1 ? 's' : ''}`);
+      if (totFullBuf > 0) alertParts.push(`📦${totFullBuf}`);
       ui.miniCap.textContent = pickingSite
         ? 'Toca solar verde'
-        : `${near.name} (${hubs.length} núcl.)`;
+        : (alertParts.length > 0 ? `⚠ ${alertParts.join(' · ')}` : `${near.name} (${hubs.length} núcl.)`);
+    }
+    if (miniCanvas) {
+      miniCanvas.setAttribute(
+        'title',
+        'Leyenda minimapa: 🔴 anillo = núcleo frío · 🔵 punto = casa sin combustible · 🟠 punto = muelle lleno · clic en núcleo = viaje rápido'
+      );
     }
     if (ui.panelBtn) {
       const coldAlert = hubs.some((h) => h.heat < 28 || h.frozen);
@@ -7129,6 +7555,39 @@ function createRefugioGame() {
     return true;
   }
 
+  function tryQueueAutoGatherAtCanvas(clientX, clientY) {
+    if (!canvas || phase !== 'PLAYING' || pickingSite || !hasMaxSledAndDogs()) return false;
+    const rect = canvas.getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    const wx = sx - vw * 0.5 + camX;
+    const wy = sy - vh * 0.5 + camY;
+    const gx = Math.round(wx / SECTOR_SIZE);
+    const gy = Math.round(wy / SECTOR_SIZE);
+    const sec = sectors.get(skey(gx, gy));
+    if (!sec || !sec.explored || sec.biome === 'valley' || !sec.nodes || !sec.nodes.length) return false;
+
+    const curT = getAmbientTempAt(wx, wy);
+    if (isPlayerGatherBlocked(curT)) {
+      const limC = getPlayerGatherMinTempC();
+      showToast(gustActive > 0 ? '🌬 Ventisca: espera a que amaine para enviar el trineo' : `❄ ${curT}°C (< ${limC}°C): demasiado frío`);
+      return true;
+    }
+    if (player.gatherQueue.length >= 12) {
+      showToast('Máx. 12 vueltas en cola');
+      return true;
+    }
+    player.gatherQueue.push({ gx: sec.gx, gy: sec.gy, wx: sec.cx, wy: sec.cy });
+    if (!player.gatherState) {
+      player.gatherState = Object.assign({ phase: player.stack.length >= getBagCap() ? 'returning' : 'to_sector', waitSec: 0 }, player.gatherQueue[0]);
+    }
+    const bName = (BIOME_DEFS[sec.biome] && BIOME_DEFS[sec.biome].name) || 'Sector';
+    spawnFloat(sec.cx, sec.cy - 20, `🛷 ${bName} ×${player.gatherQueue.length}`, '#0284C7', 12);
+    apiRef && apiRef.audio.play('click');
+    syncHUD();
+    return true;
+  }
+
   function init(container, api) {
     apiRef = api;
     best = loadBest();
@@ -7174,6 +7633,8 @@ function createRefugioGame() {
             <span class="refugio-metric"><span data-el="bagLabel">Moch.</span> <strong data-el="bagVal">0/8</strong></span>
             <span class="refugio-metric hide-mobile"><strong data-el="dayVal">D1 · 02h</strong></span>
             <span class="refugio-metric is-temp hide-mobile" data-el="tempWrap"><strong data-el="tempVal">-14°C</strong></span>
+            <span class="refugio-metric is-forecast hide-mobile" data-el="forecastWrap"><strong data-el="forecastVal">Prev.</strong></span>
+            <span class="refugio-auto-badge is-hidden" data-el="autoGatherWrap"><span data-el="autoGatherVal">🛷 ×1</span><button type="button" class="refugio-auto-cancel" data-action="cancel-auto-gather" aria-label="Cancelar vueltas automáticas">✕</button></span>
             <span class="refugio-metric hide-mobile">Núcl. <strong data-el="hubsVal">1</strong></span>
           </div>
 
@@ -7301,6 +7762,10 @@ function createRefugioGame() {
       dayVal: q('dayVal'),
       tempVal: q('tempVal'),
       tempWrap: q('tempWrap'),
+      forecastVal: q('forecastVal'),
+      forecastWrap: q('forecastWrap'),
+      autoGatherWrap: q('autoGatherWrap'),
+      autoGatherVal: q('autoGatherVal'),
       hubsVal: q('hubsVal'),
       panelBtn: q('panelBtn'),
       invBar: q('invBar'),
@@ -7476,6 +7941,29 @@ function createRefugioGame() {
           apiRef && apiRef.audio.play('click');
           renderPanel();
         }
+      } else if (act === 'toggle-auto-assign') {
+        const th = hubs[panelHubId];
+        if (th) {
+          th.autoReassign = !(th.autoReassign !== false);
+          if (th.autoReassign) runSeasonalAndAutoReassign(th, null);
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+          syncHUD();
+        }
+      } else if (act === 'cycle-prio') {
+        const th = hubs[panelHubId];
+        if (th) {
+          const idx = PRIO_KEYS.indexOf(th.prioPreset || 'balanced');
+          th.prioPreset = PRIO_KEYS[(idx + 1) % PRIO_KEYS.length];
+          if (th.autoReassign !== false) runSeasonalAndAutoReassign(th, null);
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+          syncHUD();
+        }
+      } else if (act === 'cancel-auto-gather') {
+        clearAutoGather();
+        apiRef && apiRef.audio.play('click');
+        syncHUD();
       } else if (act === 'hq-upg') {
         upgradeHq(panelHubId, btn.getAttribute('data-hq'), false);
         renderPanel();
@@ -7555,8 +8043,8 @@ function createRefugioGame() {
       if (dist < 14) {
         if (pickingSite) {
           tryPickSiteAtCanvas(clientX, clientY);
-        } else {
-          tryOpenStructureAtCanvas(clientX, clientY);
+        } else if (!tryOpenStructureAtCanvas(clientX, clientY)) {
+          tryQueueAutoGatherAtCanvas(clientX, clientY);
         }
       }
     };

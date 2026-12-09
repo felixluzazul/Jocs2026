@@ -149,6 +149,71 @@
   color: #b91c1c;
 }
 
+.refugio-metric.is-forecast {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  font-size: 0.72rem;
+}
+
+.refugio-metric.is-forecast strong {
+  font-size: 0.75rem;
+  color: #0369a1;
+}
+
+.refugio-metric.is-forecast.is-frost,
+.refugio-metric.is-forecast.is-storm {
+  display: inline-flex !important;
+}
+
+.refugio-metric.is-forecast.is-frost {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+.refugio-metric.is-forecast.is-frost strong {
+  color: #0369a1;
+}
+
+.refugio-metric.is-forecast.is-storm {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.refugio-metric.is-forecast.is-storm strong {
+  color: #b45309;
+}
+
+.refugio-auto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #60a5fa;
+  color: #1d4ed8;
+  font-size: 0.71rem;
+  font-weight: 800;
+}
+
+.refugio-auto-badge.is-hidden {
+  display: none;
+}
+
+.refugio-auto-cancel {
+  border: none;
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.35;
+}
+
 .refugio-heat-wrap {
   display: inline-flex;
   align-items: center;
