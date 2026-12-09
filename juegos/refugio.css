@@ -411,9 +411,9 @@
 
 .refugio-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  margin: 8px 0 10px;
+  margin: 8px 0 8px;
 }
 
 .refugio-tab {
@@ -422,10 +422,13 @@
   border: 1px solid var(--border-subtle);
   background: #f1f5f9;
   color: #334155;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .refugio-tab.is-active {
@@ -469,6 +472,24 @@
 .refugio-card.is-warn {
   border-color: #f59e0b;
   background: #fffbeb;
+}
+
+.refugio-card.is-focus {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+}
+
+.refugio-trade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
 }
 
 .refugio-card-row {
@@ -921,8 +942,12 @@
     max-width: calc(100vw - 134px);
   }
   .refugio-tabs {
-    grid-template-columns: repeat(3, 1fr);
-    font-size: 0.66rem;
+    grid-template-columns: repeat(4, 1fr);
+    font-size: 0.65rem;
+  }
+  .refugio-tab {
+    padding: 5px 2px;
+    font-size: 0.65rem;
   }
   .refugio-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

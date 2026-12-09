@@ -12,16 +12,21 @@ function createRefugioGame() {
   const COAST_MAX_GY = 0; // Límite sur costero: el mar polar ocupa gy > 0 y el mapa crece al Norte, Oeste y Este
   const COAST_Y = 308; // Línea de costa media dentro de la fila gy = 0 (al sur de Muelles de carga)
   const PLAYER_COAST_LIMIT_Y = COAST_Y - 14;
-  const EXTREME_COLD_C = -50; // Por debajo de -50 °C (o con ventisca) no se pueden recoger recursos
+  const EXTREME_COLD_C = -50; // Base sin equipo: por debajo de -50 °C (o con ventisca) no se pueden recoger recursos
   const CAMP_SAFE_RADIUS = 315; // Radio abrigado del campamento alrededor del núcleo
   const DAY_SEC = 48; // 1 día = 48 s (16 s trabajo · 16 s consumo · 16 s sueño)
   const MAX_XP = 25;
-  const DELIVERIES_PER_XP = 5;
+  const SAVINGS_GOAL = 500; // Bolsa objetivo (🪙) para completar la estancia (~10 años = 240 días de media)
+  // Curva con desaceleración logarítmica: cada nivel de XP requiere más entregas (1→2: 4 entr., 10→11: 17 entr., 20→21: 40 entr.)
+  const XP_DELIV_TABLE = [0];
+  for (let _l = 0; _l < MAX_XP; _l++) {
+    XP_DELIV_TABLE.push(XP_DELIV_TABLE[_l] + Math.round(3 + _l * 0.9 + _l * _l * 0.05));
+  }
   const HQ_XP_CAPS = [0, 9, 19, 25];
   const HQ_WORKER_CAPS = [0, 1, 2, 3];
   const SCHOOL_XP_CAPS = [0, 3, 6, 10]; // XP inicial que aporta Escuela (Nv.1..3)
   const WORK_TICKS = [2.0, 4.0, 6.0, 7.8]; // 4 entregas visibles por turno de 8h
-  const BUILDER_DAY_WAGE = 5; // 5🪙 por jornada de 8h (1.25🪙 cada 2h)
+  const BUILDER_DAY_WAGE = 7; // 7🪙 por jornada de 8h (cubre comida y abrigo sin ahorro)
   const BUILD_CREW_CAPS = [0, 1, 2, 3]; // obreros diarios por obra según nivel destino (8h / 16h / 24h)
   const PLAYER_BUILD_RATE = 1.0; // horas de obra por segundo real pisando el solar (0🪙)
   const HAUL_CAP_PER_TICK = 7; // unidades que reparte un desempleado cada bloque de 2h
@@ -43,9 +48,9 @@ function createRefugioGame() {
     heat: 2,
     clothes: 9, // cada 3 días (2d en invierno polar)
     leisure: 3,
-    beer: 4,
-    coffee: 4,
-    spices: 3
+    beer: 3,
+    coffee: 3,
+    spices: 2
   };
   const EXCLUSIVE_IMPORTS = ['beer', 'coffee', 'spices'];
 
@@ -56,21 +61,21 @@ function createRefugioGame() {
     fish:    { label: 'Pescado',   short: 'Pesc.',color: '#0284C7', light: '#7DD3FC', dark: '#075985', expVal: 2.5, heat: 0,  carry: true, toFood: 1 },
     coal:    { label: 'Carbón',    short: 'Carb.',color: '#1E293B', light: '#64748B', dark: '#0F172A', expVal: 4.5, heat: 13, carry: true },
     meat:    { label: 'Carne',     short: 'Carne',color: '#DC2626', light: '#FCA5A5', dark: '#991B1B', expVal: 5.0, heat: 0,  carry: true, toFood: 2 },
-    pelt:    { label: 'Piel',      short: 'Piel', color: '#A16207', light: '#FDE047', dark: '#713F12', expVal: 4.5, heat: 0,  carry: true },
+    pelt:    { label: 'Piel',      short: 'Piel', color: '#A16207', light: '#FDE047', dark: '#713F12', expVal: 5.5, heat: 0,  carry: true },
     iron:    { label: 'Hierro',    short: 'Hier.',color: '#475569', light: '#CBD5E1', dark: '#1E293B', expVal: 5.5, heat: 0,  carry: true },
     food:    { label: 'Comida',    short: 'Com.', color: '#059669', light: '#6EE7B7', dark: '#065F46', expVal: 2.5, heat: 0,  carry: true },
-    clothes: { label: 'Trajes',    short: 'Traj.',color: '#7C3AED', light: '#C4B5FD', dark: '#5B21B6', expVal: 7.0, heat: 0,  carry: false },
+    clothes: { label: 'Trajes',    short: 'Traj.',color: '#7C3AED', light: '#C4B5FD', dark: '#5B21B6', expVal: 7.5, heat: 0,  carry: false },
     tools:   { label: 'Herram.',   short: 'Herr.',color: '#EA580C', light: '#FDBA74', dark: '#9A3412', expVal: 12.0,heat: 0,  carry: true },
     steel:   { label: 'Acero',     short: 'Acer.',color: '#0F766E', light: '#5EEAD4', dark: '#115E59', expVal: 18.0,heat: 0,  carry: true },
-    leisure: { label: 'Ocio',      short: 'Ocio', color: '#DB2777', light: '#F9A8D4', dark: '#9D174D', expVal: 1.2, heat: 0,  carry: false },
+    leisure: { label: 'Ocio',      short: 'Ocio', color: '#DB2777', light: '#F9A8D4', dark: '#9D174D', expVal: 1.5, heat: 0,  carry: false },
     beer:    { label: 'Cerveza',   short: 'Cerv.',color: '#D97706', light: '#FDE68A', dark: '#92400E', expVal: 0,   heat: 0,  carry: false, importPrice: 2, exclusive: true },
     coffee:  { label: 'Café',      short: 'Café', color: '#78350F', light: '#D6B89C', dark: '#451A03', expVal: 0,   heat: 0,  carry: false, importPrice: 2, exclusive: true },
     spices:  { label: 'Especias',  short: 'Esp.', color: '#BE123C', light: '#FDA4AF', dark: '#881337', expVal: 0,   heat: 0,  carry: false, importPrice: 2, exclusive: true }
   };
 
-  // Reserva mínima de exportación: 60d para básicos de supervivencia · 25d para bienes manufacturados/insumos
-  const EXPORT_RESERVE_DAYS = 60;
-  const EXPORT_RESERVE_GOODS_DAYS = 25;
+  // Reserva mínima de exportación: 8d para básicos de supervivencia · 4d para bienes manufacturados
+  const EXPORT_RESERVE_DAYS = 8;
+  const EXPORT_RESERVE_GOODS_DAYS = 4;
   const BASIC_RESERVE_KEYS = { food: true, wood: true, coal: true };
   const EXPORT_ORDER = ['steel', 'tools', 'clothes', 'iron', 'coal', 'pelt', 'food', 'wood', 'leisure'];
   const IMPORT_ORDER = ['food', 'coal', 'wood', 'clothes', 'iron', 'pelt', 'tools', 'steel', 'beer', 'coffee', 'spices'];
@@ -81,22 +86,22 @@ function createRefugioGame() {
   // Ciclo anual polar (24 días/año): emigrantes llegan sobre todo en el deshielo y verano corto; en invierno los pasos se cierran
   const YEAR_DAYS = 24;
   const SEASONS = [
-    { id: 'thaw',   name: 'Deshielo',       icon: '🌤', start: 1,  end: 5,  tempDelta: 2,  immigMult: 0.55, color: '#0284c7', note: 'rutas abriéndose',
+    { id: 'thaw',   name: 'Deshielo',       icon: '🌤', start: 1,  end: 5,  tempDelta: 4,   immigMult: 0.55, color: '#0284c7', note: 'rutas abriéndose',
       toast: '🌤 Deshielo: se abren los pasos para emigrantes' },
-    { id: 'summer', name: 'Verano corto',   icon: '☀',  start: 6,  end: 10, tempDelta: 5,  immigMult: 1.0,  color: '#059669', note: 'temporada alta de llegadas',
+    { id: 'summer', name: 'Verano corto',   icon: '☀',  start: 6,  end: 10, tempDelta: 8,   immigMult: 1.0,  color: '#059669', note: 'temporada alta de llegadas',
       toast: '☀ Verano corto: época principal de emigrantes' },
-    { id: 'autumn', name: 'Otoño helado',   icon: '🍂', start: 11, end: 14, tempDelta: -1, immigMult: 0.35, color: '#b45309', note: 'llegadas raras',
+    { id: 'autumn', name: 'Otoño helado',   icon: '🍂', start: 11, end: 14, tempDelta: -2,  immigMult: 0.35, color: '#b45309', note: 'llegadas raras',
       toast: '🍂 Otoño helado: los pasos empiezan a cerrarse' },
-    { id: 'winter', name: 'Invierno polar', icon: '❄',  start: 15, end: 24, tempDelta: -4, immigMult: 0,    color: '#475569', note: 'pasos cerrados',
-      toast: '❄ Invierno polar: pasos cerrados, no llegan emigrantes' }
+    { id: 'winter', name: 'Invierno polar', icon: '❄',  start: 15, end: 24, tempDelta: -9,  immigMult: 0,    color: '#475569', note: 'pasos cerrados',
+      toast: '❄ Invierno polar: pasos cerrados y hielos en pesca/ganadería' }
   ];
 
-  // Vivienda: 3 niveles con coste en materiales + horas de obra (0🪙 directas; combustible lo compran y llevan los inquilinos)
+  // Vivienda: 3 niveles con coste en materiales + horas de obra (0🪙 directas; alquiler circular y combustible doméstico)
   const HOUSE_LEVELS = [
     null,
-    { name: 'Cabaña',     cap: 4,  rent: 4,  maintCoins: 5,  maintRes: {}, heatDisc: 0.0, cost: { wood: 12 }, workHours: 24, color: '#B45309' },
-    { name: 'Aislada',    cap: 7,  rent: 8,  maintCoins: 16, maintRes: {}, heatDisc: 0.3, cost: { wood: 16, coal: 6, tools: 2 }, workHours: 72, color: '#0369A1' },
-    { name: 'Térmica',    cap: 10, rent: 12, maintCoins: 32, maintRes: {}, heatDisc: 0.5, cost: { wood: 20, tools: 4, steel: 4 }, workHours: 144, color: '#0F766E' }
+    { name: 'Cabaña',     cap: 4,  rent: 4,  maintCoins: 0,  maintRes: {}, heatDisc: 0.0, cost: { wood: 12 }, workHours: 24, color: '#B45309' },
+    { name: 'Aislada',    cap: 7,  rent: 6,  maintCoins: 0,  maintRes: {}, heatDisc: 0.3, cost: { wood: 16, coal: 6, tools: 2 }, workHours: 72, color: '#0369A1' },
+    { name: 'Térmica',    cap: 10, rent: 8,  maintCoins: 0,  maintRes: {}, heatDisc: 0.5, cost: { wood: 20, tools: 4, steel: 4 }, workHours: 144, color: '#0F766E' }
   ];
 
   const HOUSE_OFFSETS = [
@@ -114,18 +119,18 @@ function createRefugioGame() {
       schoolReq: [null, 0, 1, 2],
       workHours: [0, 24, 64, 120],
       costs: [null, { wood: 8 }, { wood: 12, tools: 1 }, { wood: 18, tools: 3, steel: 2 }] },
-    { id: 'fish_hq',   name: 'Pesca',         short: 'Pesca', glyph: '🐟', color: '#0284C7', dx: 235,  dy: -125, role: 'Trae pescado (comida)',
-      recipe: 'Nv.1: ~10 hab. · Nv.3: ~125% pob. máx. (lago/campo)', gatherBiomes: ['lake', 'fjord'], gatherRes: 'fish',
+    { id: 'fish_hq',   name: 'Pesca',         short: 'Pesca', glyph: '🐟', color: '#0284C7', dx: 235,  dy: -125, role: 'Trae pescado (comida) y pieles · cierra por hielo ≤ −40°C',
+      recipe: 'Nv.1: ~10 hab. + 1,8 Piel · Nv.3: ~125% pob. máx. (cierre invernal)', gatherBiomes: ['lake', 'fjord'], gatherRes: 'fish',
       schoolReq: [null, 0, 1, 2],
       workHours: [0, 24, 64, 120],
       costs: [null, { wood: 10 }, { wood: 12, tools: 1 }, { wood: 18, tools: 3, steel: 2 }] },
-    { id: 'mine_hq',   name: 'Mina',          short: 'Mina',  glyph: '⛏', color: '#334155', dx: -124, dy: -226, role: 'Extrae carbón y hierro',
-      recipe: '→ 5,4 Carb. + 3,8 Hier./día (+35% veta)', gatherBiomes: ['coal', 'iron'], gatherRes: 'coal',
+    { id: 'mine_hq',   name: 'Mina',          short: 'Mina',  glyph: '⛏', color: '#334155', dx: -124, dy: -226, role: 'Extrae carbón, hierro y pepitas de oro',
+      recipe: '→ 5,4 Carb. + 3,8 Hier. + ~3,6🪙 oro/día (+35% veta)', gatherBiomes: ['coal', 'iron'], gatherRes: 'coal',
       schoolReq: [null, 0, 1, 3],
       workHours: [0, 32, 80, 144],
       costs: [null, { wood: 14 }, { wood: 16, tools: 2 }, { wood: 20, tools: 4, steel: 3 }] },
-    { id: 'ranch_hq',  name: 'Ganadería',     short: 'Ganad.',glyph: '🐄', color: '#B91C1C', dx: -275, dy: 25,   role: 'Produce carne y piel',
-      recipe: 'Nv.1: ~10 hab. + 3 Piel · Nv.3: ~125% pob. máx.', gatherBiomes: ['hunt'], gatherRes: 'meat',
+    { id: 'ranch_hq',  name: 'Ganadería',     short: 'Ganad.',glyph: '🐄', color: '#B91C1C', dx: -275, dy: 25,   role: 'Produce carne y piel · cierra por helada ≤ −38°C',
+      recipe: 'Nv.1: ~10 hab. + 3,4 Piel · Nv.3: ~125% pob. máx. (cierre invernal)', gatherBiomes: ['hunt'], gatherRes: 'meat',
       schoolReq: [null, 0, 1, 3],
       workHours: [0, 32, 80, 144],
       costs: [null, { wood: 16 }, { wood: 16, tools: 2 }, { wood: 20, tools: 4, steel: 3 }] },
@@ -222,19 +227,19 @@ function createRefugioGame() {
   ];
 
   // Equipo del líder:
-  // - Carga: empieza con Mochila (cap 8, peso -24%) → Trineo I (cap 20, -10%) → Trineo II (cap 36, 0% peso)
-  // - Movilidad: empieza con Botas (215) → Perros I (1 perro, 270) → Perros II (2 perros, 325) → Perros III (3 perros, 385)
+  // - Carga: empieza con Mochila (cap 8, peso -24%) → Trineo I (cap 20, -10%, -16% frío) → Trineo II (cap 36, 0% peso, -30% frío)
+  // - Movilidad: empieza con Botas (215) → Perros I (1 perro, 270, -14% frío) → Perros II (2 perros, 325, -28% frío) → Perros III (3 perros, 385, -40% frío)
   const PLAYER_UPGS = {
     bag: [
-      { name: 'Mochila', short: 'Moch.', cap: 8, slow: 0.24 },
-      { name: 'Trineo I', short: 'Trin. I', label: 'Trineo I (20 · ½ peso)', cost: { wood: 16, pelt: 4 }, cap: 20, slow: 0.10 },
-      { name: 'Trineo II', short: 'Trin. II', label: 'Trineo II (36 · 0 peso)', cost: { wood: 26, pelt: 8, tools: 2, steel: 1 }, cap: 36, slow: 0 }
+      { name: 'Mochila', short: 'Moch.', cap: 8, slow: 0.24, coldResist: 0, coldShift: 0 },
+      { name: 'Trineo I', short: 'Trin. I', label: 'Trineo I (20 · −16% frío)', cost: { wood: 16, pelt: 4 }, cap: 20, slow: 0.10, coldResist: 0.16, coldShift: 5 },
+      { name: 'Trineo II', short: 'Trin. II', label: 'Trineo II (36 · −30% frío)', cost: { wood: 26, pelt: 8, tools: 2, steel: 1 }, cap: 36, slow: 0, coldResist: 0.30, coldShift: 10 }
     ],
     boots: [
-      { name: 'Botas', short: 'Botas', sp: 215, dogs: 0 },
-      { name: 'Perros I', short: 'Perros I', label: 'Perros I (1 perro · +26%)', cost: { pelt: 4, food: 8, wood: 6 }, sp: 270, dogs: 1 },
-      { name: 'Perros II', short: 'Perros II', label: 'Perros II (2 perros · +51%)', cost: { pelt: 8, food: 14, tools: 2 }, sp: 325, dogs: 2 },
-      { name: 'Perros III', short: 'Perros III', label: 'Perros III (3 perros · +79%)', cost: { clothes: 3, food: 20, steel: 2 }, sp: 385, dogs: 3 }
+      { name: 'Botas', short: 'Botas', sp: 215, dogs: 0, coldResist: 0, coldShift: 0 },
+      { name: 'Perros I', short: 'Perros I', label: 'Perros I (+26% vel · −14% frío)', cost: { pelt: 4, food: 8, wood: 6 }, sp: 270, dogs: 1, coldResist: 0.14, coldShift: 4 },
+      { name: 'Perros II', short: 'Perros II', label: 'Perros II (+51% vel · −28% frío)', cost: { pelt: 8, food: 14, tools: 2 }, sp: 325, dogs: 2, coldResist: 0.28, coldShift: 8 },
+      { name: 'Perros III', short: 'Perros III', label: 'Perros III (+79% vel · −40% frío)', cost: { clothes: 3, food: 20, steel: 2 }, sp: 385, dogs: 3, coldResist: 0.40, coldShift: 12 }
     ],
     range: [null, { label: 'Almacén R490', cost: { wood: 18, tools: 2 }, r: 490 }, { label: 'Almacén R620', cost: { wood: 26, steel: 2, tools: 3 }, r: 620 }]
   };
@@ -302,26 +307,80 @@ function createRefugioGame() {
     return o;
   }
 
+  function xpToDeliveries(xp) {
+    const lvl = Math.max(0, Math.min(MAX_XP, Math.floor(Number(xp) || 0)));
+    return XP_DELIV_TABLE[lvl] || 0;
+  }
+
+  function deliveriesToXp(deliv) {
+    const d = Math.max(0, Number(deliv) || 0);
+    let xp = 0;
+    for (let i = 1; i < XP_DELIV_TABLE.length; i++) {
+      if (d >= XP_DELIV_TABLE[i]) xp = i;
+      else break;
+    }
+    return xp;
+  }
+
+  function getWorkerTier(xp) {
+    if (xp >= 19) return 3;
+    if (xp >= 9) return 2;
+    return 1;
+  }
+
   function rankName(xp) {
-    if (xp >= 20) return 'Maestro';
-    if (xp >= 10) return 'Oficial';
-    return 'Aprendiz';
+    const t = getWorkerTier(xp);
+    if (t === 3) return 'Experto';
+    if (t === 2) return 'Oficial';
+    return 'Novato';
   }
 
   function rankColor(xp) {
-    if (xp >= 20) return '#B45309';
-    if (xp >= 10) return '#0369A1';
+    const t = getWorkerTier(xp);
+    if (t === 3) return '#B45309';
+    if (t === 2) return '#0369A1';
     return '#475569';
   }
 
   function workerXp(w, hqLvl) {
-    const raw = Math.floor((w.deliveries || 0) / DELIVERIES_PER_XP);
+    const raw = deliveriesToXp(w.deliveries || 0);
     const cap = hqLvl > 0 ? (HQ_XP_CAPS[hqLvl] || MAX_XP) : MAX_XP;
     return Math.min(cap, Math.min(MAX_XP, raw));
   }
 
+  // Economía por nivel de trabajador (Novato 0% imp/0 ahorro · Oficial imp. suave + ahorro bajo · Experto imp. + ahorro hasta 500🪙)
+  function workerEconSpec(xp) {
+    const x = Math.max(0, Math.min(MAX_XP, Number(xp) || 0));
+    const tier = getWorkerTier(x);
+    if (tier === 1) {
+      return {
+        tier: 1,
+        name: 'Novato',
+        wage: Number((10.5 + x * 0.2).toFixed(2)), // 10,5..12,1🪙/d (economía circular: comida+ropa+casa+calor)
+        taxRate: 0,
+        saveDay: 0
+      };
+    }
+    if (tier === 2) {
+      return {
+        tier: 2,
+        name: 'Oficial',
+        wage: Number((14.8 + (x - 9) * 0.35).toFixed(2)), // 14,8..17,95🪙/d
+        taxRate: 0.12, // 12% impuesto
+        saveDay: Number((1.5 + (x - 9) * 0.05).toFixed(2)) // 1,50..1,95🪙/d
+      };
+    }
+    return {
+      tier: 3,
+      name: 'Experto',
+      wage: Number((21.5 + (x - 19) * 0.5).toFixed(2)), // 21,5..24,5🪙/d
+      taxRate: 0.22, // 22% impuesto
+      saveDay: Number((3.5 + (x - 19) * 0.1).toFixed(2)) // 3,50..4,10🪙/d
+    };
+  }
+
   function workerWage(xp) {
-    return 5 + Math.max(0, Math.min(MAX_XP, xp)); // 5..30🪙/día (+1 por cada 5 entregas, máx +25)
+    return workerEconSpec(xp).wage;
   }
 
   function workerProdMult(xp) {
@@ -573,8 +632,10 @@ function createRefugioGame() {
 
   let best = loadBest();
   let phase = 'READY'; // READY | PLAYING | PAUSED | PANEL | GAME_OVER
-  let panelTab = 'summary'; // summary | hqs | houses | expand | trade
+  let panelTab = 'summary'; // summary | hero | economy | hqs | fields | houses | expand | trade
   let panelHubId = 0;
+  let focusedHqId = null;
+  let focusedHouseIdx = null;
   let pickingSite = false;
   let pickOriginHubId = 0;
 
@@ -607,26 +668,35 @@ function createRefugioGame() {
   let floats = [];
   let snow = [];
   let milestonesDone = {};
+  let tradeRules = { export: {}, import: {} }; // reglas editables por recurso en Muelles de carga
 
   let stats = {
     exportsDone: 0,
     importsDone: 0,
     steelMade: 0,
     sectorsRevealed: 0,
+    departed: 0,
+    arrived: 0,
     lastDayWages: 0,
+    lastDayTaxes: 0,
     lastDaySales: 0,
     lastDayRent: 0,
     lastDayMaint: 0,
     lastDayExports: 0,
     lastDayImports: 0,
     lastDayTrade: 0,
+    lastDayGold: 0,
+    lastDaySavings: 0,
     curDayWages: 0,
+    curDayTaxes: 0,
     curDaySales: 0,
     curDayRent: 0,
     curDayMaint: 0,
     curDayExports: 0,
     curDayImports: 0,
-    curDayTrade: 0
+    curDayTrade: 0,
+    curDayGold: 0,
+    curDaySavings: 0
   };
 
   let nextPersonId = 1;
@@ -636,7 +706,7 @@ function createRefugioGame() {
   let nextShiftIdx = 0;
 
   const player = {
-    x: 0, y: 40, vx: 0, vy: 0, angle: 0, bob: 0,
+    x: 0, y: 40, vx: 0, vy: 0, angle: 0, bob: 0, stopTime: 0,
     stack: [], dropCd: 0, buildCd: 0, swayX: 0, swayY: 0,
     sledX: -24, sledY: 40, hammerFxCd: 0, lockToastCd: 0,
     hp: 100, maxHp: 100, coldWarnCd: 0, dmgFxCd: 0, rescuedCd: 0, inCamp: true
@@ -761,12 +831,15 @@ function createRefugioGame() {
     };
   }
   function getBaseTempC() {
-    // Sube el frío progresivamente cada día + variación estacional polar (inviernos bajan de -50 °C; veranos dan tregua)
-    const linear = Math.min(28, (day - 1) * 1.9);
-    const late = Math.min(18, Math.log1p(Math.max(0, day - 15)) * 6.5);
+    // Temperatura cíclica anual polar (no desciende indefinidamente): verano ~−6°C, deshielo ~−20°C, otoño ~−26°C, invierno ~−42..−47°C (−55°C con ventisca)
+    const season = getSeasonInfo(day);
+    const dYear = season.dayInYear;
+    const annualWave = Math.cos(((dYear - 8) / YEAR_DAYS) * TWO_PI) * 9.5; // +9.5 en Verano corto (d8) · -9.5 en Invierno (d20)
+    const multiYearWave = Math.sin((day / (YEAR_DAYS * 2.5)) * TWO_PI) * 2.5; // ligera oscilación cíclica entre inviernos
+    const startGrace = day <= 6 ? ((7 - day) * 1.3) : 0; // arranque algo templado los primeros días
+    const coldSnap = (season.id === 'winter' && dYear >= 18 && dYear <= 22) ? -2 : 0;
     const gustDrop = gustActive > 0 ? 11 : 0;
-    const seasonDelta = getSeasonInfo(day).tempDelta;
-    return Math.min(-2, Math.round(-6 - linear - late - gustDrop + seasonDelta));
+    return Math.min(-2, Math.round(-24 + annualWave + multiYearWave + season.tempDelta + coldSnap + startGrace - gustDrop));
   }
   function getHubTempC(hub) {
     return getBaseTempC() - hub.ring * 7;
@@ -779,6 +852,46 @@ function createRefugioGame() {
   function isOutdoorGatherBlocked(tempC) {
     return gustActive > 0 || tempC < EXTREME_COLD_C;
   }
+  function getHqWeatherClosedReason(hub, hqId) {
+    if (!hub) return '';
+    const tempC = getHubTempC(hub);
+    if (gustActive > 0) {
+      const def = HQ_MAP[hqId];
+      if ((def && def.gatherBiomes) || hqId === 'scout_hq') return 'Ventisca';
+    }
+    const season = getSeasonInfo(day);
+    const peakWinter = season.id === 'winter' && season.dayInYear >= 17 && season.dayInYear <= 23;
+    if (hqId === 'fish_hq') {
+      if (tempC <= -40 || peakWinter) return `Agua helada (${tempC}°C)`;
+    } else if (hqId === 'ranch_hq') {
+      if (tempC <= -38 || peakWinter) return `Pastos helados (${tempC}°C)`;
+    } else if ((HQ_MAP[hqId] && HQ_MAP[hqId].gatherBiomes) || hqId === 'scout_hq') {
+      if (tempC < EXTREME_COLD_C) return `Frío extremo (${tempC}°C)`;
+    }
+    return '';
+  }
+  function getPlayerColdResistSpec() {
+    const bag = getCargoTierInfo();
+    const mob = getMobilityTierInfo();
+    const bRes = bag.coldResist || 0;
+    const mRes = mob.coldResist || 0;
+    const drainMult = Number(((1 - bRes) * (1 - mRes)).toFixed(3));
+    const coldShift = (bag.coldShift || 0) + (mob.coldShift || 0);
+    const minTempC = EXTREME_COLD_C - coldShift; // -50°C sin equipo → hasta -72°C con Trineo II + Perros III
+    return {
+      drainMult,
+      resistPct: Math.round((1 - drainMult) * 100),
+      coldShift,
+      minTempC
+    };
+  }
+  function getPlayerGatherMinTempC() {
+    return getPlayerColdResistSpec().minTempC;
+  }
+  function isPlayerGatherBlocked(tempC) {
+    const spec = getPlayerColdResistSpec();
+    return gustActive > 0 || tempC < spec.minTempC;
+  }
   function isPointInsideWarmCamp(x, y) {
     for (let i = 0; i < hubs.length; i++) {
       const h = hubs[i];
@@ -789,11 +902,12 @@ function createRefugioGame() {
     return false;
   }
   function getOutsideColdDrainPerSec(tempC) {
+    const spec = getPlayerColdResistSpec();
     const base = 1.5;
     const chill = Math.max(0, (-tempC - 10) * 0.12);
-    const extreme = tempC < EXTREME_COLD_C ? 3.5 : 0;
-    const storm = gustActive > 0 ? 6.5 : 0;
-    return base + chill + extreme + storm;
+    const extreme = tempC < spec.minTempC ? 3.5 : 0;
+    const storm = gustActive > 0 ? 6.5 * (0.45 + 0.55 * spec.drainMult) : 0;
+    return Math.max(0.25, (base + chill + extreme) * spec.drainMult + storm);
   }
   function rescuePlayerFromCold() {
     let bestHub = getMainHub();
@@ -1040,7 +1154,8 @@ function createRefugioGame() {
     checkMilestones();
   }
 
-  function createPerson(hubId, deliveries = 0, growth = 0) {
+  function createPerson(hubId, deliveries = 0, savings = 0) {
+    const sav = Math.max(0, Math.min(SAVINGS_GOAL, Number(savings) || 0));
     const p = {
       id: nextPersonId++,
       hubId,
@@ -1048,9 +1163,12 @@ function createRefugioGame() {
       hqId: null,
       houseIdx: -1, // -1 = Refugio comunitario (gratis)
       deliveries,
-      growth: Math.max(0, Math.min(100, Number(growth) || 0)), // índice 0..100%; al llegar a 100 se marcha
+      savings: Number(sav.toFixed(2)),
+      pocket: 8, // efectivo circular de consumo diario (nunca crea monedas fuera del salario)
+      growth: Math.max(0, Math.min(100, Number(((sav / SAVINGS_GOAL) * 100).toFixed(2)))), // 0..100% hacia bolsa de 500🪙
       stayDays: 0,
       coffeeBuff: false,
+      coffeeDays: 0,
       clothesDays: 2, // días restantes de traje
       moral: 80,
       hungryDays: 0,
@@ -1116,7 +1234,7 @@ function createRefugioGame() {
     const hqs = {};
     for (let i = 0; i < HQ_DEFS.length; i++) {
       const d = HQ_DEFS[i];
-      hqs[d.id] = { id: d.id, level: 0, paid: {}, building: false, workDone: 0, workReq: 0, workDay: 0, dayHoursDone: 0, noFunds: false, prodAcc: 0, outBuf: {}, inBuf: {} };
+      hqs[d.id] = { id: d.id, level: 0, paid: {}, building: false, workDone: 0, workReq: 0, workDay: 0, dayHoursDone: 0, noFunds: false, prodAcc: 0, goldAcc: 0, outBuf: {}, inBuf: {} };
     }
 
     const hub = {
@@ -1135,6 +1253,9 @@ function createRefugioGame() {
       houses,
       hqs,
       immigProg: 0,
+      immigArrived: 0,
+      departedTotal: 0,
+      lastDepartDay: -99,
       lastImmMsg: '',
       stokeCd: 0
     };
@@ -2025,7 +2146,7 @@ function createRefugioGame() {
     const hubPpl = getHubPeople(hub.id);
     const pop = Math.max(1, hubPpl.length);
     const tempC = getHubTempC(hub);
-    const furnaceHeatDay = (0.72 + Math.abs(tempC + 6) * 0.036) * DAY_SEC;
+    const furnaceHeatDay = (0.58 + Math.abs(tempC + 6) * 0.025) * DAY_SEC;
 
     let houseMaintWood = 0;
     let houseMaintCoal = 0;
@@ -2046,8 +2167,8 @@ function createRefugioGame() {
       if (p.houseIdx >= 0 && hub.houses[p.houseIdx] && hub.houses[p.houseIdx].level > 0) {
         const spec = HOUSE_LEVELS[hub.houses[p.houseIdx].level];
         const fuelScale = 1 - (spec ? spec.heatDisc : 0);
-        domCoal += 0.45 * fuelScale;
-        domWood += 1.0 * fuelScale;
+        domCoal += 0.25 * fuelScale;
+        domWood += 0.55 * fuelScale;
       }
     }
 
@@ -2063,14 +2184,14 @@ function createRefugioGame() {
     needs.clothes = pop / 3;
     needs.pelt = tailorW > 0 ? (pop / 4.5) : 0;
     needs.iron = smithyW > 0 ? (smithyW * 1.5) : 0;
-    needs.leisure = (tavernW > 0 || (hub.stock.leisure || 0) > 0) ? pop * 1.0 : 0;
-    needs.beer = pop * 1.0;
-    needs.coffee = pop * 1.0;
-    needs.spices = pop * 1.0;
+    needs.leisure = (tavernW > 0 || (hub.stock.leisure || 0) > 0) ? pop * 0.5 : 0;
+    needs.beer = pop * 0.25;
+    needs.coffee = pop * 0.25;
+    needs.spices = pop * 0.25;
     return needs;
   }
 
-  function getExportReserve(hub, key, cachedNeeds = null) {
+  function getAutoExportReserve(hub, key, cachedNeeds = null) {
     if (!hub) return 0;
     if (key === 'tools' || key === 'steel') {
       let builtHqs = 0;
@@ -2081,14 +2202,30 @@ function createRefugioGame() {
       return key === 'tools' ? Math.max(4, Math.ceil(builtHqs * 0.6)) : Math.max(3, Math.ceil(builtHqs * 0.4));
     }
     const needs = cachedNeeds || getHubDailyNeeds(hub);
+    if (key === 'pelt' || key === 'iron') {
+      // Reservar ~2,5 días de materia prima para talleres activos y exportar el resto de pieles/hierro
+      return Math.max(3, Math.ceil((needs[key] || 0) * 2.5));
+    }
     const days = BASIC_RESERVE_KEYS[key] ? EXPORT_RESERVE_DAYS : EXPORT_RESERVE_GOODS_DAYS;
     const raw = Math.ceil((needs[key] || 0) * days);
     if (key === 'wood') return Math.max(20, raw);
+    if (key === 'coal') return Math.max(12, raw);
     return raw;
+  }
+
+  function getExportReserve(hub, key, cachedNeeds = null) {
+    if (!hub) return 0;
+    if (hub.isMain && tradeRules.export && tradeRules.export[key] && typeof tradeRules.export[key].reserve === 'number') {
+      return Math.max(0, Math.round(tradeRules.export[key].reserve));
+    }
+    return getAutoExportReserve(hub, key, cachedNeeds);
   }
 
   function getExportSurplus(hub, key, cachedNeeds = null) {
     if (!hub || !RES_INFO[key] || !(RES_INFO[key].expVal > 0)) return 0;
+    if (hub.isMain && tradeRules.export && tradeRules.export[key] && tradeRules.export[key].enabled === false) {
+      return 0;
+    }
     const keep = getExportReserve(hub, key, cachedNeeds);
     return Math.max(0, Math.floor((hub.stock[key] || 0) - keep));
   }
@@ -2099,57 +2236,106 @@ function createRefugioGame() {
     return Math.max(2, Math.ceil(((info && info.expVal) || 2) * 1.25));
   }
 
+  function getAutoImportTarget(hub, key, cachedNeeds = null) {
+    if (!hub) return 0;
+    const needs = cachedNeeds || getHubDailyNeeds(hub);
+    const pop = Math.max(1, getHubPeople(hub.id).length);
+    if (key === 'food') return Math.max(8, Math.ceil(pop * 3.5));
+    if (key === 'coal') return needs.coal > 0.2 ? Math.max(6, Math.ceil(needs.coal * 2.5)) : 0;
+    if (key === 'wood') return Math.max(10, Math.ceil(Math.max(2, needs.wood) * 2.2));
+    if (key === 'clothes') return Math.max(3, Math.ceil(pop * 0.8));
+    if (key === 'iron') return getHubWorkersAt(hub.id, 'smithy_hq') > 0 ? 6 : 0;
+    if (key === 'pelt') return getHubWorkersAt(hub.id, 'tailor_hq') > 0 ? 6 : 0;
+    if (key === 'tools') return (hub.hqs.smithy_hq && hub.hqs.smithy_hq.level > 0) ? 0 : 2;
+    if (EXCLUSIVE_IMPORTS.includes(key)) return Math.max(2, Math.ceil(pop * 0.45));
+    return 0;
+  }
+
   function getExternalImportNeeds(hub, cachedNeeds = null) {
     const out = [];
     if (!hub) return out;
     const needs = cachedNeeds || getHubDailyNeeds(hub);
     const pop = Math.max(1, getHubPeople(hub.id).length);
     const st = hub.stock;
+    const impRule = (k) => (hub.isMain && tradeRules.import && tradeRules.import[k]) ? tradeRules.import[k] : null;
+    const addedKeys = {};
+    const pushReq = (key, qty, urgent) => {
+      const r = impRule(key);
+      if (r && r.enabled === false) return;
+      if (qty > 0) {
+        out.push({ key, qty, urgent });
+        addedKeys[key] = true;
+      }
+    };
 
     // 1. Escasez urgente de supervivencia (comida, carbón, madera)
     const foodNow = st.food || 0;
-    const foodTgt = Math.max(8, Math.ceil(pop * 3.5));
-    if (foodNow < Math.max(5, Math.ceil(pop * 2))) {
-      out.push({ key: 'food', qty: Math.max(1, Math.ceil(foodTgt - foodNow)), urgent: true });
+    const foodRule = impRule('food');
+    const foodTgt = (foodRule && typeof foodRule.target === 'number') ? foodRule.target : Math.max(8, Math.ceil(pop * 3.5));
+    const foodTrig = (foodRule && typeof foodRule.target === 'number') ? foodTgt : Math.max(5, Math.ceil(pop * 2));
+    if (foodNow < foodTrig) {
+      pushReq('food', Math.max(1, Math.ceil(foodTgt - foodNow)), foodNow < Math.max(5, Math.ceil(pop * 2)));
     }
     const coalNow = st.coal || 0;
-    if (needs.coal > 0.2) {
-      const coalTgt = Math.max(6, Math.ceil(needs.coal * 2.5));
-      if (coalNow < Math.max(3, Math.ceil(needs.coal * 1.2))) {
-        out.push({ key: 'coal', qty: Math.max(1, Math.ceil(coalTgt - coalNow)), urgent: true });
+    const coalRule = impRule('coal');
+    if (needs.coal > 0.2 || (coalRule && typeof coalRule.target === 'number' && coalRule.target > 0)) {
+      const coalTgt = (coalRule && typeof coalRule.target === 'number') ? coalRule.target : Math.max(6, Math.ceil(needs.coal * 2.5));
+      const coalTrig = (coalRule && typeof coalRule.target === 'number') ? Math.max(1, coalTgt) : Math.max(3, Math.ceil(needs.coal * 1.2));
+      if (coalNow < coalTrig) {
+        pushReq('coal', Math.max(1, Math.ceil(coalTgt - coalNow)), coalNow < 4);
       }
     }
     const woodNow = st.wood || 0;
-    const woodTgt = Math.max(10, Math.ceil(Math.max(2, needs.wood) * 2.2));
-    if (woodNow < 7) {
-      out.push({ key: 'wood', qty: Math.max(1, Math.ceil(woodTgt - woodNow)), urgent: true });
+    const woodRule = impRule('wood');
+    const woodTgt = (woodRule && typeof woodRule.target === 'number') ? woodRule.target : Math.max(10, Math.ceil(Math.max(2, needs.wood) * 2.2));
+    if (woodNow < (woodRule && typeof woodRule.target === 'number' ? woodTgt : 7)) {
+      pushReq('wood', Math.max(1, Math.ceil(woodTgt - woodNow)), woodNow < 7);
     }
 
     // 2. Abrigo, insumos de talleres activos y herramientas básicas sin herrería
     const cloNow = st.clothes || 0;
-    const cloTgt = Math.max(3, Math.ceil(pop * 0.8));
-    if (cloNow < Math.max(2, Math.ceil(pop * 0.45))) {
-      out.push({ key: 'clothes', qty: Math.max(1, Math.ceil(cloTgt - cloNow)), urgent: false });
+    const cloRule = impRule('clothes');
+    const cloTgt = (cloRule && typeof cloRule.target === 'number') ? cloRule.target : Math.max(3, Math.ceil(pop * 0.8));
+    if (cloNow < (cloRule && typeof cloRule.target === 'number' ? cloTgt : Math.max(2, Math.ceil(pop * 0.45)))) {
+      pushReq('clothes', Math.max(1, Math.ceil(cloTgt - cloNow)), false);
     }
-    if (getHubWorkersAt(hub.id, 'smithy_hq') > 0 && (st.iron || 0) < 4) {
-      out.push({ key: 'iron', qty: Math.max(1, Math.ceil(6 - (st.iron || 0))), urgent: false });
+    const ironRule = impRule('iron');
+    if ((getHubWorkersAt(hub.id, 'smithy_hq') > 0 && (st.iron || 0) < 4) || (ironRule && typeof ironRule.target === 'number' && (st.iron || 0) < ironRule.target)) {
+      const tgt = (ironRule && typeof ironRule.target === 'number') ? ironRule.target : 6;
+      pushReq('iron', Math.max(1, Math.ceil(tgt - (st.iron || 0))), false);
     }
-    if (getHubWorkersAt(hub.id, 'tailor_hq') > 0 && (st.pelt || 0) < 4) {
-      out.push({ key: 'pelt', qty: Math.max(1, Math.ceil(6 - (st.pelt || 0))), urgent: false });
+    const peltRule = impRule('pelt');
+    if ((getHubWorkersAt(hub.id, 'tailor_hq') > 0 && (st.pelt || 0) < 4) || (peltRule && typeof peltRule.target === 'number' && (st.pelt || 0) < peltRule.target)) {
+      const tgt = (peltRule && typeof peltRule.target === 'number') ? peltRule.target : 6;
+      pushReq('pelt', Math.max(1, Math.ceil(tgt - (st.pelt || 0))), false);
     }
     const hasSmithy = hub.hqs.smithy_hq && hub.hqs.smithy_hq.level > 0;
-    if (!hasSmithy && (st.tools || 0) < 2) {
-      out.push({ key: 'tools', qty: Math.max(1, Math.ceil(2 - (st.tools || 0))), urgent: false });
+    const toolsRule = impRule('tools');
+    const toolsTgt = (toolsRule && typeof toolsRule.target === 'number') ? toolsRule.target : (!hasSmithy ? 2 : 0);
+    if (toolsTgt > 0 && (st.tools || 0) < toolsTgt) {
+      pushReq('tools', Math.max(1, Math.ceil(toolsTgt - (st.tools || 0))), false);
     }
 
-    // 3. Bienes exclusivos de importación (cerveza, café, especias), priorizando el de menor stock
-    const luxCap = Math.max(3, Math.ceil(pop * 1.1));
+    // 3. Bienes exclusivos de importación (cerveza, café, especias) y otros recursos con objetivo manual
     const luxReqs = EXCLUSIVE_IMPORTS
-      .map((k) => ({ key: k, have: st[k] || 0, qty: Math.max(0, Math.floor(luxCap - (st[k] || 0))) }))
+      .map((k) => {
+        const r = impRule(k);
+        if (r && r.enabled === false) return { key: k, have: st[k] || 0, qty: 0 };
+        const cap = (r && typeof r.target === 'number') ? r.target : Math.max(2, Math.ceil(pop * 0.45));
+        return { key: k, have: st[k] || 0, qty: Math.max(0, Math.floor(cap - (st[k] || 0))) };
+      })
       .filter((x) => x.qty > 0)
       .sort((a, b) => a.have - b.have);
     for (let i = 0; i < luxReqs.length; i++) {
-      out.push({ key: luxReqs[i].key, qty: luxReqs[i].qty, urgent: false });
+      pushReq(luxReqs[i].key, luxReqs[i].qty, false);
+    }
+    for (let i = 0; i < IMPORT_ORDER.length; i++) {
+      const k = IMPORT_ORDER[i];
+      if (addedKeys[k]) continue;
+      const r = impRule(k);
+      if (r && r.enabled !== false && typeof r.target === 'number' && (st[k] || 0) < r.target) {
+        pushReq(k, Math.max(1, Math.ceil(r.target - (st[k] || 0))), false);
+      }
     }
     return out;
   }
@@ -2269,7 +2455,7 @@ function createRefugioGame() {
     hq.inBuf = hq.inBuf || {};
     const ib = hq.inBuf;
 
-    // Si nadie recoge el muelle (outBuf), el propio trabajador de la sede lo lleva al Almacén Central
+    // Si nadie recoge el muelle (outBuf), el propio trabajador lo lleva al Almacén Central al paso sin frenar la producción
     if (shouldHqSelfDeliver(hub, hq)) {
       const cap = Math.max(HAUL_CAP_PER_TICK, Math.ceil(10 * mult));
       if (deliverHqOutToWarehouse(hub, hq, def, cap, true) > 0.05) {
@@ -2277,43 +2463,60 @@ function createRefugioGame() {
       }
     }
 
-    const isOutdoorHq = Boolean((def && def.gatherBiomes) || p.hqId === 'scout_hq');
-    const outdoorBlocked = isOutdoorHq && isOutdoorGatherBlocked(hubTemp);
+    const weatherClosed = getHqWeatherClosedReason(hub, p.hqId);
 
-    if (didDeliver) {
-      // Turno dedicado a transportar la producción propia al almacén
-    } else if (outdoorBlocked) {
-      // Ventisca o < -50 °C: se suspende la recolección exterior (se permite entregar stock ya recogido)
+    if (weatherClosed) {
+      // Cierre por clima (ventisca, frío extremo o hielo invernal en pesca/ganadería): depende del almacén
       if (isNearCam(hub.cx + def.dx, hub.cy + def.dy) && p.workQuarter % 2 === 1) {
-        spawnFloat(hub.cx + def.dx, hub.cy + def.dy - 22, gustActive > 0 ? '❄ Ventisca' : `❄ ${hubTemp}°C`, '#0284C7', 9.5);
+        spawnFloat(hub.cx + def.dx, hub.cy + def.dy - 22, `❄ ${weatherClosed}`, '#0284C7', 9.5);
       }
     } else if (p.hqId === 'wood_hq') {
       const baseB = hasAdjacentExploredBiome(hub, ['forest']) ? 1.25 : 1;
       const fieldB = 1 + getFieldProdBonus(hub, ['forest']);
-      const amt = Number((8.5 * mult * ringRich * baseB * fieldB * q).toFixed(2));
+      const amt = Number((10.6 * mult * ringRich * baseB * fieldB * q).toFixed(2));
       didDeliver = depositToHqOut(hub, hq, def, 'wood', amt, fxX, fxY, 'wood', `+${amt.toFixed(1)} Mad.`, '#92400E');
     } else if (p.hqId === 'fish_hq') {
-      // Nv.1: ~10 hab. · Nv.2: ~72% pob. máx. · Nv.3: ~125% pob. máx.
+      // Producción compensada para acumular stock en almacén antes del cierre invernal por hielo (<= -40°C)
       const hasLake = hasAdjacentExploredBiome(hub, ['lake', 'fjord']);
       const fb = getFieldProdBonus(hub, ['lake', 'fjord']);
-      const foodTargets = [0, 10, maxPop * 0.72, maxPop * 1.25];
+      const foodTargets = [0, 12.8, maxPop * 0.90, maxPop * 1.48];
+      const peltTargets = [0, 1.9, maxPop * 0.14, maxPop * 0.22];
       const dayOut = getBalancedHqPerWorkerDay(hq.level, foodTargets, xp, moralMult, coldMult, coffeeMult, hasLake, fb);
+      const pDay = getBalancedHqPerWorkerDay(hq.level, peltTargets, xp, moralMult, coldMult, coffeeMult, hasLake, fb);
       const amt = Number((dayOut * q).toFixed(2));
-      didDeliver = depositToHqOut(hub, hq, def, 'food', amt, fxX, fxY, 'fish', `+${amt.toFixed(1)} Com.`, '#0284C7');
+      const pAmt = Number((pDay * q).toFixed(2));
+      const pTag = pAmt >= 0.1 ? ` +${pAmt.toFixed(1)} Piel` : '';
+      const d1 = depositToHqOut(hub, hq, def, 'food', amt, fxX, fxY, 'fish', `+${amt.toFixed(1)} Com.${pTag}`, '#0284C7');
+      const d2 = pAmt > 0 ? depositToHqOut(hub, hq, def, 'pelt', pAmt, fxX, fxY, 'pelt', '', '#A16207') : false;
+      didDeliver = d1 || d2;
     } else if (p.hqId === 'mine_hq') {
       const baseB = hasAdjacentExploredBiome(hub, ['coal', 'iron']) ? 1.35 : 0.85;
       const fieldB = 1 + getFieldProdBonus(hub, ['coal', 'iron']);
-      const cAmt = Number((5.4 * mult * ringRich * baseB * fieldB * q).toFixed(2));
+      const cAmt = Number((7.0 * mult * ringRich * baseB * fieldB * q).toFixed(2));
       const iAmt = Number((3.8 * mult * ringRich * baseB * fieldB * q).toFixed(2));
+      const gAmt = Number((3.6 * Math.min(2.2, mult) * ringRich * baseB * fieldB * q).toFixed(2));
       const d1 = depositToHqOut(hub, hq, def, 'coal', cAmt, fxX, fxY, 'coal', `+${cAmt.toFixed(1)} Carb. +${iAmt.toFixed(1)} Hier.`, '#334155');
       const d2 = depositToHqOut(hub, hq, def, 'iron', iAmt, fxX, fxY, 'iron', '', '#334155');
+      if (gAmt > 0) {
+        coins += gAmt;
+        stats.curDayGold += gAmt;
+        hq.goldAcc = (hq.goldAcc || 0) + gAmt;
+        if (hq.goldAcc >= 1) {
+          const wholeG = Math.floor(hq.goldAcc);
+          hq.goldAcc -= wholeG;
+          if (isNearCam(fxX, fxY, 260)) {
+            launchFly('coin', fxX, fxY - 8, hub.cx + 115, hub.cy - 55, true);
+            spawnFloat(fxX, fxY - 34, `+${wholeG}🪙 oro`, '#CA8A04', 11);
+          }
+        }
+      }
       didDeliver = d1 || d2;
     } else if (p.hqId === 'ranch_hq') {
-      // Nv.1: ~10 hab. + 3 Piel · Nv.2: ~72% pob. máx. · Nv.3: ~125% pob. máx. + piel justa para sastrería Nv.3
+      // Producción compensada para abastecer almacén frente al cierre invernal por helada (<= -38°C)
       const hasHunt = hasAdjacentExploredBiome(hub, ['hunt']);
       const fb = getFieldProdBonus(hub, ['hunt']);
-      const foodTargets = [0, 10, maxPop * 0.72, maxPop * 1.25];
-      const peltTargets = [0, 3.0, maxPop * 0.22, maxPop * 0.36];
+      const foodTargets = [0, 12.8, maxPop * 0.90, maxPop * 1.48];
+      const peltTargets = [0, 3.6, maxPop * 0.27, maxPop * 0.43];
       const fDay = getBalancedHqPerWorkerDay(hq.level, foodTargets, xp, moralMult, coldMult, coffeeMult, hasHunt, fb);
       const pDay = getBalancedHqPerWorkerDay(hq.level, peltTargets, xp, moralMult, coldMult, coffeeMult, hasHunt, fb);
       const fAmt = Number((fDay * q).toFixed(2));
@@ -2323,16 +2526,22 @@ function createRefugioGame() {
       didDeliver = d1 || d2;
     } else if (p.hqId === 'tailor_hq') {
       // 1 traje cubre 3 días (1/3 traje/hab./día): Nv.1 cubre 10 hab. (3,33/d) · Nv.3 cubre 150% pob. máx.
-      const clothTargets = [0, 10 / 3, maxPop * 0.28, (maxPop * 1.5) / 3];
-      const cDay = getBalancedHqPerWorkerDay(hq.level, clothTargets, xp, moralMult, coldMult, coffeeMult, null, 0);
-      const wantPelt = (cDay / 1.5) * q;
-      const want = Math.min(ib.pelt || 0, wantPelt);
-      if (want >= 0.08) {
-        const made = Number((want * 1.5).toFixed(2));
-        if (depositToHqOut(hub, hq, def, 'clothes', made, fxX, fxY, 'clothes', `+${made.toFixed(1)} Traj.`, '#7C3AED')) {
-          ib.pelt = Math.max(0, Number(((ib.pelt || 0) - want).toFixed(3)));
-          didDeliver = true;
+      const popNow = Math.max(1, getHubPeople(hub.id).length);
+      const maxClothesBuf = Math.max(10, Math.ceil(popNow * 4));
+      if ((st.clothes || 0) < maxClothesBuf) {
+        const clothTargets = [0, 10 / 3, maxPop * 0.28, (maxPop * 1.5) / 3];
+        const cDay = getBalancedHqPerWorkerDay(hq.level, clothTargets, xp, moralMult, coldMult, coffeeMult, null, 0);
+        const wantPelt = (cDay / 1.5) * q;
+        const want = Math.min(ib.pelt || 0, wantPelt);
+        if (want >= 0.08) {
+          const made = Number((want * 1.5).toFixed(2));
+          if (depositToHqOut(hub, hq, def, 'clothes', made, fxX, fxY, 'clothes', `+${made.toFixed(1)} Traj.`, '#7C3AED')) {
+            ib.pelt = Math.max(0, Number(((ib.pelt || 0) - want).toFixed(3)));
+            didDeliver = true;
+          }
         }
+      } else {
+        didDeliver = true;
       }
     } else if (p.hqId === 'smithy_hq') {
       // Acumular capacidad fraccional entre cuartos; consume hierro+carbón repartidos a inBuf
@@ -2393,9 +2602,9 @@ function createRefugioGame() {
         }
       }
     } else if (p.hqId === 'school_hq') {
-      // Forma colonos libres hasta SCHOOL_XP_CAPS[hq.level] (no produce bienes vendibles)
+      // Forma colonos libres hasta SCHOOL_XP_CAPS[hq.level] siguiendo la curva logarítmica
       const targetXp = SCHOOL_XP_CAPS[hq.level] || 0;
-      const targetDeliv = targetXp * DELIVERIES_PER_XP;
+      const targetDeliv = xpToDeliveries(targetXp);
       const maxStudents = 3 * hq.level;
       const gainDeliv = Math.max(2, Math.ceil(3.5 * mult));
       let trained = 0;
@@ -2403,9 +2612,9 @@ function createRefugioGame() {
       for (let i = 0; i < people.length && trained < maxStudents; i++) {
         const stP = people[i];
         if (stP.hubId !== hub.id || stP.hqId || stP.deliveries >= targetDeliv) continue;
-        const beforeXp = Math.floor(stP.deliveries / DELIVERIES_PER_XP);
+        const beforeXp = deliveriesToXp(stP.deliveries);
         stP.deliveries = Math.min(targetDeliv, stP.deliveries + gainDeliv);
-        const afterXp = Math.floor(stP.deliveries / DELIVERIES_PER_XP);
+        const afterXp = deliveriesToXp(stP.deliveries);
         if (afterXp > beforeXp) leveled++;
         trained++;
       }
@@ -2480,13 +2689,16 @@ function createRefugioGame() {
       let lastImpKey = null;
       let impCap = Math.max(1, Math.ceil(10 * mult * q));
       const impNeeds = getExternalImportNeeds(hub, needs);
+      const popHub = Math.max(1, getHubPeople(hub.id).length);
       for (let i = 0; i < impNeeds.length && impCap > 0; i++) {
         const req = impNeeds[i];
         const unitPrice = getImportPrice(req.key);
         const want = Math.min(req.qty, impCap);
-        const coinFloor = req.urgent ? 4 : 18;
-        const availCoins = Math.max(0, Math.floor((coins - coinsSpent) - coinFloor));
-        const maxBuy = Math.min(want, Math.floor((barterLeft + availCoins) / unitPrice));
+        const coinFloor = req.urgent ? 4 : Math.max(EXCLUSIVE_IMPORTS.includes(req.key) ? 85 : 55, popHub * 4);
+        const spendable = req.urgent
+          ? Math.max(0, Math.floor(barterLeft + Math.max(0, (coins - coinsSpent) - coinFloor)))
+          : Math.max(0, Math.floor((coins + barterLeft - coinsSpent) - coinFloor));
+        const maxBuy = Math.min(want, Math.floor(spendable / unitPrice));
         if (maxBuy <= 0) continue;
         const cost = maxBuy * unitPrice;
         const fromBarter = Math.min(barterLeft, cost);
@@ -2553,10 +2765,15 @@ function createRefugioGame() {
     }
 
     if (didDeliver) {
-      p.deliveries += 0.75; // 4 × 0.75 = 3 entregas por turno de 8h (+1 XP cada 5 entregas)
+      p.deliveries += 0.75; // 4 × 0.75 = 3 entregas/jornada (progreso con desaceleración logarítmica)
+      const econ = workerEconSpec(xp);
       const pay = Math.min(wage, Math.max(0, coins));
-      coins -= pay;
+      const taxBack = Number((pay * econ.taxRate).toFixed(3));
+      const netPocket = Math.max(0, pay - taxBack);
+      coins = coins - pay + taxBack;
+      p.pocket = Math.min(32, Number(((p.pocket || 0) + netPocket).toFixed(2)));
       stats.curDayWages += pay;
+      stats.curDayTaxes += taxBack;
       if (pay + 0.01 < wage) {
         p.moral = Math.max(10, p.moral - 2);
       }
@@ -2595,21 +2812,19 @@ function createRefugioGame() {
     const season = getSeasonInfo(day);
     tryUpgradeHousingFor(p, hub);
 
-    // El efecto térmico del café dura 1 jornada hasta el siguiente consumo
-    p.coffeeBuff = false;
+    // El efecto térmico del café dura 2 días tras tomarlo
+    p.coffeeDays = Math.max(0, (p.coffeeDays || 0) - 1);
+    p.coffeeBuff = p.coffeeDays > 0;
 
     let satisfied = 0;
     let totalChecks = 1; // comida siempre
-    let boughtLeisure = false;
-    let boughtBeer = false;
-    let boughtCoffee = false;
-    let boughtSpices = false;
+    let salesBill = 0;
+    let rentBill = 0;
 
-    // 1. COMIDA (3🪙/día) — compra directa al almacén (sin bolsillo individual)
+    // 1. COMIDA
     if (st.food >= 1) {
       st.food -= 1;
-      coins += PRICES.food;
-      stats.curDaySales += PRICES.food;
+      salesBill += PRICES.food;
       p.hungryDays = 0;
       satisfied++;
     } else {
@@ -2624,20 +2839,18 @@ function createRefugioGame() {
         p.houseIdx = -1;
       } else {
         totalChecks += 2;
-        coins += spec.rent;
-        stats.curDayRent += spec.rent;
+        rentBill += spec.rent;
         satisfied++;
 
         // Calor doméstico: el inquilino compra combustible (el más abundante) y lo lleva a su casa
         const fuelScale = 1 - spec.heatDisc;
-        const coalNeed = 0.45 * fuelScale;
-        const woodNeed = 1.0 * fuelScale;
+        const coalNeed = 0.25 * fuelScale;
+        const woodNeed = 0.55 * fuelScale;
         const buyFuel = pickMostAbundantFuel(st, woodNeed, coalNeed);
         if (buyFuel) {
           const needAmt = buyFuel === 'coal' ? coalNeed : woodNeed;
           st[buyFuel] = Math.max(0, Number(((st[buyFuel] || 0) - needAmt).toFixed(2)));
-          coins += PRICES.heat;
-          stats.curDaySales += PRICES.heat;
+          salesBill += PRICES.heat;
           p.homeFuelCarry = { kind: buyFuel, amt: 1.0, houseIdx: p.houseIdx };
           h.cold = false;
           satisfied++;
@@ -2650,14 +2863,13 @@ function createRefugioGame() {
       }
     }
 
-    // 4. TRAJES (9🪙 cada 3 días; en invierno polar se desgastan cada 2 días)
+    // 4. TRAJES (cada 3 días; 2d en invierno polar)
     p.clothesDays = Math.max(0, p.clothesDays - 1);
     if (p.clothesDays <= 0) {
       if (getHubTempC(hub) <= -14) totalChecks++;
       if (st.clothes >= 1) {
         st.clothes -= 1;
-        coins += PRICES.clothes;
-        stats.curDaySales += PRICES.clothes;
+        salesBill += PRICES.clothes;
         p.clothesDays = season.id === 'winter' ? 2 : 3;
         satisfied++;
       }
@@ -2665,52 +2877,58 @@ function createRefugioGame() {
       satisfied += 0.35;
     }
 
-    // 5. OCIO LOCAL (3🪙/día)
-    if (st.leisure >= 1) {
+    // 5. OCIO LOCAL (~cada 2 días)
+    if (st.leisure >= 1 && ((day + p.id) % 2 === 0 || p.moral < 78)) {
       st.leisure -= 1;
-      coins += PRICES.leisure;
-      stats.curDaySales += PRICES.leisure;
+      salesBill += PRICES.leisure;
       p.moral = Math.min(100, p.moral + 6);
-      boughtLeisure = true;
     }
 
-    // 6. BIENES EXCLUSIVOS IMPORTADOS (cerveza, café, especias)
-    if (st.beer >= 1) {
+    // 6. BIENES EXCLUSIVOS IMPORTADOS (rotación: cerveza / café / especias ~1 vez cada 3-4 días por persona)
+    const luxSlot = (day + p.id) % 4;
+    if (luxSlot === 0 && st.beer >= 1) {
       st.beer -= 1;
-      coins += PRICES.beer;
-      stats.curDaySales += PRICES.beer;
+      salesBill += PRICES.beer;
       p.moral = Math.min(100, p.moral + 6);
-      boughtBeer = true;
-    }
-    if (st.coffee >= 1) {
+    } else if (luxSlot === 1 && st.coffee >= 1) {
       st.coffee -= 1;
-      coins += PRICES.coffee;
-      stats.curDaySales += PRICES.coffee;
+      salesBill += PRICES.coffee;
       p.moral = Math.min(100, p.moral + 5);
+      p.coffeeDays = 2;
       p.coffeeBuff = true;
-      boughtCoffee = true;
-    }
-    if (st.spices >= 1) {
+    } else if (luxSlot === 2 && st.spices >= 1) {
       st.spices -= 1;
-      coins += PRICES.spices;
-      stats.curDaySales += PRICES.spices;
+      salesBill += PRICES.spices;
       p.moral = Math.min(100, p.moral + 4);
-      boughtSpices = true;
     }
 
-    // Índice de crecimiento y estancia (~14–24 días base; Capilla/Parroquia/Iglesia da arraigo y frena hasta −30%)
+    // Economía circular + ahorro: primero aparta ahorro del nivel, el resto vuelve al pueblo sin crear monedas
     const chEff = getHubChapelEffect(hub);
     p.stayDays = (p.stayDays || 0) + 1;
-    let growthGain = p.hqId ? 3.8 : 2.4;
-    if (p.houseIdx >= 0) growthGain += 0.8;
-    if (p.clothesDays > 0) growthGain += 0.4;
-    if (boughtLeisure) growthGain += 0.5;
-    if (boughtBeer) growthGain += 0.7;
-    if (boughtCoffee) growthGain += 0.6;
-    if (boughtSpices) growthGain += 0.5;
-    if (p.hungryDays > 0) growthGain *= 0.25;
-    if (chEff.growthSlow > 0) growthGain *= (1 - chEff.growthSlow);
-    p.growth = Math.min(100, Number(((p.growth || 0) + growthGain).toFixed(2)));
+    const hqObj = p.hqId && hub.hqs ? hub.hqs[p.hqId] : null;
+    const curXp = p.hqId && hqObj ? workerXp(p, hqObj.level) : workerXp(p, 0);
+    const econ = workerEconSpec(curXp);
+    let saveGain = p.hqId ? econ.saveDay : 0;
+    if (p.hungryDays > 0) saveGain *= 0.2;
+    if (chEff.growthSlow > 0) saveGain *= (1 - chEff.growthSlow);
+    const prevSav = Number(p.savings) || 0;
+    const pocketNow = Number(p.pocket) || 0;
+    const actualSave = Math.min(saveGain, Math.max(0, SAVINGS_GOAL - prevSav), pocketNow);
+    p.savings = Math.min(SAVINGS_GOAL, Number((prevSav + actualSave).toFixed(2)));
+    stats.curDaySavings += actualSave;
+    p.growth = Math.min(100, Number(((p.savings / SAVINGS_GOAL) * 100).toFixed(2)));
+
+    const totalBill = salesBill + rentBill;
+    const dispPocket = Math.max(0, pocketNow - actualSave);
+    const paidBack = Math.min(totalBill, dispPocket);
+    p.pocket = Math.max(0, Number((dispPocket - paidBack).toFixed(2)));
+    if (paidBack > 0 && totalBill > 0) {
+      const rentPaid = paidBack * (rentBill / totalBill);
+      const salesPaid = paidBack - rentPaid;
+      coins += paidBack;
+      stats.curDaySales += salesPaid;
+      stats.curDayRent += rentPaid;
+    }
 
     // Ajuste de moral diaria (Refugio tiene techo de moral 78%, ampliable ligeramente por fe)
     const ratio = satisfied / Math.max(1, totalChecks);
@@ -2751,44 +2969,65 @@ function createRefugioGame() {
 
     // Cerrar libro diario (incluyendo mantenimiento de la noche)
     stats.lastDayWages = Math.round(stats.curDayWages);
+    stats.lastDayTaxes = Math.round(stats.curDayTaxes);
     stats.lastDaySales = Math.round(stats.curDaySales);
     stats.lastDayRent = Math.round(stats.curDayRent);
     stats.lastDayMaint = Math.round(stats.curDayMaint);
     stats.lastDayExports = Math.round(stats.curDayExports);
     stats.lastDayImports = Math.round(stats.curDayImports);
     stats.lastDayTrade = Math.round(stats.curDayTrade);
+    stats.lastDayGold = Math.round(stats.curDayGold);
+    stats.lastDaySavings = Math.round(stats.curDaySavings);
     stats.curDayWages = 0;
+    stats.curDayTaxes = 0;
     stats.curDaySales = 0;
     stats.curDayRent = 0;
     stats.curDayMaint = 0;
     stats.curDayExports = 0;
     stats.curDayImports = 0;
     stats.curDayTrade = 0;
+    stats.curDayGold = 0;
+    stats.curDaySavings = 0;
 
     // Inmigración estacional al Refugio comunitario según atractivo (escuela, ocio, comida y combustible)
     for (let i = 0; i < hubs.length; i++) {
       const hub = hubs[i];
       const shelterUsed = countShelterTenants(hub.id);
-      const popNow = getHubPeople(hub.id).length;
+      const hubPplList = getHubPeople(hub.id);
+      const popNow = hubPplList.length;
+      const freeNow = hubPplList.filter((pp) => !pp.hqId).length;
+      let totalJobs = 0;
+      for (let j = 0; j < HQ_DEFS.length; j++) {
+        const q = hub.hqs[HQ_DEFS[j].id];
+        if (q && q.level > 0) totalJobs += (HQ_WORKER_CAPS[q.level] || 0);
+      }
+      const freeCap = Math.max(3, Math.round(totalJobs * 0.22));
       const maxPop = getHubMaxPop(hub);
       const att = computeHubAttractiveness(hub, day);
       if (hub.frozen || hub.heat < 45) {
         hub.lastImmMsg = 'Falta calor (mín. 45%)';
       } else if (shelterUsed >= hub.shelterCap || popNow >= maxPop) {
         hub.lastImmMsg = 'Sin plazas en el Refugio';
+      } else if (freeNow >= freeCap) {
+        hub.lastImmMsg = 'Sin vacantes laborales';
       } else if (hub.stock.food < 3) {
         hub.lastImmMsg = 'Falta comida (mín. 3)';
       } else if (curSeason.immigMult <= 0) {
         hub.lastImmMsg = `Pasos cerrados · abre en ${curSeason.daysUntilThaw}d`;
       } else {
-        hub.immigProg += att.dailyGain;
+        const paceMul = freeNow >= freeCap - 1 ? 0.5 : 1;
+        hub.immigProg += att.dailyGain * paceMul;
         let arrived = 0;
-        while (hub.immigProg >= 1 && countShelterTenants(hub.id) < hub.shelterCap && getHubPeople(hub.id).length < maxPop) {
+        let curFree = freeNow;
+        while (hub.immigProg >= 1 && countShelterTenants(hub.id) < hub.shelterCap && getHubPeople(hub.id).length < maxPop && curFree < freeCap) {
           hub.immigProg -= 1;
           arrived++;
+          curFree++;
           const schoolXp = getHubSchoolTargetXp(hub);
-          const startDeliv = schoolXp * DELIVERIES_PER_XP;
+          const startDeliv = xpToDeliveries(schoolXp);
           createPerson(hub.id, startDeliv, 0);
+          hub.immigArrived = (hub.immigArrived || 0) + 1;
+          stats.arrived = (stats.arrived || 0) + 1;
           if (isNearCam(hub.cx - 125, hub.cy - 55)) {
             spawnFloat(
               hub.cx - 125,
@@ -2814,32 +3053,51 @@ function createRefugioGame() {
       }
     }
 
-    // Marcha por estancia completada (índice de crecimiento >= 100%, máx. 1 por núcleo y día, mínimo 2 totales)
+    // Marcha al reunir bolsa de 500🪙 (nunca más rápido que el ritmo de llegadas; máx. 1 por núcleo)
     for (let hIdx = 0; hIdx < hubs.length && people.length > 2; hIdx++) {
       const hub = hubs[hIdx];
+      const att = computeHubAttractiveness(hub, day);
+      const annualDailyImm = Math.max(0.05, att.baseRate * 0.381); // factor medio anual (9.15/24)
+      const minGapDays = Math.max(3, Math.ceil(1.15 / annualDailyImm));
+      const popNow = getHubPeople(hub.id).length;
+      const gapOk = (day - (hub.lastDepartDay || -99)) >= minGapDays;
+      const arrivalBalanceOk = (hub.departedTotal || 0) < (hub.immigArrived || 0) || (curSeason.immigMult > 0 && popNow > 4);
+      if (!gapOk || !arrivalBalanceOk) continue;
+
       let leaveIdx = -1;
-      let bestGrowth = -1;
+      let bestSavings = -1;
       let bestStay = -1;
       for (let i = 0; i < people.length; i++) {
         const p = people[i];
-        if (p.hubId !== hub.id || (p.growth || 0) < 100) continue;
-        if (p.growth > bestGrowth || (p.growth === bestGrowth && (p.stayDays || 0) > bestStay)) {
+        const sav = p.savings || 0;
+        if (p.hubId !== hub.id || sav < SAVINGS_GOAL) continue;
+        if (sav > bestSavings || (sav === bestSavings && (p.stayDays || 0) > bestStay)) {
           leaveIdx = i;
-          bestGrowth = p.growth;
+          bestSavings = sav;
           bestStay = p.stayDays || 0;
         }
       }
       if (leaveIdx >= 0 && people.length > 2) {
         const departed = people.splice(leaveIdx, 1)[0];
-        const roleTxt = departed.hqId && HQ_MAP[departed.hqId]
-          ? `trabajador de ${getHqDisplay(HQ_MAP[departed.hqId], hub).name}`
+        if (departed.houseIdx >= 0) {
+          // Liberar plaza en Refugio trasladando a alguien al solar vacante si hay sitio
+          const mover = people.find((pp) => pp.hubId === hub.id && pp.houseIdx === -1);
+          if (mover) mover.houseIdx = departed.houseIdx;
+        }
+        const hqRef = departed.hqId && HQ_MAP[departed.hqId] ? HQ_MAP[departed.hqId] : null;
+        const tierLabel = hqRef ? rankName(workerXp(departed, (hub.hqs[departed.hqId] && hub.hqs[departed.hqId].level) || 1)) : 'colono';
+        const roleTxt = hqRef
+          ? `${tierLabel.toLowerCase()} de ${getHqDisplay(hqRef, hub).name}`
           : 'colono libre';
-        hub.immigProg = Number(((hub.immigProg || 0) + 0.20).toFixed(3));
+        const yearsTxt = formatDaysCompact((departed.stayDays || 0) / YEAR_DAYS);
+        hub.immigProg = Number(((hub.immigProg || 0) + 0.25).toFixed(3));
+        hub.departedTotal = (hub.departedTotal || 0) + 1;
+        hub.lastDepartDay = day;
         stats.departed = (stats.departed || 0) + 1;
         const slotNote = departed.hqId ? ' · plaza libre' : '';
-        showToast(`🧳 Un ${roleTxt} completó su estancia en ${hub.name} y se marchó${slotNote}`);
+        showToast(`🧳 Un ${roleTxt} reunió ${SAVINGS_GOAL}🪙 (${yearsTxt} años en ${hub.name}) y se marchó${slotNote}`);
         if (isNearCam(hub.cx - 125, hub.cy - 55)) {
-          spawnFloat(hub.cx - 125, hub.cy - 68, '🧳 Estancia completada', '#0369A1', 12);
+          spawnFloat(hub.cx - 125, hub.cy - 68, `🧳 ${SAVINGS_GOAL}🪙 · retiro`, '#0369A1', 12);
         }
       }
     }
@@ -2915,16 +3173,23 @@ function createRefugioGame() {
             building: Boolean(h.hqs[k].building), workDone: Number((h.hqs[k].workDone || 0).toFixed(2)), workReq: Number(h.hqs[k].workReq || 0),
             dKey: Number(h.hqs[k].workDay || 0), dDone: Number((h.hqs[k].dayHoursDone || 0).toFixed(2)),
             prodAcc: Number((h.hqs[k].prodAcc || 0).toFixed(2)),
+            goldAcc: Number((h.hqs[k].goldAcc || 0).toFixed(2)),
             ob: h.hqs[k].outBuf || {}, ib: h.hqs[k].inBuf || {}
           }])),
-          immigProg: Number(h.immigProg.toFixed(2))
+          immigProg: Number(h.immigProg.toFixed(2)),
+          immArr: h.immigArrived || 0,
+          depTot: h.departedTotal || 0,
+          lastDep: typeof h.lastDepartDay === 'number' ? h.lastDepartDay : -99
         })),
         people: people.map((p) => ({
           hubId: p.hubId, shift: p.shift, hqId: p.hqId, houseIdx: p.houseIdx,
           deliveries: Number((p.deliveries || 0).toFixed(2)),
+          savings: Number((p.savings || 0).toFixed(2)),
+          pocket: Number((p.pocket || 0).toFixed(2)),
           growth: Number((p.growth || 0).toFixed(2)),
           stayDays: p.stayDays || 0,
           coffeeBuff: Boolean(p.coffeeBuff),
+          coffeeDays: p.coffeeDays || 0,
           clothesDays: p.clothesDays,
           moral: Math.round(p.moral), hungryDays: p.hungryDays,
           lastWorkDay: p.lastWorkDay, workQuarter: p.workQuarter || 0,
@@ -2934,7 +3199,8 @@ function createRefugioGame() {
         routes: tradeRoutes.map((r) => ({ aId: r.aId, bId: r.bId, x: Math.round(r.x), y: Math.round(r.y), dir: r.dir, carrying: r.carrying, amount: r.amount, lastProfit: r.lastProfit })),
         sectors: secArr,
         stats,
-        milestonesDone
+        milestonesDone,
+        tradeRules
       };
       Storage.set(SAVE_KEY, JSON.stringify(payload));
     } catch {
@@ -2979,10 +3245,16 @@ function createRefugioGame() {
       nextPartyId = 1;
       nextRouteId = 1;
       milestonesDone = p.milestonesDone || {};
+      tradeRules = {
+        export: (p.tradeRules && p.tradeRules.export && typeof p.tradeRules.export === 'object') ? p.tradeRules.export : {},
+        import: (p.tradeRules && p.tradeRules.import && typeof p.tradeRules.import === 'object') ? p.tradeRules.import : {}
+      };
+      focusedHqId = null;
+      focusedHouseIdx = null;
       stats = Object.assign({
-        exportsDone: 0, importsDone: 0, steelMade: 0, sectorsRevealed: 0, departed: 0,
-        lastDayWages: 0, lastDaySales: 0, lastDayRent: 0, lastDayMaint: 0, lastDayExports: 0, lastDayImports: 0, lastDayTrade: 0,
-        curDayWages: 0, curDaySales: 0, curDayRent: 0, curDayMaint: 0, curDayExports: 0, curDayImports: 0, curDayTrade: 0
+        exportsDone: 0, importsDone: 0, steelMade: 0, sectorsRevealed: 0, departed: 0, arrived: 0,
+        lastDayWages: 0, lastDayTaxes: 0, lastDaySales: 0, lastDayRent: 0, lastDayMaint: 0, lastDayExports: 0, lastDayImports: 0, lastDayTrade: 0, lastDayGold: 0, lastDaySavings: 0,
+        curDayWages: 0, curDayTaxes: 0, curDaySales: 0, curDayRent: 0, curDayMaint: 0, curDayExports: 0, curDayImports: 0, curDayTrade: 0, curDayGold: 0, curDaySavings: 0
       }, p.stats || {});
 
       // Reconstruir núcleos (compatible con guardados v2 previos sin school_hq/building/allowOvertime)
@@ -2993,6 +3265,9 @@ function createRefugioGame() {
         h.frozen = Boolean(hd.frozen);
         h.allowOvertime = hd.allowOvertime !== false;
         h.immigProg = Number(hd.immigProg) || 0;
+        h.immigArrived = Math.max(0, Number(hd.immArr) || 0);
+        h.departedTotal = Math.max(0, Number(hd.depTot) || 0);
+        h.lastDepartDay = typeof hd.lastDep === 'number' ? hd.lastDep : -99;
         if (Array.isArray(hd.houses)) {
           for (let j = 0; j < Math.min(h.houses.length, hd.houses.length); j++) {
             const x = hd.houses[j];
@@ -3020,6 +3295,7 @@ function createRefugioGame() {
               h.hqs[k].workDay = Number(qd.dKey) || day;
               h.hqs[k].dayHoursDone = Math.max(0, Number(qd.dDone) || 0);
               h.hqs[k].prodAcc = Number(qd.prodAcc) || 0;
+              h.hqs[k].goldAcc = Number(qd.goldAcc) || 0;
               h.hqs[k].outBuf = qd.ob && typeof qd.ob === 'object' ? Object.assign({}, qd.ob) : {};
               h.hqs[k].inBuf = qd.ib && typeof qd.ib === 'object' ? Object.assign({}, qd.ib) : {};
               h.hqs[k].noFunds = false;
@@ -3098,12 +3374,16 @@ function createRefugioGame() {
           const pd = p.people[i];
           const hId = Math.max(0, Math.min(hubs.length - 1, Number(pd.hubId) || 0));
           const deliv = Number(pd.deliveries) || 0;
-          const loadedGrowth = typeof pd.growth === 'number'
-            ? Math.max(0, Math.min(100, pd.growth))
-            : Math.min(60, Math.round(deliv * 0.6 + ((i * 11) % 24)));
-          const per = createPerson(hId, deliv, loadedGrowth);
+          const loadedSavings = typeof pd.savings === 'number'
+            ? Math.max(0, Math.min(SAVINGS_GOAL, pd.savings))
+            : (typeof pd.growth === 'number'
+              ? Math.max(0, Math.min(SAVINGS_GOAL, (pd.growth / 100) * SAVINGS_GOAL * 0.5))
+              : 0);
+          const per = createPerson(hId, deliv, loadedSavings);
+          per.pocket = typeof pd.pocket === 'number' ? Math.max(0, Math.min(32, pd.pocket)) : 8;
           per.stayDays = Math.max(0, Number(pd.stayDays) || 0);
           per.coffeeBuff = Boolean(pd.coffeeBuff);
+          per.coffeeDays = Number(pd.coffeeDays) || (per.coffeeBuff ? 1 : 0);
           per.shift = (Number(pd.shift) || 0) % 3;
           const rawHqId = (pd.hqId === 'import_hq' || pd.hqId === 'trade_hq') ? 'export_hq' : pd.hqId;
           const targetHqObj = rawHqId ? hubs[hId].hqs[rawHqId] : null;
@@ -3149,6 +3429,7 @@ function createRefugioGame() {
       player.coldWarnCd = 0;
       player.dmgFxCd = 0;
       player.rescuedCd = 0;
+      player.stopTime = 0;
       player.inCamp = isPointInsideWarmCamp(player.x, player.y);
       player.sledX = player.x - 25;
       player.sledY = Math.min(maxY + 4, player.y);
@@ -3178,6 +3459,8 @@ function createRefugioGame() {
     pickingSite = false;
     panelHubId = 0;
     panelTab = 'summary';
+    focusedHqId = null;
+    focusedHouseIdx = null;
 
     sectors = new Map();
     hubs = [];
@@ -3189,15 +3472,16 @@ function createRefugioGame() {
     particles = [];
     floats = [];
     milestonesDone = {};
+    tradeRules = { export: {}, import: {} };
     nextPersonId = 1;
     nextPartyId = 1;
     nextRouteId = 1;
     nextShiftIdx = 0;
 
     stats = {
-      exportsDone: 0, importsDone: 0, steelMade: 0, sectorsRevealed: 0, departed: 0,
-      lastDayWages: 0, lastDaySales: 0, lastDayRent: 0, lastDayMaint: 0, lastDayExports: 0, lastDayImports: 0, lastDayTrade: 0,
-      curDayWages: 0, curDaySales: 0, curDayRent: 0, curDayMaint: 0, curDayExports: 0, curDayImports: 0, curDayTrade: 0
+      exportsDone: 0, importsDone: 0, steelMade: 0, sectorsRevealed: 0, departed: 0, arrived: 0,
+      lastDayWages: 0, lastDayTaxes: 0, lastDaySales: 0, lastDayRent: 0, lastDayMaint: 0, lastDayExports: 0, lastDayImports: 0, lastDayTrade: 0, lastDayGold: 0, lastDaySavings: 0,
+      curDayWages: 0, curDayTaxes: 0, curDaySales: 0, curDayRent: 0, curDayMaint: 0, curDayExports: 0, curDayImports: 0, curDayTrade: 0, curDayGold: 0, curDaySavings: 0
     };
 
     // Núcleo 1 (centro) con stock inicial cómodo para sostener los primeros 3 días de obra
@@ -3208,8 +3492,8 @@ function createRefugioGame() {
     ensureFrontierAround(-1, 0);
     ensureFrontierAround(1, 0);
 
-    // 4 habitantes iniciales escalonados en crecimiento para que no se marchen todos a la vez
-    for (let i = 0; i < 4; i++) createPerson(0, 0, i * 10);
+    // 4 habitantes iniciales escalonados ligeramente en ahorro para evitar retiros simultáneos
+    for (let i = 0; i < 4; i++) createPerson(0, 0, i * 35);
 
     player.x = 0;
     player.y = 44;
@@ -3217,6 +3501,7 @@ function createRefugioGame() {
     player.sledY = 44;
     player.vx = 0;
     player.vy = 0;
+    player.stopTime = 0;
     player.stack = [];
     player.dropCd = 0;
     player.buildCd = 0;
@@ -3314,11 +3599,17 @@ function createRefugioGame() {
     player.x += player.vx * dt;
     player.y = Math.min(getMaxAllowedY(), player.y + player.vy * dt);
 
-    // Limitar suavemente a la línea de costa sur (mar polar)
+    // Limitar suavemente a la línea de costa sur (mar polar) y exigir estar parado para empezar a descargar
     if (ilen > 0.05) {
       player.angle = Math.atan2(player.vy, player.vx);
       player.bob += dt * (9 + 4 * ilen);
+      player.stopTime = 0;
+    } else if (Math.hypot(player.vx, player.vy) <= 10) {
+      player.stopTime = (player.stopTime || 0) + dt;
+    } else {
+      player.stopTime = 0;
     }
+    const canStartUnload = (player.stopTime || 0) >= 0.14;
     player.swayX += (-player.vx * 0.015 - player.swayX) * Math.min(1, dt * 8);
     player.swayY += (-player.vy * 0.015 - player.swayY) * Math.min(1, dt * 8);
 
@@ -3337,9 +3628,9 @@ function createRefugioGame() {
       player.sledY = Math.min(getMaxAllowedY() + 4, player.y - Math.sin(player.angle) * wantDist);
     }
 
-    // 1b. Supervivencia térmica del líder: fuera de un campamento caliente pierde puntos de vida
+    // 1b. Supervivencia térmica del líder: fuera de un campamento caliente pierde puntos de vida (atenuado por equipo)
     const playerTempC = getAmbientTempAt(player.x, player.y);
-    const playerGatherBlocked = isOutdoorGatherBlocked(playerTempC);
+    const playerGatherBlocked = isPlayerGatherBlocked(playerTempC);
     player.inCamp = isPointInsideWarmCamp(player.x, player.y);
     if (player.inCamp) {
       if (player.hp < player.maxHp) {
@@ -3351,7 +3642,7 @@ function createRefugioGame() {
       const drain = getOutsideColdDrainPerSec(playerTempC);
       player.hp = Math.max(0, player.hp - drain * dt);
       if (player.dmgFxCd <= 0 && (playerGatherBlocked || player.hp < 55)) {
-        spawnFloat(player.x, player.y - 28, `−${Math.round(drain)} ❤❄`, '#DC2626', 10.5);
+        spawnFloat(player.x, player.y - 28, `−${drain.toFixed(1)} ❤❄`, '#DC2626', 10.5);
         player.dmgFxCd = 1.6;
       }
       if (player.hp <= 0) {
@@ -3381,7 +3672,8 @@ function createRefugioGame() {
           } else if (Math.hypot(player.x - n.x, player.y - n.y) < 42) {
             if (playerGatherBlocked) {
               if (player.coldWarnCd <= 0) {
-                const reason = gustActive > 0 ? 'Ventisca' : `${playerTempC}°C (< −50°C)`;
+                const limC = getPlayerGatherMinTempC();
+                const reason = gustActive > 0 ? 'Ventisca' : `${playerTempC}°C (< ${limC}°C)`;
                 spawnFloat(n.x, n.y - 22, `❄ ${reason}`, '#0369A1', 10.5);
                 showToast(`❄ ${reason}: no se pueden recoger recursos`);
                 player.coldWarnCd = 2.6;
@@ -3409,8 +3701,8 @@ function createRefugioGame() {
     const nearInfo = getNearestHub(player.x, player.y);
     const nearHub = nearInfo.hub;
 
-    if (nearHub && nearInfo.dist < 420 && player.stack.length > 0 && player.dropCd <= 0) {
-      // Horno del núcleo: acepta madera y carbón (+calor y +moneda pequeña)
+    if (nearHub && nearInfo.dist < 420 && player.stack.length > 0 && player.dropCd <= 0 && canStartUnload) {
+      // Horno del núcleo: solo descarga si el protagonista está parado (pasar por encima en movimiento no descarga)
       const fDist = Math.hypot(player.x - nearHub.cx, player.y - (nearHub.cy - 70));
       if (fDist < 68) {
         const idx = player.stack.findIndex((k) => k === 'coal' || k === 'wood');
@@ -3430,7 +3722,7 @@ function createRefugioGame() {
           player.dropCd = 0.085;
         }
       }
-      // Almacén Central: deposita cualquier recurso de la mochila (+ pequeña prima manual para evitar bloqueo)
+      // Almacén Central: deposita cualquier recurso de la mochila estando parado
       const wDist = Math.hypot(player.x - (nearHub.cx + 115), player.y - (nearHub.cy - 55));
       if (wDist < 66 && player.dropCd <= 0 && player.stack.length > 0) {
         const k = player.stack.pop();
@@ -3501,8 +3793,8 @@ function createRefugioGame() {
       }
     }
 
-    // Reparto manual gratuito cuando el líder pasa junto a una sede activa (vacía muelle / surte taller)
-    if (nearHub && nearInfo.dist < 420 && player.dropCd <= 0) {
+    // Reparto manual gratuito cuando el líder se detiene en una sede activa (vacía muelle / surte taller)
+    if (nearHub && nearInfo.dist < 420 && player.dropCd <= 0 && canStartUnload) {
       for (let i = 0; i < HQ_DEFS.length; i++) {
         const d = HQ_DEFS[i];
         const hq = nearHub.hqs[d.id];
@@ -3525,8 +3817,8 @@ function createRefugioGame() {
       }
     }
 
-    if (!manualBuilding && player.buildCd <= 0) {
-      // A) Obras al pisar dentro del núcleo: cobran SOLO desde la bolsa del jugador (nunca vacían el almacén al pasar)
+    if (!manualBuilding && player.buildCd <= 0 && canStartUnload) {
+      // A) Obras al detenerse sobre el solar: cobran SOLO desde la bolsa del jugador (pasar por encima en marcha no descarga)
       if (nearHub && nearInfo.dist < 420) {
         let hitPad = false;
         // Solares de casas
@@ -3606,7 +3898,7 @@ function createRefugioGame() {
       const hub = hubs[i];
       const tempC = getHubTempC(hub);
       const coldHouses = hub.houses.reduce((acc, h) => acc + (h.level > 0 && h.cold ? 1 : 0), 0);
-      const baseDrain = (0.72 + Math.abs(tempC + 6) * 0.036) * (gustActive > 0 ? 1.45 : 1) * (1 + coldHouses * 0.14);
+      const baseDrain = (0.58 + Math.abs(tempC + 6) * 0.025) * (gustActive > 0 ? 1.35 : 1) * (1 + coldHouses * 0.14);
       hub.heat = Math.max(0, hub.heat - baseDrain * dt);
 
       hub.stokeCd = Math.max(0, hub.stokeCd - dt);
@@ -3670,8 +3962,8 @@ function createRefugioGame() {
               p.ty = hub.cy - 45;
               p.carrying = topRes === 'food' ? (def.gatherRes || 'fish') : topRes;
             }
-          } else if ((p.hqId === 'scout_hq' || def.gatherBiomes) && isOutdoorGatherBlocked(getHubTempC(hub))) {
-            // Refugiados en el campamento mientras dure la ventisca o el frío < -50 °C
+          } else if ((p.hqId === 'scout_hq' || def.gatherBiomes) && getHqWeatherClosedReason(hub, p.hqId)) {
+            // Refugiados en el campamento mientras la sede esté cerrada por clima/hielo/ventisca
             const ang = (p.id * 1.1) % TWO_PI;
             p.tx = hub.cx + Math.cos(ang) * 46;
             p.ty = hub.cy - 68 + Math.sin(ang) * 32;
@@ -3727,6 +4019,7 @@ function createRefugioGame() {
               if (moved) {
                 const pay = Math.min(tickWage, Math.max(0, coins));
                 coins -= pay;
+                p.pocket = Math.min(32, Number(((p.pocket || 0) + pay).toFixed(2)));
                 stats.curDayWages += pay;
                 p.deliveries += 0.75;
                 if (!canPay) p.moral = Math.max(15, p.moral - 1);
@@ -3739,6 +4032,7 @@ function createRefugioGame() {
               const tickWage = Number((BUILDER_DAY_WAGE * (actualH / 8)).toFixed(2));
               if (coins >= tickWage) {
                 coins -= tickWage;
+                p.pocket = Math.min(32, Number(((p.pocket || 0) + tickWage).toFixed(2)));
                 stats.curDayWages += tickWage;
                 p.deliveries += 0.75 * (actualH / 2);
                 curSite.obj.noFunds = false;
@@ -3754,7 +4048,7 @@ function createRefugioGame() {
           // Sin reparto ni obra pendiente: si hay Escuela con maestro, camina a clase
           const schTargetXp = getHubSchoolTargetXp(hub);
           const schDef = HQ_MAP.school_hq;
-          if (schTargetXp > 0 && schDef && p.deliveries < schTargetXp * DELIVERIES_PER_XP) {
+          if (schTargetXp > 0 && schDef && p.deliveries < xpToDeliveries(schTargetXp)) {
             p.phaseState = 'study';
             const a = p.id * 1.9;
             p.tx = hub.cx + schDef.dx + Math.cos(a) * 18;
@@ -3819,6 +4113,7 @@ function createRefugioGame() {
                 if (coins >= otWage) {
                   p.lastOtDay = cycleDay;
                   coins -= otWage;
+                  p.pocket = Math.min(32, Number(((p.pocket || 0) + otWage).toFixed(2)));
                   stats.curDayWages += otWage;
                   p.moral = Math.max(15, p.moral - OVERTIME_MORAL_COST * (actualH / 4));
                   p.deliveries += 1.5 * (actualH / 4);
@@ -3833,6 +4128,7 @@ function createRefugioGame() {
               if (coins >= otWage && executeHaulTask(hub, otTarget, HAUL_CAP_PER_TICK * 2, p.x, p.y)) {
                 p.lastOtDay = cycleDay;
                 coins -= otWage;
+                p.pocket = Math.min(32, Number(((p.pocket || 0) + otWage).toFixed(2)));
                 stats.curDayWages += otWage;
                 p.moral = Math.max(15, p.moral - OVERTIME_MORAL_COST);
                 p.deliveries += 1.5;
@@ -4373,7 +4669,7 @@ function createRefugioGame() {
       ctx.fill();
       drawResourceToken(ctx, n.kind, x, y - 3, 0.95);
     }
-    if (isOutdoorGatherBlocked(getAmbientTempAt(x, y))) {
+    if (isPlayerGatherBlocked(getAmbientTempAt(x, y))) {
       ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
       ctx.beginPath();
       ctx.arc(x + 10, y - 16, 7.5, 0, TWO_PI);
@@ -5046,9 +5342,17 @@ function createRefugioGame() {
         ctx.textAlign = 'center';
         ctx.fillText(disp.glyph, qx, qy + 7);
 
-        // Insignia de muelle pendiente de reparto por desempleados
+        // Insignia de muelle pendiente de reparto por desempleados o cierre por clima
         const outTot = Math.floor(sumBuf(hq.outBuf));
-        if (outTot >= 1) {
+        const closedMsg = getHqWeatherClosedReason(hub, d.id);
+        if (closedMsg) {
+          drawRRect(ctx, qx - 24, qy - 31, 48, 11, 4);
+          ctx.fillStyle = '#0284C7';
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 7px system-ui, -apple-system, sans-serif';
+          ctx.fillText('❄ CERRADA', qx, qy - 23);
+        } else if (outTot >= 1) {
           drawRRect(ctx, qx + 8, qy - 26, 22, 11, 4);
           ctx.fillStyle = outTot >= 14 ? '#DC2626' : '#0F766E';
           ctx.fill();
@@ -5626,9 +5930,9 @@ function createRefugioGame() {
     }
     if (phase === 'PLAYING' && !player.inCamp) {
       const pTemp = getAmbientTempAt(player.x, player.y);
-      const severe = isOutdoorGatherBlocked(pTemp) || player.hp < 65;
+      const severe = isPlayerGatherBlocked(pTemp) || player.hp < 65;
       if (severe) {
-        const intensity = Math.min(0.42, (1 - player.hp / player.maxHp) * 0.35 + (isOutdoorGatherBlocked(pTemp) ? 0.14 : 0));
+        const intensity = Math.min(0.42, (1 - player.hp / player.maxHp) * 0.35 + (isPlayerGatherBlocked(pTemp) ? 0.14 : 0));
         const g = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.3, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.65);
         g.addColorStop(0, 'rgba(56, 189, 248, 0)');
         g.addColorStop(1, player.hp < 35 ? `rgba(220, 38, 38, ${intensity.toFixed(3)})` : `rgba(56, 189, 248, ${intensity.toFixed(3)})`);
@@ -5900,26 +6204,34 @@ function createRefugioGame() {
       </div>
     `;
 
+    const needs = getHubDailyNeeds(hub);
+    const coldSpec = getPlayerColdResistSpec();
+
     let html = '';
     if (panelTab === 'summary') {
-      const netLast = Math.round(
-        (stats.lastDaySales + stats.lastDayRent + stats.lastDayExports + stats.lastDayTrade) -
-        (stats.lastDayWages + stats.lastDayMaint + stats.lastDayImports)
-      );
       const pendingOut = Math.round(getHubPendingOut(hub));
       const schLvl = getHubSchoolLevel(hub);
-      const avgGrowth = hubPpl.length ? Math.round(hubPpl.reduce((a, pp) => a + (pp.growth || 0), 0) / hubPpl.length) : 0;
-      const nearLeave = hubPpl.filter((pp) => (pp.growth || 0) >= 85).length;
+      const avgSavings = hubPpl.length ? Math.round(hubPpl.reduce((a, pp) => a + (pp.savings || 0), 0) / hubPpl.length) : 0;
+      const avgStayYears = hubPpl.length ? (hubPpl.reduce((a, pp) => a + (pp.stayDays || 0), 0) / hubPpl.length / YEAR_DAYS) : 0;
+      const nearLeave = hubPpl.filter((pp) => (pp.savings || 0) >= SAVINGS_GOAL * 0.85).length;
       const chEff = getHubChapelEffect(hub);
+      const closedHqs = [];
+      for (let i = 0; i < HQ_DEFS.length; i++) {
+        const d = HQ_DEFS[i];
+        const q = hub.hqs[d.id];
+        if (!q || q.level <= 0) continue;
+        const cr = getHqWeatherClosedReason(hub, d.id);
+        if (cr) closedHqs.push(`${d.short} (${cr})`);
+      }
       html += `
         <div class="refugio-card">
           <div class="refugio-card-row">
             <div>
               <div class="refugio-card-title">${hub.isMain ? '⚓ Campo base (costa/río)' : '🛷 Puesto secundario'} · Radio ${getWarehouseRadius()}px</div>
               <div class="refugio-card-meta">Horno auto (0 trabajo): <strong>${Math.round(hub.heat)}%</strong>${hub.frozen ? ' (CONGELADO)' : ''} · Quema ${(hub.stock.coal || 0) > (hub.stock.wood || 0) ? 'carbón' : 'madera'} · Libres: <strong>${freePpl}</strong> · Muelles sede: <strong>${pendingOut}</strong></div>
-              <div class="refugio-card-meta" style="color:#1d4ed8;">📚 Escuela Nv.${schLvl}${chEff.lvl > 0 ? ` · <span style="color:#6D28D9;">⛪ ${chEff.label} Nv.${chEff.lvl} (−${Math.round(chEff.growthSlow * 100)}% marcha)</span>` : ''}</div>
+              <div class="refugio-card-meta" style="color:#1d4ed8;">📚 Escuela Nv.${schLvl}${chEff.lvl > 0 ? ` · <span style="color:#6D28D9;">⛪ ${chEff.label} Nv.${chEff.lvl} (−${Math.round(chEff.growthSlow * 100)}% ahorro/marcha)</span>` : ''}</div>
               <div class="refugio-card-meta" style="color:${season.color};">${season.icon} <strong>${season.name}</strong> (d.${season.dayInYear}/${YEAR_DAYS}, quedan ${season.daysLeft}d) · Atractivo: <strong>${hubAtt.total}/100</strong> (${season.immigMult > 0 ? `+${Math.round(hubAtt.dailyGain * 100)}%/d emigr.` : `pasos cerrados, abre en ${season.daysUntilThaw}d`})</div>
-              <div class="refugio-card-meta">🧳 Crecimiento medio: <strong>${avgGrowth}%</strong>${nearLeave > 0 ? ` · <strong style="color:#b45309;">${nearLeave} cerca de marcharse (≥85%)</strong>` : ''}${stats.departed > 0 ? ` · Marchados: ${stats.departed}` : ''}</div>
+              <div class="refugio-card-meta">🧳 Bolsa media: <strong>${avgSavings}/${SAVINGS_GOAL}🪙</strong> · Estancia media: <strong>${formatDaysCompact(avgStayYears)} años</strong>${nearLeave > 0 ? ` · <strong style="color:#b45309;">${nearLeave} próximo${nearLeave > 1 ? 's' : ''} a retirarse</strong>` : ''}${stats.departed > 0 ? ` · Retirados: ${stats.departed}` : ''}</div>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
               <button type="button" class="refugio-btn-sm is-amber" data-action="stoke-hub">🔥 +Calor</button>
@@ -5931,6 +6243,7 @@ function createRefugioGame() {
           </div>
         </div>
 
+        ${closedHqs.length > 0 ? `<div class="refugio-card is-warn"><strong>❄ Cierre por clima:</strong> ${closedHqs.join(' · ')}. La colonia consume reservas del Almacén hasta que mejore la temperatura.</div>` : ''}
         ${freePpl === 0 ? `<div class="refugio-card is-warn"><strong>Sin desempleados:</strong> el horno se alimenta solo y cada sede lleva su propia producción si se acumula; para surtir talleres y construir usa <strong>horas extra</strong> o tu bolsa.</div>` : ''}
 
         ${otBarHtml}
@@ -5938,7 +6251,7 @@ function createRefugioGame() {
         ${activeSites.length > 0 ? `
           <div class="refugio-card">
             <div class="refugio-card-title">Obras activas (${activeSites.length}) · 0🪙 directas (solo salarios)</div>
-            <div class="refugio-card-meta">${freePpl > 0 ? `${freePpl} desempleado(s) reparten materias primas y construyen a ${BUILDER_DAY_WAGE}🪙/8h.` : (otOn ? 'Sin libres: empleados harán 4h extra (reparto y obra).' : 'Sin libres y horas extra desactivadas: pisa el solar para avanzar.')}</div>
+            <div class="refugio-card-meta">${freePpl > 0 ? `${freePpl} desempleado(s) reparten materias primas y construyen a ${BUILDER_DAY_WAGE}🪙/8h.` : (otOn ? 'Sin libres: empleados harán 4h extra (reparto y obra).' : 'Sin libres y horas extra desactivadas: detente sobre el solar para avanzar.')}</div>
             ${activeSites.map((s) => formatBuildBarHtml(s.obj, s.label)).join('')}
           </div>
         ` : ''}
@@ -5946,67 +6259,192 @@ function createRefugioGame() {
         <div class="refugio-card">
           <div class="refugio-card-title" style="margin-bottom:6px;">Stock en Almacén Central · mín. ${EXPORT_RESERVE_DAYS}d básicos · ${EXPORT_RESERVE_GOODS_DAYS}d bienes</div>
           <div class="refugio-grid-2">
-            ${(() => {
-              const needs = getHubDailyNeeds(hub);
-              return STOCK_KEYS.map((k) => {
-                const info = RES_INFO[k];
-                const qty = Math.floor(hub.stock[k] || 0);
-                const minRes = getExportReserve(hub, k, needs);
-                const surp = getExportSurplus(hub, k, needs);
-                const resTag = info.expVal > 0
-                  ? `<span style="font-size:0.62rem;color:${surp > 0 ? '#047857' : '#64748B'};font-weight:${surp > 0 ? '800' : '600'};">/${minRes}${surp > 0 ? ` (+${surp}↗)` : ''}</span>`
-                  : '';
-                return `<div class="refugio-stock-chip"><span><i class="refugio-stock-dot" style="background:${info.color}"></i>${info.label}</span><strong class="tabular">${qty}${resTag}</strong></div>`;
-              }).join('');
-            })()}
+            ${STOCK_KEYS.map((k) => {
+              const info = RES_INFO[k];
+              const qty = Math.floor(hub.stock[k] || 0);
+              const minRes = getExportReserve(hub, k, needs);
+              const surp = getExportSurplus(hub, k, needs);
+              const resTag = info.expVal > 0
+                ? `<span style="font-size:0.62rem;color:${surp > 0 ? '#047857' : '#64748B'};font-weight:${surp > 0 ? '800' : '600'};">/${minRes}${surp > 0 ? ` (+${surp}↗)` : ''}</span>`
+                : '';
+              return `<div class="refugio-stock-chip"><span><i class="refugio-stock-dot" style="background:${info.color}"></i>${info.label}</span><strong class="tabular">${qty}${resTag}</strong></div>`;
+            }).join('')}
           </div>
-          <div class="refugio-card-meta" style="margin-top:7px;">Cargar bolsa/carreta (al pisar sedes, casas y balizas solo cobra de tu bolsa): ${player.stack.length}/${getBagCap()}</div>
+          <div class="refugio-card-meta" style="margin-top:7px;">Tu ${getCargoTierInfo().name.toLowerCase()} (${player.stack.length}/${getBagCap()}): detente sobre sedes o solares para descargar o surtir.</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
             ${['wood', 'coal', 'iron', 'pelt', 'tools', 'steel'].map((k) => `<button type="button" class="refugio-btn-sm is-ghost" data-action="load-bag" data-kind="${k}">+4 ${RES_INFO[k].short}</button>`).join('')}
           </div>
         </div>
-
+      `;
+    } else if (panelTab === 'hero') {
+      const cargoInfo = getCargoTierInfo();
+      const mobInfo = getMobilityTierInfo();
+      const slowPct = Math.round(getWeightSlowdown() * 100);
+      const outInCold = !isPointInsideWarmCamp(player.x, player.y);
+      const canManualGather = !isPlayerGatherBlocked(tempC);
+      const bagCounts = {};
+      for (let i = 0; i < player.stack.length; i++) {
+        bagCounts[player.stack[i]] = (bagCounts[player.stack[i]] || 0) + 1;
+      }
+      const bagSummary = Object.keys(bagCounts).length > 0
+        ? Object.keys(bagCounts).map((k) => `${RES_INFO[k].short} ×${bagCounts[k]}`).join(' · ')
+        : 'Vacía';
+      html += `
         <div class="refugio-card">
           <div class="refugio-card-row">
-            <div class="refugio-card-title">Balance del día anterior</div>
-            <strong class="tabular" style="color:${netLast >= 0 ? '#047857' : '#DC2626'}">${netLast >= 0 ? '+' : ''}${netLast}🪙</strong>
+            <div>
+              <div class="refugio-card-title">🧥 Líder de la expedición · ❤ ${Math.round(player.hp)}/${player.maxHp} HP</div>
+              <div class="refugio-card-meta">${outInCold ? '<strong style="color:#DC2626;">❄ Fuera del calor: pierdes vida por frío</strong>' : '<strong style="color:#047857;">🔥 Al abrigo del núcleo</strong>'} · Recolección manual: <strong>${canManualGather ? `Activa (mín. ${coldSpec.minTempC}°C)` : `Bloqueada (${gustActive > 0 ? 'ventisca' : `${tempC}°C < ${coldSpec.minTempC}°C`})`}</strong></div>
+            </div>
+            <div class="refugio-stock-chip" style="padding:5px 8px;"><span>Abrigo</span><strong class="tabular">−${coldSpec.resistPct}% frío</strong></div>
           </div>
-          <div class="refugio-grid-2 tabular" style="margin-top:6px;font-size:0.71rem;color:#334155;">
-            <div>Ventas almacén: <strong>+${Math.round(stats.lastDaySales)}🪙</strong></div>
-            <div>Salarios (y obras): <strong>-${Math.round(stats.lastDayWages)}🪙</strong></div>
-            <div>Alquileres: <strong>+${Math.round(stats.lastDayRent)}🪙</strong></div>
-            <div>Mant. viviendas: <strong>-${Math.round(stats.lastDayMaint)}🪙</strong></div>
-            <div>Exportaciones: <strong>+${Math.round(stats.lastDayExports)}🪙</strong></div>
-            <div>Importaciones: <strong>-${Math.round(stats.lastDayImports)}🪙</strong></div>
-            <div>Comercio red: <strong>+${Math.round(stats.lastDayTrade)}🪙</strong></div>
-            <div>Hoy (en curso): <strong>+${Math.round(stats.curDaySales + stats.curDayExports + stats.curDayTrade)}🪙</strong></div>
+          <div class="refugio-grid-2 tabular" style="margin-top:6px;font-size:0.72rem;color:#334155;">
+            <div>🎒 Transporte: <strong>${cargoInfo.name} (${player.stack.length}/${getBagCap()})</strong></div>
+            <div>🐾 Movilidad: <strong>${mobInfo.name} (${getPlayerSpeed()} px/s)</strong></div>
+            <div>⚖ Peso carga: <strong>${slowPct > 0 ? `−${slowPct}% vel.` : 'Sin lastre'}</strong></div>
+            <div>📦 Red almacenes: <strong>R${getWarehouseRadius()}px (enlace ${getWarehouseRadius() * 2}px)</strong></div>
           </div>
+          <div class="refugio-card-meta" style="margin-top:6px;">Para descargar o aportar materiales en sedes, casas o almacén debes <strong>detenerte encima</strong> (no descarga en movimiento).</div>
         </div>
 
         <div class="refugio-card">
-          <div class="refugio-card-title" style="margin-bottom:6px;">Equipo del líder (${getCargoTierInfo().name} ${getBagCap()} · ${getMobilityTierInfo().name} ${getPlayerSpeed()} · Peso −${Math.round(getWeightSlowdown() * 100)}%)</div>
+          <div class="refugio-card-title" style="margin-bottom:6px;">Mejoras exclusivas del protagonista</div>
           <div class="refugio-grid-3">
             ${['bag', 'boots', 'range'].map((tp) => {
               const cur = tp === 'bag' ? bagLvl : tp === 'boots' ? bootsLvl : rangeLvl;
               const list = PLAYER_UPGS[tp];
               const next = list[cur + 1];
               const curLabel = tp === 'bag'
-                ? getCargoTierInfo().name
+                ? `${cargoInfo.name} (${getBagCap()})`
                 : tp === 'boots'
-                  ? getMobilityTierInfo().name
-                  : `R${getWarehouseRadius()}`;
-              const catTitle = tp === 'bag' ? 'Carga' : tp === 'boots' ? 'Movilidad' : 'Almacén';
+                  ? `${mobInfo.name}`
+                  : `R${getWarehouseRadius()}px`;
+              const catTitle = tp === 'bag' ? 'Transporte' : tp === 'boots' ? 'Movilidad' : 'Almacén';
               if (!next) {
                 return `<div class="refugio-card" style="background:#fff;text-align:center;"><div class="refugio-card-title" style="font-size:0.73rem;">${catTitle}: ${curLabel}</div><div class="refugio-card-meta" style="color:#059669;font-weight:700;margin-top:4px;">MÁXIMO</div></div>`;
               }
               const ok = canAffordCost(next.cost, null, hub);
+              const bonusLine = tp === 'bag'
+                ? `Cap. ${next.cap} · frío −${Math.round((next.coldResist || 0) * 100)}%`
+                : tp === 'boots'
+                  ? `Vel. ${next.sp} · frío −${Math.round((next.coldResist || 0) * 100)}% · ${EXTREME_COLD_C - (next.coldShift || 0)}°C`
+                  : `Radio ${next.r}px`;
               return `<div class="refugio-card" style="background:#fff;">
                 <div class="refugio-card-meta" style="font-size:0.65rem;color:#64748B;">Actual: <strong>${curLabel}</strong></div>
                 <div class="refugio-card-title" style="font-size:0.73rem;">→ ${next.label}</div>
+                <div class="refugio-card-meta" style="font-size:0.65rem;color:#0369A1;">${bonusLine}</div>
                 <div class="refugio-cost">${formatCostStatusHtml(next.cost, null, hub, 0)}</div>
                 <button type="button" class="refugio-btn-sm" style="width:100%;margin-top:6px;" data-action="buy-player" data-upg="${tp}" ${ok ? '' : 'disabled'}>Mejorar</button>
               </div>`;
             }).join('')}
+          </div>
+        </div>
+
+        <div class="refugio-card">
+          <div class="refugio-card-title">Carga actual en ${cargoInfo.name.toLowerCase()} (${player.stack.length}/${getBagCap()})</div>
+          <div class="refugio-card-meta" style="margin-bottom:6px;">${bagSummary}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${['wood', 'coal', 'iron', 'pelt', 'tools', 'steel'].map((k) => `<button type="button" class="refugio-btn-sm is-ghost" data-action="load-bag" data-kind="${k}">+4 ${RES_INFO[k].short}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (panelTab === 'economy') {
+      const extInLast = stats.lastDayExports + stats.lastDayGold;
+      const extOutLast = stats.lastDayImports + stats.lastDaySavings;
+      const macroNetLast = Math.round(extInLast - extOutLast);
+      const circInLast = stats.lastDaySales + stats.lastDayRent + stats.lastDayTaxes + stats.lastDayTrade + extInLast;
+      const circOutLast = stats.lastDayWages + stats.lastDayMaint + stats.lastDayImports;
+      const netLast = Math.round(circInLast - circOutLast);
+      const curIn = Math.round(stats.curDaySales + stats.curDayRent + stats.curDayTaxes + stats.curDayGold + stats.curDayExports + stats.curDayTrade);
+      const curOut = Math.round(stats.curDayWages + stats.curDayMaint + stats.curDayImports);
+      const curNet = curIn - curOut;
+      const allPop = people.length;
+      let novices = 0;
+      let officials = 0;
+      let experts = 0;
+      let savSum = 0;
+      let staySum = 0;
+      let soonRetire = 0;
+      for (let i = 0; i < people.length; i++) {
+        const pp = people[i];
+        const xp = workerXp(pp, 3);
+        if (xp < 100) novices++;
+        else if (xp < 220) officials++;
+        else experts++;
+        savSum += (pp.savings || 0);
+        staySum += (pp.stayDays || 0);
+        if ((pp.savings || 0) >= SAVINGS_GOAL * 0.85) soonRetire++;
+      }
+      const avgSavAll = allPop ? Math.round(savSum / allPop) : 0;
+      const avgStayYrs = allPop ? (staySum / allPop / YEAR_DAYS) : 0;
+      let surpUnits = 0;
+      let surpCoins = 0;
+      for (let i = 0; i < EXPORT_ORDER.length; i++) {
+        const k = EXPORT_ORDER[i];
+        const su = getExportSurplus(hub, k, needs);
+        surpUnits += su;
+        surpCoins += su * (RES_INFO[k].expVal || 0);
+      }
+      const healthGood = macroNetLast >= -4 && hubAtt.foodDays >= 2.5 && hubAtt.fuelDays >= 2;
+      const healthLabel = healthGood
+        ? 'Economía sana (superávit exterior y reservas)'
+        : (macroNetLast < -4 ? 'Déficit exterior: aumenta pieles, pesca u oro' : 'Reservas ajustadas para cierres de invierno');
+      html += `
+        <div class="refugio-card${healthGood ? '' : ' is-warn'}">
+          <div class="refugio-card-row">
+            <div>
+              <div class="refugio-card-title">📊 Diagnóstico económico · ${Math.floor(coins)}🪙 en caja</div>
+              <div class="refugio-card-meta">${healthLabel}</div>
+            </div>
+            <strong class="tabular" style="font-size:0.86rem;color:${macroNetLast >= 0 ? '#047857' : '#DC2626'};">Macro ${macroNetLast >= 0 ? '+' : ''}${macroNetLast}🪙/d</strong>
+          </div>
+          <div class="refugio-cost-list tabular" style="margin-top:6px;">
+            <span class="refugio-cost-chip is-ok">Exp.+Oro (ayer): +${Math.round(extInLast)}🪙</span>
+            <span class="refugio-cost-chip is-haul">Imp.+Ahorro (ayer): −${Math.round(extOutLast)}🪙</span>
+            <span class="refugio-cost-chip ${hubAtt.foodDays >= 3 ? 'is-ok' : 'is-short'}">Reserva comida: ${hubAtt.foodDays}d</span>
+            <span class="refugio-cost-chip ${hubAtt.fuelDays >= 2.5 ? 'is-ok' : 'is-short'}">Reserva calor: ${hubAtt.fuelDays}d</span>
+          </div>
+        </div>
+
+        <div class="refugio-card">
+          <div class="refugio-card-row">
+            <div class="refugio-card-title">Flujo de tesorería (ayer vs hoy)</div>
+            <strong class="tabular" style="color:${netLast >= 0 ? '#047857' : '#DC2626'};">Ayer ${netLast >= 0 ? '+' : ''}${netLast}🪙 · Hoy ${curNet >= 0 ? '+' : ''}${curNet}🪙</strong>
+          </div>
+          <div class="refugio-grid-2 tabular" style="margin-top:6px;font-size:0.72rem;color:#334155;">
+            <div>Ventas almacén: <strong>+${Math.round(stats.lastDaySales)}🪙</strong></div>
+            <div>Salarios (y obras): <strong>−${Math.round(stats.lastDayWages)}🪙</strong></div>
+            <div>Alquileres: <strong>+${Math.round(stats.lastDayRent)}🪙</strong></div>
+            <div>Mant. viviendas: <strong>−${Math.round(stats.lastDayMaint)}🪙</strong></div>
+            <div>Impuestos trabajadores: <strong>+${Math.round(stats.lastDayTaxes)}🪙</strong></div>
+            <div>Importaciones ext.: <strong>−${Math.round(stats.lastDayImports)}🪙</strong></div>
+            <div>Exportaciones + oro: <strong>+${Math.round(extInLast)}🪙</strong></div>
+            <div>Ahorro acumulado ayer: <strong>${Math.round(stats.lastDaySavings)}🪙</strong></div>
+            <div>Comercio entre núcleos: <strong>+${Math.round(stats.lastDayTrade)}🪙</strong></div>
+            <div>Hoy (ingresos / gastos): <strong>+${curIn} / −${curOut}🪙</strong></div>
+          </div>
+        </div>
+
+        <div class="refugio-card">
+          <div class="refugio-card-title">Escalafón laboral y jubilación (~10 años · meta ${SAVINGS_GOAL}🪙)</div>
+          <div class="refugio-card-meta">Novatos (0% imp., 0 ahorro) → Oficiales (imp. 10%, poco ahorro) → Expertos (imp. 18%, completan bolsa de ${SAVINGS_GOAL}🪙 y se retiran).</div>
+          <div class="refugio-cost-list tabular" style="margin-top:6px;">
+            <span class="refugio-cost-chip is-work">Novatos: ${novices}</span>
+            <span class="refugio-cost-chip is-haul">Oficiales: ${officials}</span>
+            <span class="refugio-cost-chip is-ok">Expertos: ${experts}</span>
+            <span class="refugio-cost-chip is-haul">Bolsa media: ${avgSavAll}/${SAVINGS_GOAL}🪙</span>
+            <span class="refugio-cost-chip is-work">Estancia media: ${formatDaysCompact(avgStayYrs)} años</span>
+            <span class="refugio-cost-chip ${soonRetire > 0 ? 'is-short' : 'is-ok'}">Próx. retiro: ${soonRetire} · Total: ${stats.departed || 0}</span>
+          </div>
+        </div>
+
+        <div class="refugio-card">
+          <div class="refugio-card-row">
+            <div>
+              <div class="refugio-card-title">Liquidez exportable en ${hub.name}</div>
+              <div class="refugio-card-meta">Con las reglas actuales de Muelles hay <strong>${surpUnits} uds.</strong> listas para exportar (≈ <strong>${Math.round(surpCoins)}🪙</strong>).</div>
+            </div>
+            <button type="button" class="refugio-btn-sm is-ghost" data-action="panel-tab" data-tab="trade">Editar reglas</button>
           </div>
         </div>
       `;
@@ -6033,11 +6471,12 @@ function createRefugioGame() {
         let extraMeta = '';
         if (d.id === 'school_hq' && hq.level > 0) {
           const tXp = SCHOOL_XP_CAPS[hq.level];
-          const pupils = people.filter((p) => p.hubId === hub.id && !p.hqId && p.deliveries < tXp * DELIVERIES_PER_XP).length;
+          const tDeliv = xpToDeliveries(tXp);
+          const pupils = people.filter((p) => p.hubId === hub.id && !p.hqId && p.deliveries < tDeliv).length;
           extraMeta = ` · Meta XP ${tXp} · Alumnos: ${pupils}`;
         } else if (d.id === 'chapel_hq' && hq.level > 0) {
           const ce = getHubChapelEffect(hub);
-          extraMeta = ` · +${ce.moralBonus} moral/d · −${Math.round(ce.growthSlow * 100)}% marcha · +${ce.attractPts} atract.`;
+          extraMeta = ` · +${ce.moralBonus} moral/d · −${Math.round(ce.growthSlow * 100)}% ahorro · +${ce.attractPts} atract.`;
         } else if (d.id === 'scout_hq' && hq.level > 0) {
           const fog = findNearestFogSector(hub);
           if (fog) {
@@ -6077,12 +6516,15 @@ function createRefugioGame() {
           if (bits.length) bufHtml = `<div class="refugio-cost-list tabular" style="margin-top:3px;">${bits.join('')}</div>`;
         }
 
+        const avgEcon = wList.length ? workerEconSpec(avgXp) : null;
+        const closedReason = hq.level > 0 ? getHqWeatherClosedReason(hub, d.id) : '';
+        const isFocus = focusedHqId === d.id;
         html += `
-          <div class="refugio-card">
+          <div class="refugio-card${isFocus ? ' is-focus' : ''}${closedReason ? ' is-warn' : ''}" data-hq-card="${d.id}">
             <div class="refugio-card-row">
               <div>
-                <div class="refugio-card-title">${disp.glyph} ${disp.name} ${hq.level > 0 ? `<span style="color:${disp.color};font-weight:800;">Nv.${hq.level}</span>` : '<span style="color:#64748B;">(Sin construir)</span>'}</div>
-                <div class="refugio-card-meta">${disp.role}${hq.level > 0 ? ` · Tope XP ${xpCap}${wList.length ? ` · Media XP ${avgXp} (${workerWage(avgXp)}🪙)` : ''}${extraMeta}` : ''}</div>
+                <div class="refugio-card-title">${disp.glyph} ${disp.name} ${hq.level > 0 ? `<span style="color:${disp.color};font-weight:800;">Nv.${hq.level}</span>` : '<span style="color:#64748B;">(Sin construir)</span>'}${closedReason ? ` <span style="color:#0284C7;font-size:0.72rem;font-weight:800;">· ❄ Cerrada: ${closedReason}</span>` : ''}</div>
+                <div class="refugio-card-meta">${disp.role}${hq.level > 0 ? ` · Tope XP ${xpCap}${avgEcon ? ` · ${avgEcon.name} XP ${avgXp} (${avgEcon.wage}🪙 · imp. ${Math.round(avgEcon.taxRate * 100)}% · ahorro ${avgEcon.saveDay}🪙/d)` : ''}${extraMeta}` : ''}</div>
                 ${disp.recipe ? `<div class="refugio-recipe">${disp.recipe}</div>` : ''}
                 ${bufHtml}
               </div>
@@ -6171,9 +6613,10 @@ function createRefugioGame() {
                 <span class="refugio-cost-chip ${hubAtt.chapelPts >= 10 ? 'is-ok' : (hubAtt.chapelPts > 0 ? 'is-work' : 'is-haul')}">⛪ ${hubAtt.chapelLvl > 0 ? `${hubAtt.chapelLabel} Nv.${hubAtt.chapelLvl}` : 'Fe'}: +${hubAtt.chapelPts}</span>
               </div>
               ${(() => {
-                const avgG = hubPpl.length ? Math.round(hubPpl.reduce((a, pp) => a + (pp.growth || 0), 0) / hubPpl.length) : 0;
-                const soon = hubPpl.filter((pp) => (pp.growth || 0) >= 85).length;
-                return `<div class="refugio-card-meta" style="margin-top:4px;">🧳 Índice de crecimiento medio: <strong>${avgG}%</strong>${soon > 0 ? ` · <strong style="color:#b45309;">${soon} próximo${soon > 1 ? 's' : ''} a marcharse</strong>` : ''} (al llegar al 100% se marchan con aviso y dejan +20% de fama).</div>`;
+                const avgSav = hubPpl.length ? Math.round(hubPpl.reduce((a, pp) => a + (pp.savings || 0), 0) / hubPpl.length) : 0;
+                const avgYr = hubPpl.length ? (hubPpl.reduce((a, pp) => a + (pp.stayDays || 0), 0) / hubPpl.length / YEAR_DAYS) : 0;
+                const soon = hubPpl.filter((pp) => (pp.savings || 0) >= SAVINGS_GOAL * 0.85).length;
+                return `<div class="refugio-card-meta" style="margin-top:4px;">🧳 Bolsa media de retiro: <strong>${avgSav}/${SAVINGS_GOAL}🪙</strong> (${formatDaysCompact(avgYr)} años)${soon > 0 ? ` · <strong style="color:#b45309;">${soon} próximo${soon > 1 ? 's' : ''} a retirarse</strong>` : ''}. Novatos 0% ahorro · Expertos ahorran hasta ${SAVINGS_GOAL}🪙 (~10 años).</div>`;
               })()}
               <div class="refugio-build-wrap">
                 <div class="refugio-build-label tabular${season.immigMult === 0 ? ' is-daydone' : ''}">
@@ -6194,13 +6637,14 @@ function createRefugioGame() {
         const canUpg = next && !h.building ? canAffordCost(next.cost, h.paid, hub) : false;
         const maintLabel = cur ? `${cur.maintCoins}🪙` : '';
         const maxFuel = cur ? cur.cap * 3 : 0;
+        const isHouseFocus = focusedHouseIdx === i;
         html += `
-          <div class="refugio-card${h.cold ? ' is-warn' : ''}">
+          <div class="refugio-card${h.cold ? ' is-warn' : ''}${isHouseFocus ? ' is-focus' : ''}" data-house-card="${i}">
             <div class="refugio-card-row">
               <div>
                 <div class="refugio-card-title">🏠 Solar ${i + 1}: ${cur ? `${cur.name} Nv.${h.level} (${ten}/${cur.cap})` : 'Vacío'}</div>
                 ${cur
-                  ? `<div class="refugio-card-meta">Alquiler: <strong>${cur.rent}🪙/día</strong> · Mant.: <strong>${maintLabel}/día</strong> · 🔥 Casa: <strong>${(h.fuel || 0).toFixed(1)}/${maxFuel}</strong>${cur.heatDisc > 0 ? ` (−${Math.round(cur.heatDisc * 100)}% gasto)` : ''}${h.cold ? ' · ❄ SIN COMBUSTIBLE' : ''}</div>`
+                  ? `<div class="refugio-card-meta">Alquiler: <strong>${cur.rent}🪙/día</strong>${cur.maintCoins > 0 ? ` · Mant.: <strong>${maintLabel}/día</strong>` : ''} · 🔥 Casa: <strong>${(h.fuel || 0).toFixed(1)}/${maxFuel}</strong>${cur.heatDisc > 0 ? ` (−${Math.round(cur.heatDisc * 100)}% gasto)` : ''}${h.cold ? ' · ❄ SIN COMBUSTIBLE' : ''}</div>`
                   : `<div class="refugio-card-meta">Al construirla, los inquilinos pagan alquiler y compran/llevan su propio combustible desde el almacén.</div>`}
               </div>
               ${h.building
@@ -6211,11 +6655,11 @@ function createRefugioGame() {
             </div>
             ${h.building
               ? formatBuildBarHtml(h, `${next ? next.name : 'Casa'} Nv.${h.level + 1}`)
-              : (next ? `<div class="refugio-cost"><span style="font-size:0.66rem;color:#475569;">Siguiente (${next.name}, ${next.cap} pl., alq. ${next.rent}🪙, mant. ${next.maintCoins}🪙):</span>${formatCostStatusHtml(next.cost, h.paid, hub, next.workHours, h.level + 1)}</div>` : '')}
+              : (next ? `<div class="refugio-cost"><span style="font-size:0.66rem;color:#475569;">Siguiente (${next.name}, ${next.cap} pl., alq. ${next.rent}🪙):</span>${formatCostStatusHtml(next.cost, h.paid, hub, next.workHours, h.level + 1)}</div>` : '')}
           </div>
         `;
       }
-      html += `<div class="refugio-card-meta" style="padding:0 2px;">Consumo diario directo en almacén: Comida 3🪙 · Calor 2🪙 (0🪙 Refugio) · Traje 9🪙/3d (2d en inv.) · Ocio 3🪙 · Cerveza 4🪙 (+6 moral) · Café 4🪙 (+8% prod. frío) · Especias 3🪙 (+4 moral).</div>`;
+      html += `<div class="refugio-card-meta" style="padding:0 2px;">Consumo diario directo en almacén: Comida ${PRICES.food}🪙 · Calor ${PRICES.heat}🪙 (0🪙 Refugio) · Traje ${PRICES.clothes}🪙/3d (2d en inv.) · Ocio ${PRICES.leisure}🪙 · Cerveza ${PRICES.beer}🪙 (+6 moral) · Café ${PRICES.coffee}🪙 (+8% prod. frío) · Especias ${PRICES.spices}🪙 (+4 moral).</div>`;
     } else if (panelTab === 'expand') {
       const expCost = getExpansionCost();
       const matCost = { coins: expCost.coins, wood: expCost.wood, coal: expCost.coal, food: expCost.food, tools: expCost.tools, steel: expCost.steel };
@@ -6269,24 +6713,48 @@ function createRefugioGame() {
       const mainHub = getMainHub();
       const extHqLvl = hub.hqs.export_hq ? hub.hqs.export_hq.level : 0;
       if (hub.isMain) {
-        const needs = getHubDailyNeeds(hub);
         let totSurpUnits = 0;
         let totSurpCoins = 0;
         const expRows = EXPORT_ORDER.map((k) => {
           const info = RES_INFO[k];
           const qty = Math.floor(hub.stock[k] || 0);
+          const rule = (tradeRules.export && tradeRules.export[k]) ? tradeRules.export[k] : null;
+          const isEnabled = !(rule && rule.enabled === false);
+          const isManualRes = !!(rule && typeof rule.reserve === 'number');
           const keep = getExportReserve(hub, k, needs);
-          const surp = Math.max(0, qty - keep);
+          const surp = getExportSurplus(hub, k, needs);
           const dayUse = needs[k] || 0;
           if (surp > 0) {
             totSurpUnits += surp;
             totSurpCoins += surp * info.expVal;
           }
-          return `<div class="refugio-stock-chip"><span><i class="refugio-stock-dot" style="background:${info.color}"></i>${info.short} <small style="color:#64748B;">${dayUse > 0 ? `${dayUse.toFixed(1)}/d` : 'fijo'}</small></span><strong class="tabular">${qty}/${keep}${surp > 0 ? ` <span style="color:#047857;">+${surp}</span>` : ''}</strong></div>`;
+          return `
+            <div class="refugio-trade-row">
+              <div>
+                <div style="font-size:0.75rem;font-weight:700;color:#0F172A;"><i class="refugio-stock-dot" style="background:${info.color}"></i> ${info.label} <small style="color:#64748B;font-weight:600;">(${qty} · ${dayUse > 0 ? `${dayUse.toFixed(1)}/d` : `${info.expVal}🪙`})</small></div>
+                <div style="font-size:0.67rem;color:${surp > 0 ? '#047857' : '#64748B'};font-weight:${surp > 0 ? '700' : '500'};">Reserva mín.: <strong>${keep}</strong> (${isManualRes ? 'manual' : 'auto'})${isEnabled ? (surp > 0 ? ` · Exportable: +${surp}` : ' · Sin excedente') : ' · <span style="color:#B45309;">Exportación pausada</span>'}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+                <button type="button" class="refugio-btn-sm ${isEnabled ? 'is-accent' : 'is-ghost'}" data-action="exp-toggle" data-kind="${k}">${isEnabled ? 'Exp: Sí' : 'Exp: No'}</button>
+                <div class="refugio-stepper">
+                  <button type="button" data-action="exp-step" data-kind="${k}" data-delta="-5" ${keep > 0 ? '' : 'disabled'}>−5</button>
+                  <span class="tabular">${keep}</span>
+                  <button type="button" data-action="exp-step" data-kind="${k}" data-delta="5">+5</button>
+                </div>
+                <button type="button" class="refugio-btn-sm is-ghost" data-action="exp-auto" data-kind="${k}" ${isManualRes ? '' : 'disabled'}>Auto</button>
+              </div>
+            </div>
+          `;
         }).join('');
-        const impButtons = IMPORT_ORDER.map((k) => {
+
+        const impRows = IMPORT_ORDER.map((k) => {
           const info = RES_INFO[k];
           const qty = Math.floor(hub.stock[k] || 0);
+          const rule = (tradeRules.import && tradeRules.import[k]) ? tradeRules.import[k] : null;
+          const isEnabled = !(rule && rule.enabled === false);
+          const isManualTgt = !!(rule && typeof rule.target === 'number');
+          const autoTgt = getAutoImportTarget(hub, k, needs);
+          const curTgt = isManualTgt ? rule.target : autoTgt;
           const unitPrice = getImportPrice(k);
           const packQty = 2;
           const packCost = unitPrice * packQty;
@@ -6294,23 +6762,44 @@ function createRefugioGame() {
           const availExcl = Math.max(0, Math.round(totSurpCoins - ownSurpCoins));
           const canBuy = availExcl + Math.floor(coins) >= packCost;
           const exMark = info.exclusive ? '★ ' : '';
-          return `<button type="button" class="refugio-btn-sm is-ghost" style="display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;" data-action="import-res" data-kind="${k}" ${canBuy ? '' : 'disabled'}><span>${exMark}+${packQty} ${info.short} <small style="color:#64748B;">(${qty})</small></span><strong class="tabular">${packCost}🪙</strong></button>`;
+          return `
+            <div class="refugio-trade-row">
+              <div>
+                <div style="font-size:0.75rem;font-weight:700;color:#0F172A;"><i class="refugio-stock-dot" style="background:${info.color}"></i> ${exMark}${info.label} <small style="color:#64748B;font-weight:600;">(hay ${qty} · ${unitPrice}🪙/u)</small></div>
+                <div style="font-size:0.67rem;color:#64748B;">Stock objetivo auto: <strong>${curTgt}</strong> (${isManualTgt ? 'manual' : 'auto'})${isEnabled ? '' : ' · <span style="color:#B45309;">Auto-imp. pausada</span>'}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+                <button type="button" class="refugio-btn-sm ${isEnabled ? 'is-accent' : 'is-ghost'}" data-action="imp-toggle" data-kind="${k}">${isEnabled ? 'Auto: Sí' : 'Auto: No'}</button>
+                <div class="refugio-stepper">
+                  <button type="button" data-action="imp-step" data-kind="${k}" data-delta="-2" ${curTgt > 0 ? '' : 'disabled'}>−2</button>
+                  <span class="tabular">${curTgt}</span>
+                  <button type="button" data-action="imp-step" data-kind="${k}" data-delta="2">+2</button>
+                </div>
+                <button type="button" class="refugio-btn-sm is-ghost" data-action="imp-auto" data-kind="${k}" ${isManualTgt ? '' : 'disabled'}>Auto</button>
+                <button type="button" class="refugio-btn-sm is-amber" data-action="import-res" data-kind="${k}" ${canBuy ? '' : 'disabled'}>+${packQty} (${packCost}🪙)</button>
+              </div>
+            </div>
+          `;
         }).join('');
+        const hasManualRules = Object.keys((tradeRules && tradeRules.export) || {}).length > 0 || Object.keys((tradeRules && tradeRules.import) || {}).length > 0;
         html += `
           <div class="refugio-card">
             <div class="refugio-card-row" style="margin-bottom:6px;">
               <div>
-                <div class="refugio-card-title">⚓ Muelles de carga (único punto exterior) · ${EXPORT_RESERVE_DAYS}d / ${EXPORT_RESERVE_GOODS_DAYS}d</div>
-                <div class="refugio-card-meta">${extHqLvl > 0 ? `Muelles Nv.${extHqLvl} activos en la ribera: ` : 'Construye Muelles de carga para automatizar: '}se reservan ${EXPORT_RESERVE_DAYS}d de básicos (com., mad., carb.) y ${EXPORT_RESERVE_GOODS_DAYS}d del resto; excedente (${totSurpUnits} uds. ≈ ${Math.round(totSurpCoins)}🪙).</div>
+                <div class="refugio-card-title">⚓ Muelles de carga (reglas de exportación)</div>
+                <div class="refugio-card-meta">${extHqLvl > 0 ? `Muelles Nv.${extHqLvl} activos: ` : 'Construye Muelles para automatizar: '}solo se exporta lo que supere tu reserva mínima (disponible: <strong>${totSurpUnits} uds. ≈ ${Math.round(totSurpCoins)}🪙</strong>).</div>
               </div>
-              <button type="button" class="refugio-btn-sm is-accent" data-action="export-hub" ${totSurpUnits > 0 || player.stack.length > 0 ? '' : 'disabled'}>⚓ Exportar</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                ${hasManualRules ? `<button type="button" class="refugio-btn-sm is-ghost" data-action="trade-reset-all">Todo Auto</button>` : ''}
+                <button type="button" class="refugio-btn-sm is-accent" data-action="export-hub" ${totSurpUnits > 0 || player.stack.length > 0 ? '' : 'disabled'}>⚓ Exportar</button>
+              </div>
             </div>
-            <div class="refugio-grid-2">${expRows}</div>
+            <div>${expRows}</div>
           </div>
           <div class="refugio-card">
-            <div class="refugio-card-title" style="margin-bottom:3px;">↙ Importar / Trueque en los Muelles</div>
-            <div class="refugio-card-meta" style="margin-bottom:6px;">★ Exclusivos de importación (2🪙): <strong>Cerveza</strong> (4🪙, +moral/atractivo), <strong>Café</strong> (4🪙, +8% prod. en frío) y <strong>Especias</strong> (3🪙, +moral). Primero <strong>trueque</strong> (≈ ${Math.round(totSurpCoins)}🪙) y luego 🪙 (${Math.floor(coins)}🪙).</div>
-            <div class="refugio-grid-3">${impButtons}</div>
+            <div class="refugio-card-title" style="margin-bottom:3px;">↙ Reglas de importación / Trueque en Muelles</div>
+            <div class="refugio-card-meta" style="margin-bottom:6px;">★ Exclusivos: <strong>Cerveza</strong> (+moral/atract.), <strong>Café</strong> (+8% prod. frío), <strong>Especias</strong> (+moral). Primero <strong>trueque</strong> (≈ ${Math.round(totSurpCoins)}🪙) y luego 🪙 (${Math.floor(coins)}🪙).</div>
+            <div>${impRows}</div>
           </div>
         `;
       } else {
@@ -6448,13 +6937,19 @@ function createRefugioGame() {
     const hudSeason = getSeasonInfo(day);
     if (ui.dayVal) ui.dayVal.textContent = `${hudSeason.icon} D${day} · ${String(Math.floor(dayTime)).padStart(2, '0')}h`;
     const curTempC = getAmbientTempAt(player.x, player.y);
-    const extremeWeather = isOutdoorGatherBlocked(curTempC);
+    const coldSpec = getPlayerColdResistSpec();
+    const extremeWeather = isPlayerGatherBlocked(curTempC);
     if (ui.tempVal) {
-      ui.tempVal.textContent = gustActive > 0 ? `🌬 ${curTempC}°C` : (curTempC < EXTREME_COLD_C ? `❄ ${curTempC}°C` : `${curTempC}°C`);
+      ui.tempVal.textContent = gustActive > 0 ? `🌬 ${curTempC}°C` : (extremeWeather ? `❄ ${curTempC}°C` : `${curTempC}°C`);
     }
     if (ui.tempWrap) {
       ui.tempWrap.classList.toggle('is-extreme', extremeWeather);
-      ui.tempWrap.setAttribute('title', extremeWeather ? 'Ventisca o < -50°C: no se pueden recoger recursos' : 'Temperatura exterior actual');
+      ui.tempWrap.setAttribute(
+        'title',
+        extremeWeather
+          ? `Ventisca o < ${coldSpec.minTempC}°C: sin recolección (equipo reduce frío −${coldSpec.resistPct}%)`
+          : `Temperatura exterior · equipo reduce frío −${coldSpec.resistPct}% (tol. ${coldSpec.minTempC}°C)`
+      );
     }
     if (ui.hubsVal) ui.hubsVal.textContent = String(hubs.length);
     if (ui.miniCap) {
@@ -6582,6 +7077,58 @@ function createRefugioGame() {
     return false;
   }
 
+  function tryOpenStructureAtCanvas(clientX, clientY) {
+    if (!canvas || phase !== 'PLAYING' || pickingSite) return false;
+    const rect = canvas.getBoundingClientRect();
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    const wx = sx - vw * 0.5 + camX;
+    const wy = sy - vh * 0.5 + camY;
+    let bestDist = Infinity;
+    let pick = null;
+    for (let h = 0; h < hubs.length; h++) {
+      const hub = hubs[h];
+      for (let i = 0; i < HQ_DEFS.length; i++) {
+        const d = HQ_DEFS[i];
+        const dist = Math.hypot((hub.cx + d.dx) - wx, (hub.cy + d.dy) - wy);
+        if (dist < 36 && dist < bestDist) {
+          bestDist = dist;
+          pick = { tab: 'hqs', hubId: hub.id, hqId: d.id, houseIdx: null };
+        }
+      }
+      for (let i = 0; i < hub.houses.length; i++) {
+        const hs = hub.houses[i];
+        const dist = Math.hypot((hub.cx + hs.dx) - wx, (hub.cy + hs.dy) - wy);
+        if (dist < 36 && dist < bestDist) {
+          bestDist = dist;
+          pick = { tab: 'houses', hubId: hub.id, hqId: null, houseIdx: i };
+        }
+      }
+      const whDist = Math.hypot((hub.cx + 115) - wx, (hub.cy - 55) - wy);
+      if (whDist < 42 && whDist < bestDist) {
+        bestDist = whDist;
+        pick = { tab: 'trade', hubId: hub.id, hqId: null, houseIdx: null };
+      }
+      const fDist = Math.hypot(hub.cx - wx, hub.cy - wy);
+      if (fDist < 38 && fDist < bestDist) {
+        bestDist = fDist;
+        pick = { tab: 'summary', hubId: hub.id, hqId: null, houseIdx: null };
+      }
+    }
+    if (!pick) return false;
+    focusedHqId = pick.hqId;
+    focusedHouseIdx = pick.houseIdx;
+    openPanel(pick.tab, pick.hubId);
+    if (ui.panelBody && ui.panelBody.querySelector) {
+      const focusEl = ui.panelBody.querySelector('.is-focus');
+      if (focusEl && typeof focusEl.scrollIntoView === 'function') {
+        focusEl.scrollIntoView({ block: 'center' });
+      }
+    }
+    apiRef && apiRef.audio.play('click');
+    return true;
+  }
+
   function init(container, api) {
     apiRef = api;
     best = loadBest();
@@ -6653,7 +7200,7 @@ function createRefugioGame() {
         <canvas class="refugio-minimap" width="142" height="142" aria-label="Minimapa del territorio"></canvas>
       </div>
 
-      <div class="refugio-hint" data-el="hint">WASD/Arrastra para mover · Pisa solares para abrir o acelerar obras · E abre Pueblo · Toca un núcleo en el minimapa</div>
+      <div class="refugio-hint" data-el="hint">WASD/Arrastra para mover · Detente en obras o almacén para descargar · Pulsa una sede en el mapa para abrirla · E abre Pueblo</div>
 
       <div class="game-modal-backdrop is-open" data-el="readyOverlay" role="dialog" aria-modal="true" aria-label="Refugio">
         <div class="game-modal refugio-intro-modal">
@@ -6663,9 +7210,8 @@ function createRefugioGame() {
           </p>
           <div class="refugio-legend">
             <div class="refugio-legend-item"><strong>Puerto costero y trineos</strong>El mar polar cierra el sur: los Muelles de carga del base negocian con el exterior y los puestos lejanos enlazan con trineos de perros.</div>
-            <div class="refugio-legend-item"><strong>11 sedes + Capilla/Iglesia</strong>Escuela sube XP y arquitectura; Capilla→Iglesia mejora moral, atractivo y arraigo.</div>
-            <div class="refugio-legend-item"><strong>Clima extremo y vida</strong>Con ventisca o bajo −50 °C no se recogen recursos. Fuera del campamento pierdes puntos de vida.</div>
-            <div class="refugio-legend-item"><strong>Equipo del líder</strong>Empiezas con Mochila y Botas; amplía a Trineo I–II y tiro de Perros I–III.</div>
+            <div class="refugio-legend-item"><strong>Clima cíclico y reservas</strong>El clima oscila por estaciones: ganadería y pesca cierran en hielo extremo, dependiendo del Almacén.</div>
+            <div class="refugio-legend-item"><strong>Parada, equipo y gestión</strong>Detente encima para descargar o surtir; pulsa cualquier sede del mapa o usa Héroe, Economía y Comercio.</div>
           </div>
           <div style="font-size:0.74rem;color:var(--ink-muted);" class="tabular">${bestLabel}</div>
           <div class="pulso-modal-actions">
@@ -6690,6 +7236,8 @@ function createRefugioGame() {
           <div class="refugio-hub-select" data-el="panelHubs"></div>
           <div class="refugio-tabs" data-el="panelTabs">
             <button type="button" class="refugio-tab is-active" data-action="panel-tab" data-tab="summary">Resumen</button>
+            <button type="button" class="refugio-tab" data-action="panel-tab" data-tab="hero">Héroe</button>
+            <button type="button" class="refugio-tab" data-action="panel-tab" data-tab="economy">Economía</button>
             <button type="button" class="refugio-tab" data-action="panel-tab" data-tab="hqs">Sedes</button>
             <button type="button" class="refugio-tab" data-action="panel-tab" data-tab="fields">Campos</button>
             <button type="button" class="refugio-tab" data-action="panel-tab" data-tab="houses">Vivienda</button>
@@ -6810,14 +7358,20 @@ function createRefugioGame() {
       } else if (act === 'continue-save') {
         continueSavedRun();
       } else if (act === 'open-panel') {
+        focusedHqId = null;
+        focusedHouseIdx = null;
         openPanel('summary');
       } else if (act === 'close-panel') {
         closePanel();
       } else if (act === 'panel-hub') {
         panelHubId = Number(btn.getAttribute('data-hub')) || 0;
+        focusedHqId = null;
+        focusedHouseIdx = null;
         renderPanel();
       } else if (act === 'panel-tab') {
         panelTab = btn.getAttribute('data-tab') || 'summary';
+        focusedHqId = null;
+        focusedHouseIdx = null;
         renderPanel();
       } else if (act === 'stoke-hub') {
         manualStokeFromWarehouse(panelHubId);
@@ -6840,6 +7394,70 @@ function createRefugioGame() {
         manualImportResource(panelHubId, btn.getAttribute('data-kind'), 2);
         renderPanel();
         syncHUD();
+      } else if (act === 'exp-toggle') {
+        const rk = btn.getAttribute('data-kind');
+        if (rk && EXPORT_ORDER.includes(rk)) {
+          const prev = tradeRules.export[rk] || {};
+          const nextEn = prev.enabled === false;
+          if (nextEn && typeof prev.reserve !== 'number') delete tradeRules.export[rk];
+          else tradeRules.export[rk] = { ...prev, enabled: nextEn };
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+        }
+      } else if (act === 'exp-step') {
+        const rk = btn.getAttribute('data-kind');
+        const delta = Number(btn.getAttribute('data-delta')) || 0;
+        const hCur = hubs[panelHubId];
+        if (rk && EXPORT_ORDER.includes(rk) && hCur) {
+          const prev = tradeRules.export[rk] || {};
+          const curKeep = typeof prev.reserve === 'number' ? prev.reserve : getAutoExportReserve(hCur, rk);
+          const nextKeep = Math.max(0, Math.min(250, curKeep + delta));
+          tradeRules.export[rk] = { ...prev, reserve: nextKeep };
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+        }
+      } else if (act === 'exp-auto') {
+        const rk = btn.getAttribute('data-kind');
+        if (rk && tradeRules.export[rk]) {
+          if (tradeRules.export[rk].enabled === false) delete tradeRules.export[rk].reserve;
+          else delete tradeRules.export[rk];
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+        }
+      } else if (act === 'imp-toggle') {
+        const rk = btn.getAttribute('data-kind');
+        if (rk && IMPORT_ORDER.includes(rk)) {
+          const prev = tradeRules.import[rk] || {};
+          const nextEn = prev.enabled === false;
+          if (nextEn && typeof prev.target !== 'number') delete tradeRules.import[rk];
+          else tradeRules.import[rk] = { ...prev, enabled: nextEn };
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+        }
+      } else if (act === 'imp-step') {
+        const rk = btn.getAttribute('data-kind');
+        const delta = Number(btn.getAttribute('data-delta')) || 0;
+        const hCur = hubs[panelHubId];
+        if (rk && IMPORT_ORDER.includes(rk) && hCur) {
+          const prev = tradeRules.import[rk] || {};
+          const curTgt = typeof prev.target === 'number' ? prev.target : getAutoImportTarget(hCur, rk);
+          const nextTgt = Math.max(0, Math.min(120, curTgt + delta));
+          tradeRules.import[rk] = { ...prev, target: nextTgt };
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+        }
+      } else if (act === 'imp-auto') {
+        const rk = btn.getAttribute('data-kind');
+        if (rk && tradeRules.import[rk]) {
+          if (tradeRules.import[rk].enabled === false) delete tradeRules.import[rk].target;
+          else delete tradeRules.import[rk];
+          apiRef && apiRef.audio.play('click');
+          renderPanel();
+        }
+      } else if (act === 'trade-reset-all') {
+        tradeRules = { export: {}, import: {} };
+        apiRef && apiRef.audio.play('click');
+        renderPanel();
       } else if (act === 'travel-hub') {
         fastTravelToHub(panelHubId);
         closePanel();
@@ -6934,8 +7552,12 @@ function createRefugioGame() {
       if (!joy.active) return;
       const dist = Math.hypot(clientX - tapStartX, clientY - tapStartY);
       stopJoystick();
-      if (pickingSite && dist < 14) {
-        tryPickSiteAtCanvas(clientX, clientY);
+      if (dist < 14) {
+        if (pickingSite) {
+          tryPickSiteAtCanvas(clientX, clientY);
+        } else {
+          tryOpenStructureAtCanvas(clientX, clientY);
+        }
       }
     };
 
